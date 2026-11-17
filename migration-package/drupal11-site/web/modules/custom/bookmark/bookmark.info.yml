@@ -1,0 +1,7 @@
+name: Bookmark
+type: module
+description: 'Bookmark any page for quick access.'
+core_version_requirement: ^10 || ^11
+package: Custom
+dependencies:
+  - drupal:node

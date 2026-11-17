@@ -1,0 +1,8 @@
+name: 'Forum Access Control'
+type: module
+description: 'Controls access to forums based on Project Leader and Members fields.'
+core_version_requirement: ^10 || ^11
+package: Custom
+dependencies:
+  - drupal:forum
+  - drupal:taxonomy

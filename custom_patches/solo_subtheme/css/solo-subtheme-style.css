@@ -1,0 +1,800 @@
+/* Add your css code here */
+
+/* ============================================
+   SIDEBAR MENU STYLING
+   ============================================ */
+
+/* Main sidebar container - use flexbox for reordering */
+#primary-sidebar-menu {
+  padding: 20px;
+}
+
+/* Override Solo's grid that stretches the middle section */
+.primary-sidebar-menu-inner {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-rows: unset !important;
+  height: auto;
+  min-height: 0;
+}
+
+.primary-sidebar-menu-inner > * {
+  flex-shrink: 0;
+}
+
+/* The region containing blocks - use flexbox for reordering */
+#primary-sidebar-menu .region,
+.primary-sidebar-menu-inner .region {
+  display: flex !important;
+  flex-direction: column;
+  flex-grow: 0;
+}
+
+/* Reorder blocks: News first, Create Content second, Language last */
+#primary-sidebar-menu .block-views-blocknews-block-1,
+#primary-sidebar-menu [class*="views-block"][class*="news"],
+#primary-sidebar-menu .block-views {
+  order: 1 !important;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+#primary-sidebar-menu .block--system-menu-block,
+#primary-sidebar-menu [class*="menu-block"],
+#primary-sidebar-menu .block-system-menu-block {
+  order: 2 !important;
+  margin-bottom: 15px;
+}
+
+#primary-sidebar-menu .language-switcher-language-url,
+#primary-sidebar-menu [class*="language-switcher"],
+#primary-sidebar-menu .block-language {
+  order: 3 !important;
+  margin-top: 12px;
+}
+
+/* Remove excessive spacing from all blocks in sidebar */
+#primary-sidebar-menu .block {
+  margin-bottom: 15px !important;
+  padding-bottom: 0 !important;
+}
+
+/* Sidebar close button */
+#primary-sidebar-menu #sidebar-button-close {
+  order: 0;
+}
+
+#primary-sidebar-menu #sidebar-button-close button {
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+
+#primary-sidebar-menu #sidebar-button-close button:hover {
+  opacity: 1;
+}
+
+/* Sidebar block titles */
+#primary-sidebar-menu .block__title,
+#primary-sidebar-menu h2 {
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 20px 0 15px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.9);
+}
+
+/* Sidebar menu links */
+#primary-sidebar-menu .nav__menu-item a,
+#primary-sidebar-menu .menu-item a {
+  display: block;
+  padding: 10px 15px;
+  margin: 3px 0;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-size: 14px;
+  color: rgba(255,255,255,0.8);
+}
+
+#primary-sidebar-menu .nav__menu-item a:hover,
+#primary-sidebar-menu .menu-item a:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  padding-left: 20px;
+}
+
+/* Language switcher styling - compact */
+#primary-sidebar-menu .language-switcher-language-url,
+#primary-sidebar-menu [class*="language-switcher"] {
+  margin: 15px 0 5px 0;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+#primary-sidebar-menu .language-switcher-language-url h2,
+#primary-sidebar-menu [class*="language-switcher"] h2,
+#primary-sidebar-menu .language-switcher-language-url .block__title,
+#primary-sidebar-menu [class*="language-switcher"] .block__title {
+  font-size: 12px;
+  margin: 0 0 8px 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+#primary-sidebar-menu .language-switcher-language-url ul,
+#primary-sidebar-menu [class*="language"] ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#primary-sidebar-menu .language-switcher-language-url li,
+#primary-sidebar-menu [class*="language"] li {
+  margin: 0;
+}
+
+#primary-sidebar-menu .language-switcher-language-url a,
+#primary-sidebar-menu [class*="language-switcher"] a {
+  display: inline-block;
+  padding: 5px 12px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 15px;
+  font-size: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+#primary-sidebar-menu .language-switcher-language-url a:hover,
+#primary-sidebar-menu [class*="language-switcher"] a:hover {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.4);
+}
+
+#primary-sidebar-menu .language-switcher-language-url .is-active a,
+#primary-sidebar-menu [class*="language-switcher"] .is-active a {
+  background: rgba(100,150,255,0.3);
+  border-color: rgba(100,150,255,0.5);
+}
+
+/* Create Content section */
+#primary-sidebar-menu .block--system-menu-block ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#primary-sidebar-menu .block--system-menu-block li {
+  margin: 5px 0;
+}
+
+#primary-sidebar-menu .block--system-menu-block a {
+  display: flex;
+  align-items: center;
+  padding: 12px 15px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+#primary-sidebar-menu .block--system-menu-block a:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.25);
+  transform: translateX(5px);
+}
+
+/* News/content blocks in sidebar */
+#primary-sidebar-menu .views-row {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+#primary-sidebar-menu .views-row:last-child {
+  border-bottom: none;
+}
+
+#primary-sidebar-menu .views-row a {
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+#primary-sidebar-menu .views-row a:hover {
+  color: #fff;
+}
+
+/* ============================================
+   HIDE CONTEXTUAL LINKS HOVER
+   ============================================ */
+
+/* Hide the contextual links toolbar that appears on hover */
+.contextual-region .contextual,
+.contextual-region .contextual-links,
+.contextual-region:hover .contextual,
+.contextual-region .contextual button.trigger {
+  display: none !important;
+}
+
+/* ============================================
+   YOUTUBE EMBED STYLING
+   ============================================ */
+
+/* YouTube embed container */
+.youtube-embed-container {
+  display: inline-block;
+}
+
+.youtube-embed-container iframe {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+/* ============================================
+   FLAG BOOKMARK ICON STYLING
+   ============================================ */
+
+/* Bookmark flag as icon */
+.flag.flag-bookmark a {
+  display: inline-block;
+  font-size: 0; /* Hide text */
+  width: 32px;
+  height: 32px;
+  position: relative;
+  vertical-align: middle;
+}
+
+.flag.flag-bookmark a::before {
+  content: "🔖";
+  font-size: 20px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.5;
+  filter: grayscale(100%) sepia(100%) hue-rotate(180deg) saturate(300%);
+}
+
+/* When bookmarked (unflag = already flagged) */
+.flag.flag-bookmark.action-unflag a::before {
+  content: "🔖";
+  opacity: 1;
+  filter: sepia(100%) hue-rotate(180deg) saturate(400%) brightness(0.9);
+}
+
+/* When not bookmarked (flag = not yet flagged) */
+.flag.flag-bookmark.action-flag a::before {
+  content: "🔖";
+  opacity: 0.4;
+  filter: grayscale(100%);
+}
+
+.flag.flag-bookmark a:hover::before {
+  opacity: 1;
+  filter: sepia(100%) hue-rotate(180deg) saturate(400%) brightness(0.9);
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* ============================================
+   MY BOOKMARKS PAGE STYLING
+   ============================================ */
+
+/* Hide ALL bulk action elements - dropdown, label, and buttons */
+.view-flag-bookmark .form-item-action,
+.view-flag-bookmark .form-actions,
+.view-flag-bookmark select[name="action"],
+.view-flag-bookmark label[for*="action"],
+.view-flag-bookmark input[value="Apply to selected items"],
+.view-flag-bookmark .vbo-multipage-selector,
+.view-flag-bookmark form > div > .form-item,
+.view-flag-bookmark form > .form-item,
+.view-flag-bookmark form > .form-actions {
+  display: none !important;
+}
+
+/* Table styling */
+.view-flag-bookmark table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+.view-flag-bookmark th {
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.view-flag-bookmark td {
+  padding: 12px 15px;
+  vertical-align: middle;
+}
+
+/* Hide checkboxes since bulk actions are hidden */
+.view-flag-bookmark td:first-child input[type="checkbox"],
+.view-flag-bookmark th:first-child input[type="checkbox"],
+.view-flag-bookmark .vbo-select,
+.view-flag-bookmark .views-field-views-bulk-operations-bulk-form {
+  display: none !important;
+}
+
+/* Ops column - hide text, show only icon */
+.view-flag-bookmark td.views-field-ops a,
+.view-flag-bookmark td:last-child a {
+  font-size: 0 !important;
+  display: inline-block;
+  position: relative;
+}
+
+.view-flag-bookmark td.views-field-ops a::before,
+.view-flag-bookmark td:last-child a::before {
+  content: "❌";
+  font-size: 16px;
+  display: inline-block;
+}
+
+/* If there are multiple links in ops, space them */
+.view-flag-bookmark td.views-field-ops,
+.view-flag-bookmark td:last-child {
+  white-space: nowrap;
+}
+
+.view-flag-bookmark td.views-field-ops a + a::before,
+.view-flag-bookmark td:last-child a + a::before {
+  content: "📖";
+  margin-left: 10px;
+}
+
+/* ============================================
+   HEADER USER MENU STYLING
+   ============================================ */
+
+/* Welcome text / User menu area */
+#welcome-text,
+.welcome-text {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#welcome-text a,
+.welcome-text a {
+  display: inline-block;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+#welcome-text a:hover,
+.welcome-text a:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.2);
+}
+
+/* Log out link - subtle different style */
+#welcome-text a[href*="logout"],
+.welcome-text a[href*="logout"] {
+  color: rgba(255,200,200,0.9);
+}
+
+#welcome-text a[href*="logout"]:hover,
+.welcome-text a[href*="logout"]:hover {
+  background: rgba(255,100,100,0.15);
+  border-color: rgba(255,100,100,0.3);
+  color: #ffcccc;
+}
+
+/* Remove the pipe separators if any */
+#welcome-text .separator,
+.welcome-text .separator {
+  display: none;
+}
+
+/* ============================================
+   EMOJI ICON MAPPINGS (SHARED ACROSS VIEWPORTS)
+   ============================================ */
+
+/* Forum */
+#primary-menu .nav__menu-item a[href*="forum"]::before {
+  content: "💬";
+}
+
+/* Calendar */
+#primary-menu .nav__menu-item a[href*="calendar"]::before {
+  content: "📅";
+}
+
+/* Messages */
+#primary-menu .nav__menu-item a[href*="messages"]::before {
+  content: "✉️";
+}
+
+/* Album */
+#primary-menu .nav__menu-item a[href*="album"]::before {
+  content: "🖼️";
+}
+
+/* Online Help */
+#primary-menu .nav__menu-item a[href*="help"]::before {
+  content: "❓";
+}
+
+/* Research */
+#primary-menu .nav__menu-item a[href*="research"]::before {
+  content: "🔬";
+}
+
+/* Members */
+#primary-menu .nav__menu-item a[href*="members"]::before {
+  content: "👥";
+}
+
+/* Contact us */
+#primary-menu .nav__menu-item a[href*="contact"]::before {
+  content: "📞";
+}
+
+/* Log out */
+#primary-menu .nav__menu-item a[href*="logout"]::before {
+  content: "🚪";
+}
+
+/* Bookmarks */
+#primary-menu .nav__menu-item a[href*="bookmark"]::before {
+  content: "🔖";
+}
+
+/* Main navigation (Home) */
+#primary-menu .nav__menu-item a[href="/"]::before,
+#primary-menu .nav__menu-item a[data-drupal-link-system-path="<front>"]::before {
+  content: "🏠";
+}
+/*
+Variable Definitions:
+  --r-bg: Region background color. Sets the overall background color of the region wrapper.
+  --r-tx: Region text color. Sets the default text color for all paragraph and inline text within the region.
+  --r-h1: Region heading color. Specifically sets the color for headings (h1, h2, h3) within the region, allowing heading color control independently from body text.
+  --r-lk: Region link color. Sets the color for anchor (<a>) links within the region in their normal (non-hover) state.
+  --r-lk-h: Region link hover color. Sets the color of links within the region when hovered or focused, providing clear interactive feedback.
+  --r-br: Region border color. Sets the border color for the region, useful for visual separation of sections.
+  --r-bg-fr: Form background color within the region. Sets the background color specifically for input forms (e.g., login forms, search bars) within the region, enabling clear visual separation of form areas.
+  --r-tx-lk: Menu link text color within the region. Sets the text color for menu links in navigation blocks or region-based menus, ensuring consistency with your theme’s navigation design.
+  --r-tx-lk-h: Menu link hover text color within the region. Sets the hover or focus color for menu link text, aiding in clear navigation feedback for users.
+  --r-bg-lk: Menu link background color within the region. Sets the background color of menu links in their normal state within the region for better menu styling control.
+  --r-bg-lk-h: Menu link background hover color within the region. Sets the background color for menu links on hover/focus, ensuring clear user interaction indication.
+  --r-tx-bt:  Button text color within the region. Sets the text color for buttons within the region (e.g., call-to-action buttons, form submit buttons).
+  --r-tx-bt-h: Button text hover color within the region. Sets the text color for buttons when hovered/focused, providing interactive feedback.
+  --r-bg-bt: Button background color within the region. Sets the background color for buttons in their normal state, aligning them visually with your design system.
+  --r-bg-bt-h:  Button background hover color within the region. Sets the background color for buttons on hover/focus, improving interactivity and user experience.
+*/
+
+/*
+Regions Names, each region has an ID and a Class with the same name.
+You can use .page-wrapper or #page-wrapper
+#page-wrapper {}
+#primary-sidebar-menu {}
+#fixed-search-block {}
+#popup-login-block {}
+#header {}
+#primary-menu {}
+#welcome-text {}
+
+#top-container {}
+#top-box-first {}
+#top-box-second {}
+#top-box-third {}
+
+#system-messages {}
+#breadcrumb {}
+#page-title {}
+
+#main-container {}
+#sidebar-box-first {}
+#sidebar-box-main {}
+#sidebar-box-second {}
+
+#bottom-container {}
+#bottom-box-first {}
+#bottom-box-second {}
+#bottom-box-third {}
+#bottom-box-fourth {}
+
+#footer-container {}
+#footer-box-first {}
+#footer-box-second {}
+#footer-box-third {}
+
+#footer-menu {}
+#copyright {}
+
+Examples:
+
+#page-wrapper {
+  background-color: var(--r-bg);
+  color: var(--r-tx);
+  border-color: var(--r-br);
+}
+
+h1, h2, h3 {
+  color: var(--r-h1);
+}
+
+a:not(li.nav__menu-item a) {
+  color: var(--r-lk);
+  color: var(--r-lk-h);
+}
+
+input:not(.button) {
+  background-color: var(--r-bg-fr);
+}
+
+li.nav__menu-item a {
+  color: var(--r-tx-lk);
+  background-color: var(--r-bg-lk);
+}
+
+li.nav__menu-item a:hover {
+  color: var(--r-tx-lk-h);
+  background-color: var(--r-bg-lk-h);
+}
+
+button:not(li.nav__menu-item button) {
+  color: var(--r-tx-bt);
+  background-color: var(--r-bg-bt);
+}
+
+button:not(li.nav__menu-item button):hover {
+  color: var(--r-tx-bt-h);
+  background-color: var(--r-bg-bt-h);
+}
+https://www.drupal.org/docs/extending-drupal/themes/contributed-themes/solo/instructions-for-developers-on-using-colors-in-solo-theme
+*/
+
+/* ============================================
+   RESPONSIVE HEADER & HIGH-FIDELITY BRANDING
+   ============================================ */
+
+/* Outer header bar */
+#header.header {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  position: relative;
+  z-index: 100;
+}
+
+/* Header inner flex container */
+#header #header-inner,
+.header-inner {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  min-height: 58px !important;
+  padding: 8px 20px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+/* 1. Branding: Logo on the left */
+#header-inner #block-solo-subtheme-branding,
+.header-inner .block-system-branding-block {
+  order: 1 !important;
+  margin: 0 !important;
+  margin-right: auto !important;
+  margin-inline-end: auto !important;
+  margin-inline-start: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+.branding-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.branding-wrapper .branding-first {
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.site-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  text-decoration: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Authentic high-res logo with custom typography & subtitle */
+.site-logo-img,
+.aieln-avatar-img {
+  height: 46px !important;
+  width: auto !important;
+  max-width: 160px !important;
+  max-height: 46px !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.05)) !important;
+  transition: transform 0.2s ease, opacity 0.2s ease !important;
+}
+
+.site-logo:hover .site-logo-img {
+  transform: scale(1.02);
+  opacity: 0.95;
+}
+
+/* Hide extra text since the high-res logo has the full typography */
+.branding-wrapper .branding-second,
+.branding-wrapper .site-name,
+.branding-wrapper .site-slogan {
+  display: none !important;
+}
+
+/* 2. Account Menu on the right (Optimized Login Button, Remove My Photo) */
+#header-inner #block-solo-subtheme-account-menu,
+.header-inner nav.menu--account {
+  order: 2 !important;
+  margin: 0 0 0 auto !important;
+  margin-inline-start: auto !important;
+  margin-inline-end: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+}
+
+/* Explicitly hide My Photo Galleries if ever present */
+#header-inner a[href*="my_albums"],
+#header-inner li[data-drupal-link-system-path="my_albums"],
+#header-inner [class*="my-photo"] {
+  display: none !important;
+}
+
+#header-inner #block-solo-subtheme-account-menu ul.navigation__menubar-account {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  list-style: none !important;
+}
+
+#header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  display: inline-flex !important;
+}
+
+/* Elegant Pill / Button for Login and User Account */
+#header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #1e293b !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 20px !important;
+  text-decoration: none !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  white-space: nowrap !important;
+  min-width: unset !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Vector icon for Log in button */
+#header-inner #block-solo-subtheme-account-menu a[href*="login"]::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 15px !important;
+  height: 15px !important;
+  background-color: currentColor !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/%3E%3Cpolyline points='10 17 15 12 10 7'/%3E%3Cline x1='15' y1='12' x2='3' y2='12'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/%3E%3Cpolyline points='10 17 15 12 10 7'/%3E%3Cline x1='15' y1='12' x2='3' y2='12'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.2s ease !important;
+}
+
+/* Vector icon for User Account / Profile button */
+#header-inner #block-solo-subtheme-account-menu a[href*="user"]:not([href*="login"]):not([href*="logout"])::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 15px !important;
+  height: 15px !important;
+  background-color: currentColor !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  flex-shrink: 0 !important;
+}
+
+/* Hover & Focus state */
+#header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account a:hover {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15) !important;
+  transform: translateY(-1px) !important;
+}
+
+#header-inner #block-solo-subtheme-account-menu a[href*="login"]:hover::before {
+  transform: translateX(2px) !important;
+}
+
+/* 3. Hamburger icon for Sidebar */
+#header-inner #sidebar-button-open,
+.header-inner .sidebar-button-open {
+  order: 3 !important;
+  margin: 0 0 0 10px !important;
+  margin-inline-start: 10px !important;
+  margin-inline-end: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+#sidebar-button-open button.solo-button-menu,
+.header-inner .sidebar-hamburger-icon {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 6px !important;
+  padding: 6px !important;
+  width: 38px !important;
+  height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  color: #334155 !important;
+  transition: all 0.2s ease !important;
+  box-shadow: none !important;
+}
+
+#sidebar-button-open button.solo-button-menu:hover {
+  background: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
+}
+
+#sidebar-button-open button.solo-button-menu svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+#sidebar-button-open button.solo-button-menu svg path {
+  stroke: currentColor !important;
+  stroke-width: 3.5 !important;
+}
+

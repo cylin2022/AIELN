@@ -1,0 +1,27 @@
+# Docker build files
+.ddev/
+.git/
+.gitignore
+backups/
+scripts/debug/
+*.tar.gz
+*.tar
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Test files
+*.test
+*.spec.js
+
+# Development files
+.editorconfig
+.eslintrc*
+.prettierrc*
+phpunit.xml*
+phpcs.xml*
+
+# Documentation (keep in image for reference)
+# README.md
+# MODULES_DOCUMENTATION.md

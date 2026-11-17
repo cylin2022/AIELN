@@ -1,0 +1,52 @@
+# Local credentials and environment overrides.
+.env
+.env.*
+!.env.example
+**/*.key
+**/*.pem
+**/settings.php
+**/settings.local.php
+**/settings.ddev.php
+
+# Databases, backups, exports, and packaged migration artifacts.
+*.sql
+*.sql.gz
+*.sqlite
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.bak
+**/backups/
+**/docker/init-db/
+**/docker/files-backup.tar.gz
+
+# Composer/Drupal dependencies rebuilt from composer.lock.
+**/vendor/
+**/web/core/
+**/web/modules/contrib/
+**/web/profiles/contrib/
+**/web/libraries/
+
+# Contributed themes are dependencies, except the maintained Solo subtheme.
+**/web/themes/contrib/*
+!**/web/themes/contrib/solo/
+**/web/themes/contrib/solo/*
+!**/web/themes/contrib/solo/solo_subtheme/
+!**/web/themes/contrib/solo/solo_subtheme/**
+
+# Runtime data and generated development state.
+**/web/sites/*/files/
+**/.ddev/
+**/whisper-server/
+node_modules/
+.cache/
+*.log
+
+# Editor and operating-system files.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.gitdata/
+*~

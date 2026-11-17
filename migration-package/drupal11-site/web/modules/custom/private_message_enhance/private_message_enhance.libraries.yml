@@ -1,0 +1,9 @@
+form:
+  css:
+    theme:
+      css/private_message_enhance.css: {}
+  js:
+    js/private_message_enhance.js: {}
+  dependencies:
+    - core/once
+    - core/drupal

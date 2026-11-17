@@ -1,0 +1,97 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for Bookmark module.
+ */
+
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_page_attachments().
+ */
+function bookmark_page_attachments(array &$attachments) {
+  $user = \Drupal::currentUser();
+  if (!$user->isAuthenticated()) {
+    return;
+  }
+  
+  // Always attach library for authenticated users.
+  $attachments['#attached']['library'][] = 'bookmark/bookmark';
+  
+  // Pass current page info to JS.
+  $route_match = \Drupal::routeMatch();
+  $route_name = $route_match->getRouteName();
+  
+  $page_info = NULL;
+  $entity = NULL;
+  
+  // Check for node view page.
+  if ($route_name === 'entity.node.canonical') {
+    $node = $route_match->getParameter('node');
+    if ($node instanceof NodeInterface) {
+      $entity = $node;
+      $page_info = [
+        'entity_type' => 'node',
+        'entity_id' => (int) $node->id(),
+        'title' => $node->getTitle(),
+        'path' => '/node/' . $node->id(),
+      ];
+    }
+  }
+  // Check for taxonomy term view page (including forums).
+  elseif ($route_name === 'entity.taxonomy_term.canonical' || $route_name === 'forum.page') {
+    $term = $route_match->getParameter('taxonomy_term');
+    if ($term instanceof \Drupal\taxonomy\TermInterface) {
+      $entity = $term;
+      $page_info = [
+        'entity_type' => 'taxonomy_term',
+        'entity_id' => (int) $term->id(),
+        'title' => $term->getName(),
+        'path' => '/taxonomy/term/' . $term->id(),
+      ];
+    }
+  }
+  
+  if ($page_info && $entity) {
+    // Check if already bookmarked using Flag module
+    $bookmarked = FALSE;
+    try {
+      $flag_service = \Drupal::service('flag');
+      $flag = $flag_service->getFlagById('bookmark');
+      if ($flag) {
+        $account = \Drupal::entityTypeManager()->getStorage('user')->load($user->id());
+        $flagging = $flag_service->getFlagging($flag, $entity, $account);
+        $bookmarked = !empty($flagging);
+      }
+    }
+    catch (\Exception $e) {
+      // Flag service not available, fall back to false
+    }
+    
+    $page_info['bookmarked'] = $bookmarked;
+  }
+  
+  // Pass info and CSRF token.
+  $settings = $page_info ?: [
+    'entity_id' => 0,
+    'debug_route' => $route_name,
+  ];
+  $settings['csrfToken'] = \Drupal::csrfToken()->get('bookmark_api');
+  $attachments['#attached']['drupalSettings']['bookmark'] = $settings;
+}
+
+/**
+ * Implements hook_theme().
+ */
+function bookmark_theme() {
+  return [
+    'bookmark_page' => [
+      'variables' => [
+        'folders' => [],
+      ],
+      'template' => 'bookmark-page',
+      'path' => \Drupal::service('extension.list.module')->getPath('bookmark') . '/templates',
+    ],
+  ];
+}

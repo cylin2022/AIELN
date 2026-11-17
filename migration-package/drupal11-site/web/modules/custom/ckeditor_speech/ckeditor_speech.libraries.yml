@@ -1,0 +1,23 @@
+speech:
+  version: 2.x
+  js:
+    js/ckeditor-speech.js: {}
+  css:
+    component:
+      css/ckeditor-speech.css: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+
+transformers:
+  version: 2.x
+  js:
+    https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.0/dist/transformers.min.js:
+      type: external
+      minified: true
+    js/browser-whisper.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+

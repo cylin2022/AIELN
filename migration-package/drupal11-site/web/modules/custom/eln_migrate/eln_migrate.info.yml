@@ -1,0 +1,9 @@
+name: ELN Migrate
+type: module
+description: 'Custom migration for ELN forum posts'
+core_version_requirement: ^10 || ^11
+package: Custom
+dependencies:
+  - drupal:migrate
+  - migrate_plus:migrate_plus
+  - migrate_tools:migrate_tools

@@ -1,0 +1,5 @@
+name: 'YouTube Auto Embed'
+type: module
+description: 'Automatically converts YouTube URLs to embedded videos.'
+core_version_requirement: ^10 || ^11
+package: Custom

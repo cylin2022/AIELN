@@ -1,0 +1,38 @@
+{
+  "reason": "Correct mismatched forum title, breadcrumb, and child forum hierarchy",
+  "changes": [
+    {
+      "forum_id": 158,
+      "forum": "Data Science",
+      "old_parent_id": 152,
+      "old_parent": "Beltfish",
+      "new_parent_id": 0,
+      "new_parent": "Root"
+    },
+    {
+      "forum_id": 173,
+      "forum": "Eel Transcriptomics",
+      "old_parent_id": 158,
+      "old_parent": "Data Science",
+      "new_parent_id": 165,
+      "new_parent": "Japanese_eel Genome"
+    },
+    {
+      "forum_id": 153,
+      "forum": "Deep Learning",
+      "old_parent_id": 158,
+      "old_parent": "Data Science",
+      "new_parent_id": 0,
+      "new_parent": "Root",
+      "reason": "Data Science and Deep Learning are parallel forums"
+    }
+  ],
+  "unchanged": [
+    {
+      "forum_id": 152,
+      "forum": "Beltfish",
+      "parent_id": 166,
+      "parent": "Aquatic Genomes"
+    }
+  ]
+}

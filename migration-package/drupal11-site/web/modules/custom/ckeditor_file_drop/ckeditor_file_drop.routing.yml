@@ -1,0 +1,36 @@
+ckeditor_file_drop.upload:
+  path: '/ckeditor-file-drop/upload'
+  defaults:
+    _controller: '\Drupal\ckeditor_file_drop\Controller\FileUploadController::upload'
+  requirements:
+    _permission: 'access content'
+  options:
+    _auth: ['cookie']
+    no_cache: TRUE
+
+ckeditor_file_drop.upload_remote:
+  path: '/ckeditor-file-drop/upload-remote'
+  defaults:
+    _controller: '\Drupal\ckeditor_file_drop\Controller\FileUploadController::uploadRemote'
+  requirements:
+    _permission: 'access content'
+  options:
+    _auth: ['cookie']
+    no_cache: TRUE
+
+ckeditor_file_drop.check:
+  path: '/ckeditor-file-drop/check'
+  defaults:
+    _controller: '\Drupal\ckeditor_file_drop\Controller\FileUploadController::checkFile'
+  requirements:
+    _permission: 'access content'
+  options:
+    _auth: ['cookie']
+    no_cache: TRUE
+
+ckeditor_file_drop.token:
+  path: '/ckeditor-file-drop/token'
+  defaults:
+    _controller: '\Drupal\ckeditor_file_drop\Controller\FileUploadController::getToken'
+  requirements:
+    _permission: 'access content'

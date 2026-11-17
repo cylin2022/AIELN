@@ -1,0 +1,8 @@
+name: Role Upload Path
+type: module
+description: 'Matches CKEditor drag-and-drop upload paths to IMCE configuration based on user roles.'
+core_version_requirement: ^10 || ^11
+package: Custom
+dependencies:
+  - drupal:file
+  - drupal:user

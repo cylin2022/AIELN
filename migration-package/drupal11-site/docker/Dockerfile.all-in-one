@@ -1,0 +1,111 @@
+# =======================================================
+# ELN All-in-One Docker Image
+# Contains: Drupal 11 (PHP 8.3 + Nginx), MariaDB 10.11, Whisper STT
+# =======================================================
+
+FROM php:8.3-fpm-bookworm
+
+# Avoid interactive prompts during apt
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 1. Install system dependencies, Nginx, MariaDB, Python & Supervisor
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    libpng-dev \
+    libonig-dev \
+    libxml2-dev \
+    libzip-dev \
+    libicu-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libwebp-dev \
+    zip \
+    unzip \
+    nginx \
+    mariadb-server \
+    mariadb-client \
+    supervisor \
+    ffmpeg \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-full \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install pdo_mysql mysqli mbstring exif pcntl bcmath gd zip intl opcache \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# 2. Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# 3. Configure PHP
+RUN echo "memory_limit=512M" > /usr/local/etc/php/conf.d/memory.ini \
+    && echo "upload_max_filesize=100M" >> /usr/local/etc/php/conf.d/memory.ini \
+    && echo "post_max_size=100M" >> /usr/local/etc/php/conf.d/memory.ini \
+    && echo "max_execution_time=300" >> /usr/local/etc/php/conf.d/memory.ini \
+    && echo "session.upload_progress.enabled=0" >> /usr/local/etc/php/conf.d/memory.ini \
+    && printf "[global]\ndaemonize = no\n\n[www]\npm.max_requests = 500\n" > /usr/local/etc/php-fpm.d/zz-docker.conf
+
+# 4. Configure OPcache
+RUN echo "opcache.enable=1" > /usr/local/etc/php/conf.d/opcache.ini \
+    && echo "opcache.memory_consumption=256" >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo "opcache.max_accelerated_files=20000" >> /usr/local/etc/php/conf.d/opcache.ini \
+    && echo "opcache.validate_timestamps=0" >> /usr/local/etc/php/conf.d/opcache.ini
+
+# 5. Set up Python virtual environment for Whisper Server
+RUN python3 -m venv /opt/whisper-venv \
+    && /opt/whisper-venv/bin/pip install --no-cache-dir \
+       faster-whisper==1.2.1 \
+       flask \
+       flask-cors \
+       flask-sock \
+       opencc-python-reimplemented \
+       numpy
+
+# 6. Copy Whisper Server script
+RUN mkdir -p /opt/whisper
+COPY docker/whisper_server.py /opt/whisper/whisper_server.py
+
+# 7. Configure MariaDB directory & socket
+RUN mkdir -p /var/lib/mysql /run/mysqld \
+    && chown -R mysql:mysql /var/lib/mysql /run/mysqld
+
+# 8. Set up Drupal application
+WORKDIR /var/www/html
+
+# Copy application code
+COPY --chown=www-data:www-data web /var/www/html/web/
+COPY --chown=www-data:www-data vendor /var/www/html/vendor/
+COPY --chown=www-data:www-data composer.json composer.lock /var/www/html/
+
+# Copy initial database dump for automatic bootstrap
+RUN mkdir -p /opt/init-data
+COPY docker/init-db/drupal.sql /opt/init-data/db.sql
+
+# Copy Nginx, Supervisor and Entrypoint configs
+COPY docker/nginx.conf /etc/nginx/sites-available/default
+COPY docker/supervisord.all-in-one.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/entrypoint.all-in-one.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Create required directories and set permissions
+RUN mkdir -p /var/www/html/web/sites/default/files \
+    && chown -R www-data:www-data /var/www/html/web/sites/default/files \
+    && chmod -R 775 /var/www/html/web/sites/default/files
+
+# Expose web port (80)
+EXPOSE 80
+
+# Environment variables defaults
+ENV DB_HOST="127.0.0.1" \
+    DB_NAME="drupal" \
+    DB_USER="drupal" \
+    WHISPER_HOST="127.0.0.1" \
+    WHISPER_PORT="5000" \
+    WHISPER_MODEL="base" \
+    WHISPER_DEVICE="cpu" \
+    OLLAMA_HOST="host.docker.internal" \
+    OLLAMA_PORT="11434"
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

@@ -1,0 +1,80 @@
+id: forum_posts
+label: 'Import Forum Posts from CSV'
+migration_group: eln_import
+source:
+  plugin: csv
+  path: '/home/bingyi92/import_data/node_sample.csv'
+  delimiter: ','
+  enclosure: '"'
+  header_offset: 0
+  ids:
+    - nid
+  fields:
+    0:
+      name: nid
+      label: 'Node ID'
+    1:
+      name: vid
+      label: 'Revision ID'
+    2:
+      name: type
+      label: 'Content Type'
+    3:
+      name: tid
+      label: 'Forum Term ID'
+    4:
+      name: forum_name
+      label: 'Forum Name'
+    5:
+      name: title
+      label: 'Title'
+    6:
+      name: body
+      label: 'Body'
+    7:
+      name: uid
+      label: 'User ID'
+    8:
+      name: created
+      label: 'Created timestamp'
+    9:
+      name: changed
+      label: 'Changed timestamp'
+
+process:
+  type:
+    plugin: default_value
+    default_value: forum
+  
+  title: title
+  
+  'body/value': body
+  'body/format':
+    plugin: default_value
+    default_value: full_html
+  
+  uid:
+    plugin: default_value
+    default_value: 1
+  
+  created: created
+  changed: changed
+  
+  status:
+    plugin: default_value
+    default_value: 1
+  
+  # Map forum taxonomy
+  taxonomy_forums:
+    plugin: entity_lookup
+    source: forum_name
+    value_key: name
+    bundle_key: vid
+    bundle: forums
+    entity_type: taxonomy_term
+    ignore_case: true
+
+destination:
+  plugin: 'entity:node'
+
+migration_dependencies: {}

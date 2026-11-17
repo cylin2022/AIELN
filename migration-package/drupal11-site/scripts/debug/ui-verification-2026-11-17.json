@@ -1,0 +1,796 @@
+{
+  "verified_on": "2026-11-17",
+  "timezone": "Asia/Taipei",
+  "base_url": "http://127.0.0.1:8080",
+  "account_coverage": "Administrator session; role permission rules were not changed or audited.",
+  "login_diagnosis": {
+    "confirmed_cause": "The CLI and PHP-FPM use different hash salts. Database, account password and last-login values matched; generated-link signature validation differed between execution environments.",
+    "access_method": "Used the current Drupal one-time login generator within PHP-FPM, via a temporary script outside the public document root. Script removed after login.",
+    "credentials_changed": false,
+    "server_auth_configuration_changed": false
+  },
+  "fixes": [
+    "Removed a duplicate, syntactically invalid block in AI toolbar JavaScript; mirrored in custom_patches.",
+    "Constrained the Gin shortcut tooltip on narrow edit forms, preventing document overflow.",
+    "Restored readable bookmark folder metadata and private-message recipient labels in light regions.",
+    "Grouped mobile account links below logo and sidebar control; header measures 111px at 320/390px.",
+    "Removed duplicated mobile calendar CSS rules."
+  ],
+  "matrix_summary": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0
+  },
+  "matrix": [
+    {
+      "width": 320,
+      "path": "/forum",
+      "status": 200,
+      "actualPath": "/forum",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/forum/153",
+      "status": 200,
+      "actualPath": "/forum/153",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/bookmarks",
+      "status": 200,
+      "actualPath": "/bookmarks",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {
+        "modalFits": true,
+        "modalClosed": true,
+        "folderToggle": true
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/private-messages",
+      "status": 200,
+      "actualPath": "/private-messages",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/private-message/create",
+      "status": 200,
+      "actualPath": "/private-message/create",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/node/add/forum",
+      "status": 200,
+      "actualPath": "/node/add/forum",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/node/2598",
+      "status": 200,
+      "actualPath": "/node/2598",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/event-calendar",
+      "status": 200,
+      "actualPath": "/event-calendar",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/album_all",
+      "status": 200,
+      "actualPath": "/album_all",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/user/1/edit",
+      "status": 200,
+      "actualPath": "/user/1/edit",
+      "logged": true,
+      "scrollWidth": 320,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/forum",
+      "status": 200,
+      "actualPath": "/forum",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/forum/153",
+      "status": 200,
+      "actualPath": "/forum/153",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/bookmarks",
+      "status": 200,
+      "actualPath": "/bookmarks",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {
+        "modalFits": true,
+        "modalClosed": true,
+        "folderToggle": true
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/private-messages",
+      "status": 200,
+      "actualPath": "/private-messages",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/private-message/create",
+      "status": 200,
+      "actualPath": "/private-message/create",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/node/add/forum",
+      "status": 200,
+      "actualPath": "/node/add/forum",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/node/2598",
+      "status": 200,
+      "actualPath": "/node/2598",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/event-calendar",
+      "status": 200,
+      "actualPath": "/event-calendar",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/album_all",
+      "status": 200,
+      "actualPath": "/album_all",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/user/1/edit",
+      "status": 200,
+      "actualPath": "/user/1/edit",
+      "logged": true,
+      "scrollWidth": 390,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/forum",
+      "status": 200,
+      "actualPath": "/forum",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/forum/153",
+      "status": 200,
+      "actualPath": "/forum/153",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/bookmarks",
+      "status": 200,
+      "actualPath": "/bookmarks",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {
+        "modalFits": true,
+        "modalClosed": true,
+        "folderToggle": true
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/private-messages",
+      "status": 200,
+      "actualPath": "/private-messages",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/private-message/create",
+      "status": 200,
+      "actualPath": "/private-message/create",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/node/add/forum",
+      "status": 200,
+      "actualPath": "/node/add/forum",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/node/2598",
+      "status": 200,
+      "actualPath": "/node/2598",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/event-calendar",
+      "status": 200,
+      "actualPath": "/event-calendar",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/album_all",
+      "status": 200,
+      "actualPath": "/album_all",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/user/1/edit",
+      "status": 200,
+      "actualPath": "/user/1/edit",
+      "logged": true,
+      "scrollWidth": 768,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/forum",
+      "status": 200,
+      "actualPath": "/forum",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/forum/153",
+      "status": 200,
+      "actualPath": "/forum/153",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/bookmarks",
+      "status": 200,
+      "actualPath": "/bookmarks",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {
+        "modalFits": true,
+        "modalClosed": true,
+        "folderToggle": true
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/private-messages",
+      "status": 200,
+      "actualPath": "/private-messages",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/private-message/create",
+      "status": 200,
+      "actualPath": "/private-message/create",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/node/add/forum",
+      "status": 200,
+      "actualPath": "/node/add/forum",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/node/2598",
+      "status": 200,
+      "actualPath": "/node/2598",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/event-calendar",
+      "status": 200,
+      "actualPath": "/event-calendar",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/album_all",
+      "status": 200,
+      "actualPath": "/album_all",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/user/1/edit",
+      "status": 200,
+      "actualPath": "/user/1/edit",
+      "logged": true,
+      "scrollWidth": 1024,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/forum",
+      "status": 200,
+      "actualPath": "/forum",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/forum/153",
+      "status": 200,
+      "actualPath": "/forum/153",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/bookmarks",
+      "status": 200,
+      "actualPath": "/bookmarks",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {
+        "modalFits": true,
+        "modalClosed": true,
+        "folderToggle": true
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/private-messages",
+      "status": 200,
+      "actualPath": "/private-messages",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/private-message/create",
+      "status": 200,
+      "actualPath": "/private-message/create",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/node/add/forum",
+      "status": 200,
+      "actualPath": "/node/add/forum",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/node/2598",
+      "status": 200,
+      "actualPath": "/node/2598",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/event-calendar",
+      "status": 200,
+      "actualPath": "/event-calendar",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/album_all",
+      "status": 200,
+      "actualPath": "/album_all",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/user/1/edit",
+      "status": 200,
+      "actualPath": "/user/1/edit",
+      "logged": true,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "interactions": {},
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "post_fix_visual_summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "post_fix_visual_checks": [
+    {
+      "width": 320,
+      "path": "/bookmarks",
+      "scroll": 320,
+      "headerHeight": 111,
+      "controlsFit": true,
+      "contrast": null,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "path": "/private-message/create",
+      "scroll": 320,
+      "headerHeight": 111,
+      "controlsFit": true,
+      "contrast": {
+        "color": "rgb(56, 60, 73)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 10.990725361973745
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/bookmarks",
+      "scroll": 390,
+      "headerHeight": 111,
+      "controlsFit": true,
+      "contrast": null,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "path": "/private-message/create",
+      "scroll": 390,
+      "headerHeight": 111,
+      "controlsFit": true,
+      "contrast": {
+        "color": "rgb(56, 60, 73)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 10.990725361973745
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/bookmarks",
+      "scroll": 768,
+      "headerHeight": 59,
+      "controlsFit": true,
+      "contrast": null,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "path": "/private-message/create",
+      "scroll": 768,
+      "headerHeight": 59,
+      "controlsFit": true,
+      "contrast": {
+        "color": "rgb(56, 60, 73)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 10.990725361973745
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/bookmarks",
+      "scroll": 1024,
+      "headerHeight": 59,
+      "controlsFit": true,
+      "contrast": null,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "path": "/private-message/create",
+      "scroll": 1024,
+      "headerHeight": 59,
+      "controlsFit": true,
+      "contrast": {
+        "color": "rgb(56, 60, 73)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 10.990725361973745
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/bookmarks",
+      "scroll": 1440,
+      "headerHeight": 59,
+      "controlsFit": true,
+      "contrast": null,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "path": "/private-message/create",
+      "scroll": 1440,
+      "headerHeight": 59,
+      "controlsFit": true,
+      "contrast": {
+        "color": "rgb(56, 60, 73)",
+        "background": "rgb(255, 255, 255)",
+        "ratio": 10.990725361973745
+      },
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "ai_window_controls": {
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "passed": [
+      "open",
+      "maximize",
+      "restore",
+      "close"
+    ],
+    "messages_submitted": 0
+  },
+  "data_mutation_scope": "No posts, messages, bookmarks, folders, passwords or account settings were submitted, created or deleted. Login/logout and normal page viewing update normal session/access metadata.",
+  "limits": [
+    "This is interface verification, not a role-by-role authorization audit or AI answer-quality test."
+  ],
+  "cleanup": {
+    "verification_session_logged_out": true,
+    "private_storage_state_removed": true,
+    "temporary_runtime_probe_removed": true
+  }
+}

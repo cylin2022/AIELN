@@ -1,0 +1,8 @@
+ckeditor_file_drop:
+  version: 2026.11.17.1
+  js:
+    js/ckeditor-file-drop.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

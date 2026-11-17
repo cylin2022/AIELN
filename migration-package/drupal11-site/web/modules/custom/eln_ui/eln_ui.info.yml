@@ -1,0 +1,8 @@
+name: AiELN Interface
+type: module
+description: 'Compact, responsive forum authoring without changing content or permissions.'
+package: Custom
+core_version_requirement: ^11
+dependencies:
+  - drupal:node
+  - drupal:taxonomy

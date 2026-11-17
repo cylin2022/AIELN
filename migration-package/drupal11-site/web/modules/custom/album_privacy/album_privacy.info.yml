@@ -1,0 +1,5 @@
+name: Album Privacy
+type: module
+description: 'Enforces privacy settings for photo albums based on user roles'
+core_version_requirement: ^11
+package: Custom

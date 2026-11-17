@@ -1,0 +1,8 @@
+name: 'CKEditor File Drop'
+type: module
+description: 'Enables drag and drop upload for all file types in CKEditor 5'
+package: Custom
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:ckeditor5
+  - drupal:file

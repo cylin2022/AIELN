@@ -1,0 +1,112 @@
+{#
+/**
+ * @file
+ * Template for the bookmarks page with folder support and card view.
+ */
+#}
+<div class="bookmark-page forums-card-view">
+  <div class="bookmark-toolbar">
+    <button class="btn-add-folder" id="addFolderBtn">
+      <span class="btn-icon">📁</span>
+      {{ 'New Folder'|t }}
+    </button>
+  </div>
+
+  {% set has_content = false %}
+  {% set has_folders = false %}
+  {% for folder in folders %}
+    {% if folder.bookmarks|length > 0 %}
+      {% set has_content = true %}
+    {% endif %}
+    {% if folder.id != 0 %}
+      {% set has_folders = true %}
+    {% endif %}
+  {% endfor %}
+
+  {% if has_content or has_folders %}
+    <div class="bookmark-folders">
+      {% for folder in folders %}
+        {# Show folder if it has bookmarks OR if it's a user-created folder (not uncategorized) #}
+        {% if folder.bookmarks|length > 0 or folder.id != 0 %}
+          <div class="bookmark-folder{% if folder.id == 0 %} uncategorized{% endif %}" data-folder-id="{{ folder.id }}">
+            <div class="folder-header" title="{{ 'Click to toggle'|t }}">
+              <span class="folder-icon">📁</span>
+              <h2 class="folder-name">{{ folder.name }}</h2>
+              <span class="folder-count">{{ folder.bookmarks|length }} {{ folder.bookmarks|length == 1 ? 'item' : 'items' }}</span>
+              {% if folder.id != 0 %}
+                <div class="folder-actions">
+                  <button class="folder-rename" data-id="{{ folder.id }}" title="Rename">✏️</button>
+                  <button class="folder-delete" data-id="{{ folder.id }}" title="Delete">🗑️</button>
+                </div>
+              {% endif %}
+            </div>
+            <div class="folder-bookmarks card-grid-container" data-folder-id="{{ folder.id }}">
+              {% if folder.bookmarks|length == 0 %}
+                <div class="folder-empty-hint">
+                  <p>{{ 'Drag bookmarks here or bookmark pages to add them.'|t }}</p>
+                </div>
+              {% endif %}
+              {% for bookmark in folder.bookmarks %}
+                <article class="content-card bookmark-card" data-type="{{ bookmark.entity_type }}" data-id="{{ bookmark.id }}" data-folder-id="{{ bookmark.folder_id }}" draggable="true">
+                  <a href="{{ bookmark.path }}">
+                    <div class="card-image">
+                      <span class="card-image-placeholder">
+                        {% if bookmark.entity_type == 'taxonomy_term' %}📁{% elseif bookmark.entity_type == 'node' %}📄{% else %}🔗{% endif %}
+                      </span>
+                      <span class="card-type-badge">
+                        <span class="badge-icon">
+                          {% if bookmark.entity_type == 'taxonomy_term' %}📁{% elseif bookmark.entity_type == 'node' %}📄{% else %}🔗{% endif %}
+                        </span>
+                        {% if bookmark.entity_type == 'taxonomy_term' %}
+                          {{ 'Category'|t }}
+                        {% elseif bookmark.entity_type == 'node' %}
+                          {{ 'Page'|t }}
+                        {% else %}
+                          {{ 'Link'|t }}
+                        {% endif %}
+                      </span>
+                    </div>
+                    <div class="card-content">
+                      <h3 class="card-title">{{ bookmark.title }}</h3>
+                      <div class="card-meta">
+                        <span class="card-meta-item">
+                          <span class="icon">🔗</span>
+                          {{ bookmark.path|slice(0, 30) }}{% if bookmark.path|length > 30 %}...{% endif %}
+                        </span>
+                      </div>
+                    </div>
+                  </a>
+                  <div class="bookmark-card-actions">
+                    <span class="bookmark-drag" title="Drag to reorder">⋮⋮</span>
+                    <button class="bookmark-remove" data-id="{{ bookmark.id }}" title="Remove bookmark">✕</button>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="forum-empty-message">
+      <div class="empty-icon">⭐</div>
+      <p>{{ 'You have no bookmarks yet.'|t }}</p>
+      <p>{{ 'Click the ☆ button on any page to bookmark it.'|t }}</p>
+    </div>
+  {% endif %}
+</div>
+
+{# Folder name modal #}
+<div class="bookmark-modal" id="folderModal" style="display: none;">
+  <div class="bookmark-modal-content">
+    <h3 id="modalTitle">{{ 'New Folder'|t }}</h3>
+    <div class="form-group">
+      <label for="folderName">{{ 'Folder Name'|t }}</label>
+      <input type="text" id="folderName" placeholder="{{ 'Enter folder name'|t }}">
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" id="modalCancel">{{ 'Cancel'|t }}</button>
+      <button class="btn-save" id="modalSave">{{ 'Save'|t }}</button>
+    </div>
+  </div>
+</div>

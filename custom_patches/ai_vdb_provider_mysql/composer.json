@@ -1,0 +1,9 @@
+{
+    "name": "drupal/ai_vdb_provider_mysql",
+    "description": "Provides a mysql vector db implementation.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "allanpichardo/mysql-vector": "^2.0.4"
+    }
+}

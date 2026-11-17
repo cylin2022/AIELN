@@ -1,0 +1,166 @@
+/**
+ * CKEditor Speech to Text styles.
+ */
+
+.ck-editor .ck-editor__editable {
+  padding-bottom: 48px !important;
+}
+
+.ck-speech-button {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  z-index: 100;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(59, 130, 246, 0.35);
+  transition: all 0.2s ease;
+  font-size: 17px;
+}
+
+.ck-speech-lang-button {
+  position: absolute;
+  bottom: 13px;
+  right: 54px;
+  z-index: 100;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background-color: rgba(55, 65, 81, 0.9);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s ease;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.ck-speech-lang-button:hover {
+  background-color: #5a6268;
+  transform: scale(1.05);
+}
+
+.ck-speech-button:hover {
+  background-color: #3a7bc8;
+  transform: scale(1.05);
+}
+
+.ck-speech-button.listening {
+  background-color: #e74c3c;
+  animation: pulse 1.5s infinite;
+}
+
+.ck-speech-button.listening:hover {
+  background-color: #c0392b;
+}
+
+.ck-speech-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+  }
+}
+
+/* Container for CKEditor with speech button */
+.ck-editor-speech-wrapper {
+  position: relative;
+}
+
+/* Status indicator */
+.ck-speech-status {
+  position: absolute;
+  bottom: 54px;
+  right: 12px;
+  z-index: 101;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  background-color: rgba(18, 26, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: white;
+  display: none;
+  max-width: 350px;
+  word-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.ck-speech-status.visible {
+  display: block;
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Interim text styling (shows what's being recognized but not yet final) */
+.ck-speech-interim {
+  color: #888;
+  font-style: italic;
+}
+
+/* Tooltip */
+.ck-speech-button::after {
+  content: attr(title);
+  position: absolute;
+  right: 45px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.ck-speech-button:hover::after {
+  opacity: 1;
+}
+
+.ck-speech-button.listening::after {
+  content: "Click to stop";
+}
+
+/* Browser support warning */
+.ck-speech-unsupported {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #856404;
+  max-width: 200px;
+}

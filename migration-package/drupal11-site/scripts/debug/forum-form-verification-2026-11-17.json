@@ -1,0 +1,218 @@
+{
+  "verified_on": "2026-11-17",
+  "scope": "Forum authoring UI; administrator/Gin and lab member/Solo.",
+  "layout_checks": [
+    {
+      "role": "admin",
+      "width": 320,
+      "overflow": false,
+      "mainWidth": 262,
+      "viewport": 320,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "width": 390,
+      "overflow": false,
+      "mainWidth": 332,
+      "viewport": 390,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "width": 768,
+      "overflow": false,
+      "mainWidth": 654,
+      "viewport": 768,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "width": 1024,
+      "overflow": false,
+      "mainWidth": 878,
+      "viewport": 1024,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "overflow": false,
+      "mainWidth": 1230,
+      "viewport": 1440,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 320,
+      "overflow": false,
+      "mainWidth": 276,
+      "viewport": 320,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 390,
+      "overflow": false,
+      "mainWidth": 346,
+      "viewport": 390,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 768,
+      "overflow": false,
+      "mainWidth": 720,
+      "viewport": 768,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 1024,
+      "overflow": false,
+      "mainWidth": 969,
+      "viewport": 1024,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 1440,
+      "overflow": false,
+      "mainWidth": 1373,
+      "viewport": 1440,
+      "pass": true
+    }
+  ],
+  "final_layout_rechecks": [
+    {
+      "role": "admin",
+      "width": 390,
+      "overflow": false,
+      "mainWidth": 332,
+      "viewport": 390,
+      "pass": true
+    },
+    {
+      "role": "admin",
+      "width": 1440,
+      "overflow": false,
+      "mainWidth": 1230,
+      "viewport": 1440,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 390,
+      "overflow": false,
+      "mainWidth": 346,
+      "viewport": 390,
+      "pass": true
+    },
+    {
+      "role": "member",
+      "width": 1440,
+      "overflow": false,
+      "mainWidth": 1373,
+      "viewport": 1440,
+      "pass": true
+    }
+  ],
+  "preview": {
+    "previewOpened": true,
+    "multipleKeywordReferencesRetained": true,
+    "forumCountBefore": 1012,
+    "forumCountAfter": 1012,
+    "postSaved": false
+  },
+  "format_autocomplete_and_voice": {
+    "formatToggle": true,
+    "autocompleteEndpoint": true,
+    "voice": {
+      "buttonPresent": true,
+      "label": "語音輸入標題（需瀏覽器支援並允許麥克風）",
+      "browserApiAvailable": true,
+      "secureContext": true,
+      "realAudioTested": false
+    }
+  },
+  "preservation": [
+    "Original term references and autocomplete selection handler retained.",
+    "No forum post created; count remained 1012.",
+    "Two preview-only test drafts removed.",
+    "Required date range remains visible and required.",
+    "Advanced metadata and AI tools retain their original permission rules."
+  ],
+  "limits": [
+    "Real microphone capture and browser speech-service transcription were not tested."
+  ],
+  "navigation_checks": [
+    {
+      "width": 390,
+      "icons": 9,
+      "hoverAndKeyboardLabels": false,
+      "mobileLabels": true,
+      "overflow": false,
+      "pass": true
+    },
+    {
+      "width": 768,
+      "icons": 9,
+      "hoverAndKeyboardLabels": false,
+      "mobileLabels": true,
+      "overflow": false,
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "icons": 9,
+      "hoverAndKeyboardLabels": true,
+      "mobileLabels": false,
+      "overflow": false,
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "icons": 9,
+      "hoverAndKeyboardLabels": true,
+      "mobileLabels": false,
+      "overflow": false,
+      "pass": true
+    }
+  ],
+  "forum_action_checks": {
+    "checks": [
+      {
+        "width": 390,
+        "createForumContext": true,
+        "replyForm": true,
+        "editLink": true,
+        "deleteConfirmation": true,
+        "csrfRetained": true,
+        "cancelRetainedPost": true,
+        "overflow": false,
+        "pass": true
+      },
+      {
+        "width": 1440,
+        "createForumContext": true,
+        "replyForm": true,
+        "editLink": true,
+        "deleteConfirmation": true,
+        "csrfRetained": true,
+        "cancelRetainedPost": true,
+        "overflow": false,
+        "pass": true
+      }
+    ],
+    "unauthorizedDeleteStillForbidden": true,
+    "postsDeleted": 0,
+    "repliesSubmitted": 0,
+    "errors": []
+  },
+  "cleanup": {
+    "test_preview_drafts_removed": true,
+    "login_probes_removed": true,
+    "test_sessions_logged_out": true,
+    "login_state_files_removed": true
+  }
+}

@@ -1,0 +1,8 @@
+stt_backend: 'local_whisper'
+whisper_server_url: 'http://localhost:5000'
+streaming_enabled: true
+streaming_chunk_duration: 1.5
+whisper_model: 'Xenova/whisper-tiny'
+default_language: 'zh'
+convert_to_traditional: true
+show_backend_selector: false

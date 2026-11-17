@@ -1,0 +1,185 @@
+/** Shared by Solo and Gin; scoped to forum add/edit forms only. */
+body:has(form.eln-forum-enhanced) {
+  --gin-sidebar-offset: 0px !important;
+}
+
+.eln-forum-enhanced .layout-node-form {
+  display: block !important;
+}
+
+.eln-forum-enhanced .layout-region-node-main {
+  float: none;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0;
+  padding-inline: 0;
+  box-shadow: none;
+}
+
+.eln-forum-form .field--name-title .form-item {
+  width: 100% !important;
+}
+
+.eln-forum-form .field--name-title input,
+.eln-forum-form .field--name-taxonomy-forums select,
+.eln-forum-form .field--name-field-forum-keyword input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.eln-forum-form .field--name-title,
+.eln-forum-form .field--name-taxonomy-forums,
+.eln-forum-form .field--name-field-forum-keyword {
+  margin-block: 0 16px;
+}
+
+.eln-forum-form .field--name-field-forum-keyword .form-item {
+  margin-block: 0;
+}
+
+.eln-forum-form :is(.eln-forum-advanced, .eln-forum-format) {
+  clear: both;
+  width: 100%;
+  margin-block: 16px;
+  border: 1px solid var(--gin-border-color, var(--r-br, #d5dae3));
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: none;
+}
+
+.eln-forum-form :is(.eln-forum-advanced, .eln-forum-format) > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  list-style: disclosure-closed inside;
+}
+
+.eln-forum-form :is(.eln-forum-advanced, .eln-forum-format)[open] > summary {
+  list-style-type: disclosure-open;
+}
+
+.eln-forum-form .eln-forum-advanced__hint {
+  margin: 0;
+  padding: 0 16px 12px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.eln-forum-form .eln-forum-advanced .layout-region-node-secondary {
+  position: static !important;
+  float: none;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0 16px 16px;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.eln-forum-form .eln-forum-advanced .layout-region__content {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.eln-forum-form .eln-forum-advanced .entity-meta {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.eln-forum-form .eln-forum-advanced textarea {
+  max-width: 100%;
+}
+
+body:has(form.eln-forum-enhanced) .meta-sidebar__trigger,
+.eln-forum-enhanced .meta-sidebar__close,
+.eln-forum-enhanced #gin-sidebar-draggable,
+.eln-forum-enhanced .meta-sidebar__overlay {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .eln-forum-form :is(.eln-forum-advanced, .eln-forum-format) > summary {
+    padding: 10px 12px;
+  }
+
+  .eln-forum-form .eln-forum-advanced .layout-region-node-secondary {
+    padding-inline: 12px;
+  }
+}
+
+/* Single spacing scale for the primary fields and the bottom action bar. */
+.eln-forum-form .layout-region-node-main .form-item {
+  margin-block: 0 8px;
+}
+
+#page-wrapper .eln-forum-form .layout-region-node-main > .form-wrapper {
+  padding: 8px 16px;
+}
+
+.eln-forum-form .ck-editor__editable {
+  min-height: 16rem !important;
+}
+
+.eln-forum-form .eln-forum-format :is(.filter-wrapper, .js-filter-wrapper) {
+  margin: 0;
+  padding: 12px;
+}
+
+.eln-forum-form .layout-region-node-footer,
+.eln-forum-form .layout-region-node-footer__content {
+  height: auto;
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  box-shadow: none;
+}
+
+.eln-forum-form .layout-region-node-footer .form-actions {
+  flex-grow: 0;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+.eln-forum-form .field--name-field-timestam-forum :is(.fieldset-wrapper, .fieldset__wrapper) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.eln-forum-form .field--name-title .speech-to-text-icon {
+  cursor: pointer;
+}
+
+.eln-forum-form .field--name-title .speech-to-text-icon:focus-visible {
+  outline: 2px solid var(--gin-color-primary, #0d9488);
+  outline-offset: 3px;
+}
+
+#page-wrapper .eln-forum-form .layout-region-node-main .form-item {
+  margin-block: 0 8px;
+}
+
+#page-wrapper .eln-forum-form .layout-region-node-footer {
+  padding: 12px 16px;
+  margin-block: 12px 0;
+}
+
+#page-wrapper .eln-forum-form .layout-region-node-footer__content,
+#page-wrapper .eln-forum-form .layout-region-node-footer .form-actions {
+  padding: 0;
+  margin: 0;
+  flex-grow: 0;
+}

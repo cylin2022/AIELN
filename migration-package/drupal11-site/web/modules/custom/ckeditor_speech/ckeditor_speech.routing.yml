@@ -1,0 +1,7 @@
+ckeditor_speech.settings:
+  path: '/admin/config/content/ckeditor-speech'
+  defaults:
+    _form: '\Drupal\ckeditor_speech\Form\CkeditorSpeechSettingsForm'
+    _title: 'CKEditor Speech to Text Settings'
+  requirements:
+    _permission: 'administer site configuration'

@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * @file
+ * CKEditor Speech to Text module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function ckeditor_speech_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.ckeditor_speech':
+      $output = '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('Adds speech-to-text functionality to CKEditor 5 with multiple backends.') . '</p>';
+      $output .= '<h4>' . t('Available Backends') . '</h4>';
+      $output .= '<ul>';
+      $output .= '<li><strong>' . t('Local Whisper Server') . '</strong>: ' . t('Streaming transcription via WebSocket to your local Whisper server.') . '</li>';
+      $output .= '<li><strong>' . t('Browser Whisper') . '</strong>: ' . t('Runs Whisper entirely in the browser using Transformers.js. No server needed.') . '</li>';
+      $output .= '<li><strong>' . t('Web Speech API') . '</strong>: ' . t('Uses the browser\'s native speech recognition API.') . '</li>';
+      $output .= '</ul>';
+      return $output;
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function ckeditor_speech_page_attachments(array &$attachments) {
+  // Get configuration.
+  $config = \Drupal::config('ckeditor_speech.settings');
+  
+  // Attach the speech library to all pages that might have CKEditor.
+  $attachments['#attached']['library'][] = 'ckeditor_speech/speech';
+  
+  $backend = $config->get('stt_backend') ?? 'local_whisper';
+  
+  // Attach browser whisper library if needed.
+  if ($backend === 'browser_whisper') {
+    $attachments['#attached']['library'][] = 'ckeditor_speech/transformers';
+  }
+  
+  // Build WebSocket URL from HTTP URL.
+  $whisperUrl = $config->get('whisper_server_url') ?? 'http://localhost:5000';
+  $wsUrl = str_replace(['http://', 'https://'], ['ws://', 'wss://'], $whisperUrl) . '/stream';
+  
+  // Pass settings to JavaScript.
+  $attachments['#attached']['drupalSettings']['ckeditorSpeech'] = [
+    'backend' => $backend,
+    'whisperServer' => $whisperUrl,
+    'whisperWsUrl' => $wsUrl,
+    'streamingEnabled' => (bool) ($config->get('streaming_enabled') ?? TRUE),
+    'streamingChunkDuration' => (float) ($config->get('streaming_chunk_duration') ?? 1.5),
+    'whisperModel' => $config->get('whisper_model') ?? 'Xenova/whisper-tiny',
+    'defaultLanguage' => $config->get('default_language') ?? 'zh',
+    'convertToTraditional' => (bool) ($config->get('convert_to_traditional') ?? TRUE),
+    'showBackendSelector' => (bool) ($config->get('show_backend_selector') ?? FALSE),
+    'language' => \Drupal::languageManager()->getCurrentLanguage()->getId(),
+    'continuous' => TRUE,
+    'interimResults' => TRUE,
+  ];
+}

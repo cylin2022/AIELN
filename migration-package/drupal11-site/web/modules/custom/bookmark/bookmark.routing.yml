@@ -1,0 +1,87 @@
+bookmark.toggle:
+  path: '/bookmark/toggle'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::toggle'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
+bookmark.list:
+  path: '/bookmarks'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::listBookmarks'
+    _title: 'My Bookmarks'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+bookmark.remove:
+  path: '/bookmark/remove/{id}'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::remove'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    id: '\d+'
+  methods: [POST]
+
+bookmark.move:
+  path: '/bookmark/move/{id}/{folder_id}'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::move'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    id: '\d+'
+    folder_id: '\d+'
+  methods: [POST]
+
+bookmark.folder.create:
+  path: '/bookmark/folder/create'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::createFolder'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [POST]
+
+bookmark.folder.rename:
+  path: '/bookmark/folder/{id}/rename'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::renameFolder'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    id: '\d+'
+  methods: [POST]
+
+bookmark.folder.delete:
+  path: '/bookmark/folder/{id}/delete'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::deleteFolder'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    id: '\d+'
+  methods: [POST]
+
+bookmark.folders.list:
+  path: '/bookmark/folders/list'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::listFolders'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [GET]
+
+bookmark.add_to_folder:
+  path: '/bookmark/add-to-folder'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::addToFolder'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [POST]
+
+bookmark.remove_by_entity:
+  path: '/bookmark/remove-by-entity'
+  defaults:
+    _controller: '\Drupal\bookmark\Controller\BookmarkController::removeByEntity'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [POST]
+

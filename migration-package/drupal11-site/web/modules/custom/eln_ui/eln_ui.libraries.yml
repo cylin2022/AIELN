@@ -1,0 +1,21 @@
+forum-form:
+  version: '2026.11.17.5'
+  css:
+    theme:
+      css/forum-form.css: {}
+  js:
+    js/forum-form.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+forum-actions:
+  version: '2026.11.17.10'
+  css:
+    theme:
+      css/forum-actions.css: {}
+  js:
+    js/forum-actions.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

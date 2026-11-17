@@ -1,0 +1,7 @@
+name: 'CKEditor Speech to Text'
+type: module
+description: 'Adds speech-to-text functionality to CKEditor 5 using Web Speech API.'
+core_version_requirement: ^10 || ^11
+package: Custom
+dependencies:
+  - drupal:ckeditor5

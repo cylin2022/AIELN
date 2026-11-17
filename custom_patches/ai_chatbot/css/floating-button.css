@@ -1,0 +1,55 @@
+/* Floating chatbot toggle button */
+.ai-chatbot-floating-button {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0b1a2e 0%, #0d2838 50%, #0b3d4a 100%);
+  border: 2px solid #20b2aa;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4),
+              0 0 15px rgba(32, 178, 170, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9985;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  user-select: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+.ai-chatbot-floating-button::before {
+  content: '';
+  width: 44px;
+  height: 44px;
+  background-image: url('/modules/contrib/ai/modules/ai_chatbot/assets/aieln-avatar.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  transition: transform 0.25s ease;
+}
+
+.ai-chatbot-floating-button:hover {
+  transform: scale(1.1);
+  border-color: #38d9c0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5),
+              0 0 25px rgba(56, 217, 192, 0.6);
+}
+
+.ai-chatbot-floating-button:hover::before {
+  transform: scale(1.08);
+}
+
+.ai-chatbot-floating-button:active {
+  transform: scale(0.95);
+}
+
+/* Hide when chatbot is open */
+body.ai-chatbot-opened .ai-chatbot-floating-button {
+  display: none;
+}

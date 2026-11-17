@@ -1,0 +1,16 @@
+--- a/src/LiteLLM/LiteLlmAiClient.php	2026-10-28 17:02:57.643638074 +0800
++++ b/src/LiteLLM/LiteLlmAiClient.php	2026-10-28 17:02:57.687640833 +0800
+@@ -80,7 +80,12 @@
+       // /model/info requires admin key; fall back to /v1/models.
+     }
+ 
+-    $response = $this->getRequest($this->host . '/v1/models');
++    // Generic OpenAI-compatible endpoints are often configured with the /v1
++    // suffix already (e.g. https://openrouter.ai/api/v1).
++    $models_url = preg_match('#/v1/?$#', $this->host)
++      ? rtrim($this->host, '/') . '/models'
++      : $this->host . '/v1/models';
++    $response = $this->getRequest($models_url);
+     $decoded_response = json_decode($response->getBody()->getContents());
+     $models = [];
+     foreach ($decoded_response->data ?? [] as $model_info) {

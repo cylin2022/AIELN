@@ -1,0 +1,5 @@
+services:
+  forum_access_control.route_subscriber:
+    class: Drupal\forum_access_control\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

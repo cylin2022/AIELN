@@ -1,0 +1,108 @@
+{#
+/**
+ * @file
+ * Card-style forums template - main forum page wrapper.
+ *
+ * Available variables:
+ * - forums: The forums to display (as processed by forum-list.html.twig).
+ * - topics: The topics to display.
+ * - topics_cards: Array of topic data for card rendering (added by card_view).
+ * - topics_pager: The topics pager.
+ * - forums_defined: A flag to indicate that the forums are configured.
+ */
+#}
+{% if forums_defined %}
+  <div class="forums-card-view">
+    {# Show child forums/containers if any #}
+    {% if forums %}
+      <div class="forum-section">
+        {{ forums }}
+      </div>
+    {% endif %}
+    
+    {# Show topics as cards if available #}
+    {% if topics_cards is not empty %}
+      <div class="forum-topics-section">
+        <div class="forum-topics-header">
+          <h2 class="card-section-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/><path d="M8 9h8M8 13h5"/>
+            </svg>
+            {{ 'Topics'|t }}
+          </h2>
+        </div>
+        <div class="card-grid-container">
+          {% for topic in topics_cards %}
+            <article class="content-card topic-card{% if topic.sticky %} is-sticky{% endif %}{% if topic.moved %} is-moved{% endif %}" data-type="forum-topic">
+              <a class="topic-card-link" href="{{ topic.url }}">
+                <div class="card-content">
+                  <div class="topic-card-status">
+                  {% if topic.sticky %}
+                      <span class="card-sticky-badge">📌 {{ 'Sticky'|t }}</span>
+                  {% endif %}
+                  {% if topic.new_replies %}
+                      <span class="card-new-badge">{{ topic.new_replies }} {{ 'new'|t }}</span>
+                  {% endif %}
+                  </div>
+                  <h3 class="card-title">{{ topic.title }}</h3>
+                  {% if topic.moved %}
+                    <p class="card-moved-message">{{ topic.message|raw }}</p>
+                  {% else %}
+                    {% if topic.summary %}
+                      <p class="card-summary">{{ topic.summary|slice(0, 100) }}{% if topic.summary|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                    <div class="card-meta">
+                      <span class="card-meta-item" title="{{ 'Author'|t }}">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                        {{ topic.author }}
+                      </span>
+                      <span class="card-meta-item" title="{{ 'Created'|t }}">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        {{ topic.created }}
+                      </span>
+                      <span class="card-meta-item" title="{{ 'Replies'|t }}">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/></svg>
+                        {{ topic.comment_count }} {{ 'replies'|t }}
+                      </span>
+                    </div>
+                  {% endif %}
+                </div>
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% elseif topics %}
+      {# Fallback to default topics rendering if topics_cards not available #}
+      <div class="forum-topics-section">
+        <div class="forum-topics-header">
+          <h2 class="card-section-title">
+            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/><path d="M8 9h8M8 13h5"/></svg>
+            {{ 'Topics'|t }}
+          </h2>
+        </div>
+        <div class="topics-wrapper">
+          {{ topics }}
+        </div>
+      </div>
+    {% endif %}
+    
+    {# Show message if no forums and no topics #}
+    {% if not forums and topics_cards is empty and not topics %}
+      <div class="forum-empty-message">
+        <div class="empty-icon">📭</div>
+        <p>{{ 'No topics or sub-forums found.'|t }}</p>
+      </div>
+    {% endif %}
+    
+    {% if topics_pager %}
+      <div class="forum-pager">
+        {{ topics_pager }}
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="forum-not-configured">
+    <p>{{ 'No forums have been set up yet.'|t }}</p>
+  </div>
+{% endif %}

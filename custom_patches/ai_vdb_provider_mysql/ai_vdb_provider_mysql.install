@@ -1,0 +1,48 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the module.
+ */
+
+
+/**
+ * Implements hook_schema().
+ */
+function ai_vdb_provider_mysql_schema() {
+    $schema['ai_vdb_provider_mysql'] = [
+      'description' => 'Mapping table for VDB entities.',
+      'fields' => [
+        'id' => [
+          'description' => 'The primary identifier for a mapping.',
+          'type' => 'serial',
+          'unsigned' => TRUE,
+          'not null' => TRUE,
+        ],
+        'entity' => [
+          'description' => 'The entity string, e.g., "entity:100/nl".',
+          'type' => 'varchar',
+          'length' => 255,
+          'not null' => TRUE,
+        ],
+        'vdb_id' => [
+          'description' => 'The ID of the other table.',
+          'type' => 'int',
+          'unsigned' => TRUE,
+          'not null' => TRUE,
+        ],
+        'collection' => [
+          'description' => 'The name of the collection.',
+          'type' => 'varchar',
+          'length' => 255,
+          'not null' => TRUE,
+        ],
+      ],
+      'indexes' => [
+        'entity' => ['entity'],
+      ],
+      'primary key' => ['id'],
+    ];
+    return $schema;
+
+}

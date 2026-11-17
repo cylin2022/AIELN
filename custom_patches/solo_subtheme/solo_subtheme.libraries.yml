@@ -1,0 +1,12 @@
+solo-subtheme-global:
+  version: '2026.11.17.5'
+  css:
+    theme:
+      css/solo-subtheme-style.css: {}
+      css/compact-layout.css: {}
+  js:
+    js/solo-subtheme-script.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

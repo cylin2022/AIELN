@@ -1,0 +1,250 @@
+name: Compact
+parameters:
+  style: "border-radius: 8px; font-family: system-ui, -apple-system, sans-serif; font-size: 14px; background-color: transparent; color: #f3f4f6;"
+  auxiliaryStyle: "
+    /* General scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+
+    /* Message bubble fine-tuning */
+    .message-bubble {
+      box-sizing: border-box;
+      word-break: break-word;
+    }
+
+    /* Markdown tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background-color: rgba(255, 255, 255, 0.04);
+      color: #e5e7eb;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    thead {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+    th {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 8px 12px;
+      text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    td {
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+      font-size: 13px;
+      vertical-align: top;
+    }
+    tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    code {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+    pre {
+      background-color: #0b1329;
+      color: #f9fafb;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: auto;
+      margin: 8px 0;
+    }
+    pre code {
+      background-color: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    a {
+      color: #38bdf8;
+      text-decoration: underline;
+    }
+    .chat-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .chat-button {
+      width: 24px !important;
+      height: 24px !important;
+      padding: 4px !important;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      filter: brightness(0) invert(0.9);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .chat-button:hover {
+      background: rgba(59, 130, 246, 0.4);
+      filter: brightness(0) invert(1);
+      transform: translateY(-1px);
+    }
+  "
+  messageStyles:
+    default:
+      shared:
+        bubble:
+          maxWidth: "80%"
+          padding: "10px 14px"
+          fontSize: "14px"
+          lineHeight: "1.55"
+          wordBreak: "break-word"
+      user:
+        bubble:
+          color: "#ffffff"
+          backgroundColor: "#2563eb"
+          borderRadius: "18px 18px 4px 18px"
+          boxShadow: "0 2px 8px rgba(37, 99, 235, 0.35)"
+        outerContainer:
+          marginTop: "6px"
+          marginBottom: "6px"
+      ai:
+        bubble:
+          color: "#f1f5f9"
+          backgroundColor: "rgba(30, 41, 59, 0.85)"
+          border: "1px solid rgba(255, 255, 255, 0.08)"
+          borderRadius: "18px 18px 18px 4px"
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.25)"
+        outerContainer:
+          marginTop: "6px"
+          marginBottom: "10px"
+  avatars:
+    ai:
+      styles:
+        avatar:
+          width: "32px"
+          height: "32px"
+          borderRadius: "50%"
+          backgroundColor: "#0b1a2e"
+          border: "1.5px solid #20b2aa"
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.4)"
+          filter: "drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3))"
+        container:
+          marginTop: "auto"
+          marginBottom: "6px"
+          marginRight: "8px"
+    user: false
+  textInput:
+    styles:
+      container:
+        borderRadius: "12px"
+        backgroundColor: "rgba(255, 255, 255, 0.07)"
+        border: "1px solid rgba(255, 255, 255, 0.16)"
+        padding: "8px 14px"
+        fontSize: "14px"
+      text:
+        padding: "4px"
+        color: "#f3f4f6"
+    placeholder:
+      text: "請輸入您的問題或實驗紀錄需求..."
+      style:
+        color: "rgba(255, 255, 255, 0.45)"
+  submitButtonStyles:
+    submit:
+      container:
+        default:
+          backgroundColor: "#2563eb"
+          borderRadius: "8px"
+        hover:
+          backgroundColor: "#1d4ed8"
+      svg:
+        content: |
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="white"/>
+          </svg>
+        styles:
+          default:
+            width: "1.2em"
+            filter: "brightness(0) invert(1)"
+  htmlClassUtilities:
+    "table": {
+      "styles": {
+        "width": "100%",
+        "borderCollapse": "collapse",
+        "marginTop": "12px",
+        "marginBottom": "12px",
+        "fontSize": "13px",
+        "border": "1px solid rgba(255, 255, 255, 0.15)"
+      }
+    }
+    "thead": {
+      "styles": {
+        "backgroundColor": "rgba(255, 255, 255, 0.08)"
+      }
+    }
+    "tbody": {
+      "styles": {
+        "backgroundColor": "rgba(255, 255, 255, 0.03)"
+      }
+    }
+    "tr": {
+      "styles": {
+        "borderBottom": "1px solid rgba(255, 255, 255, 0.1)"
+      }
+    }
+    "th": {
+      "styles": {
+        "backgroundColor": "rgba(255, 255, 255, 0.08)",
+        "color": "#ffffff",
+        "padding": "8px 12px",
+        "textAlign": "left",
+        "border": "1px solid rgba(255, 255, 255, 0.15)",
+        "fontWeight": "600",
+        "fontSize": "13px"
+      }
+    }
+    "td": {
+      "styles": {
+        "padding": "8px 12px",
+        "border": "1px solid rgba(255, 255, 255, 0.1)",
+        "color": "#e5e7eb",
+        "fontSize": "13px",
+        "verticalAlign": "top"
+      }
+    }
+    "code": {
+      "styles": {
+        "backgroundColor": "rgba(255, 255, 255, 0.12)",
+        "color": "#93c5fd",
+        "padding": "2px 6px",
+        "borderRadius": "4px",
+        "fontSize": "13px",
+        "fontFamily": "monospace"
+      }
+    }
+    "pre": {
+      "styles": {
+        "backgroundColor": "#1f2937",
+        "color": "#f9fafb",
+        "padding": "12px",
+        "borderRadius": "6px",
+        "overflow": "auto",
+        "marginTop": "8px",
+        "marginBottom": "8px"
+      }
+    }

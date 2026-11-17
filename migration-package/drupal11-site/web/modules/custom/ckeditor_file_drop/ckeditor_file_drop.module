@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * CKEditor File Drop module.
+ * 
+ * Enables drag and drop upload for all file types in CKEditor 5.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_page_attachments().
+ */
+function ckeditor_file_drop_page_attachments(array &$attachments) {
+  // Attach our library to pages with text formats.
+  $attachments['#attached']['library'][] = 'ckeditor_file_drop/ckeditor_file_drop';
+  
+  // Pass the upload URL, token and settings to JavaScript.
+  $attachments['#attached']['drupalSettings']['ckeditorFileDrop'] = [
+    'uploadUrl' => '/ckeditor-file-drop/upload',
+    'allowedExtensions' => 'jpg jpeg png gif webp bmp svg pdf doc docx xls xlsx ppt pptx odt ods odp txt rtf csv zip tar gz 7z rar mp3 mp4 avi mov wmv flv wav ogg webm',
+    'maxFileSize' => 50 * 1024 * 1024, // 50MB
+    'csrfToken' => \Drupal::csrfToken()->get('ckeditor_file_drop_upload'),
+  ];
+}

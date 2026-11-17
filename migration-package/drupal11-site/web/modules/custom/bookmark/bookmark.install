@@ -1,0 +1,201 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Bookmark module.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function bookmark_schema() {
+  $schema['bookmark'] = [
+    'description' => 'Stores user bookmarks.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'uid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'The user ID.',
+      ],
+      'folder_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'The folder ID (0 = uncategorized).',
+      ],
+      'entity_type' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'default' => 'node',
+        'description' => 'The entity type (node, taxonomy_term, etc).',
+      ],
+      'entity_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'The entity ID.',
+      ],
+      'title' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Cached title of the bookmarked item.',
+      ],
+      'path' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Path to the bookmarked item.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Timestamp when bookmark was created.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'uid' => ['uid'],
+      'folder' => ['folder_id'],
+      'entity' => ['entity_type', 'entity_id'],
+      'uid_entity' => ['uid', 'entity_type', 'entity_id'],
+    ],
+  ];
+
+  $schema['bookmark_folder'] = [
+    'description' => 'Stores bookmark folders.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'uid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'The user ID.',
+      ],
+      'name' => [
+        'type' => 'varchar',
+        'length' => 255,
+        'not null' => TRUE,
+        'default' => '',
+        'description' => 'Folder name.',
+      ],
+      'weight' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Sort order.',
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Timestamp when folder was created.',
+      ],
+    ],
+    'primary key' => ['id'],
+    'indexes' => [
+      'uid' => ['uid'],
+      'uid_weight' => ['uid', 'weight'],
+    ],
+  ];
+
+  // Folder mapping table - maps Flag bookmarks to folders
+  $schema['bookmark_folder_mapping'] = [
+    'description' => 'Maps bookmarked entities to folders.',
+    'fields' => [
+      'uid' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The user ID.',
+      ],
+      'entity_type' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+        'description' => 'The entity type.',
+      ],
+      'entity_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'description' => 'The entity ID.',
+      ],
+      'folder_id' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'The folder ID.',
+      ],
+    ],
+    'primary key' => ['uid', 'entity_type', 'entity_id'],
+    'indexes' => [
+      'folder' => ['folder_id'],
+    ],
+  ];
+
+  return $schema;
+}
+
+/**
+ * Add bookmark_folder_mapping table for Flag integration.
+ */
+function bookmark_update_9001() {
+  $schema = \Drupal::database()->schema();
+  
+  if (!$schema->tableExists('bookmark_folder_mapping')) {
+    $schema->createTable('bookmark_folder_mapping', [
+      'description' => 'Maps bookmarked entities to folders.',
+      'fields' => [
+        'uid' => [
+          'type' => 'int',
+          'unsigned' => TRUE,
+          'not null' => TRUE,
+          'description' => 'The user ID.',
+        ],
+        'entity_type' => [
+          'type' => 'varchar',
+          'length' => 64,
+          'not null' => TRUE,
+          'description' => 'The entity type.',
+        ],
+        'entity_id' => [
+          'type' => 'int',
+          'unsigned' => TRUE,
+          'not null' => TRUE,
+          'description' => 'The entity ID.',
+        ],
+        'folder_id' => [
+          'type' => 'int',
+          'unsigned' => TRUE,
+          'not null' => TRUE,
+          'default' => 0,
+          'description' => 'The folder ID.',
+        ],
+      ],
+      'primary key' => ['uid', 'entity_type', 'entity_id'],
+      'indexes' => [
+        'folder' => ['folder_id'],
+      ],
+    ]);
+  }
+}

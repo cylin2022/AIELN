@@ -1,0 +1,547 @@
+:root {
+  --toolbar-chatbot-width: 420px;
+  --floating-chatbot-width: 420px;
+  --floating-chatbot-height: 620px;
+}
+
+/* ============================================
+   FLOATING & DOCKED AI ASSISTANT WINDOW
+   ============================================ */
+.block-ai-deepchat-block {
+  position: fixed !important;
+  right: 24px;
+  bottom: 24px;
+  left: auto;
+  top: auto;
+  width: var(--floating-chatbot-width, 420px);
+  height: var(--floating-chatbot-height, 620px);
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 20px);
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              border-radius 0.2s ease;
+  z-index: -1;
+  pointer-events: none;
+  visibility: hidden;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65),
+              0 0 0 1px rgba(96, 165, 250, 0.28);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.block-ai-deepchat-block > .block__content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+body.ai-chatbot-opened .block-ai-deepchat-block {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: all;
+  z-index: 9990;
+  visibility: visible;
+}
+
+/* Disable transitions while actively dragging or resizing */
+.block-ai-deepchat-block.is-dragging,
+.block-ai-deepchat-block.is-resizing {
+  transition: none !important;
+  user-select: none !important;
+}
+
+/* Maximized Floating Window */
+body.ai-chatbot-opened.ai-chatbot-maximized .block-ai-deepchat-block {
+  width: min(880px, calc(100vw - 40px)) !important;
+  height: calc(100vh - 48px) !important;
+  right: 20px !important;
+  bottom: 24px !important;
+  left: auto !important;
+  top: auto !important;
+}
+
+/* Inner Chat Container */
+.block-ai-deepchat-block .chat-container {
+  padding: 0 12px 10px;
+  background: linear-gradient(165deg, rgba(20, 27, 45, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+  color: #f3f4f6;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.block-ai-deepchat-block deep-chat {
+  margin: 4px 0 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 auto;
+  height: 100% !important;
+  overflow: hidden;
+}
+
+/* ============================================
+   WINDOW HEADER (DRAG HANDLE & CONTROLS)
+   ============================================ */
+.sidebar-header {
+  height: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  margin: 0 -12px;
+  padding: 0 12px;
+  background: rgba(30, 41, 59, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: move;
+  user-select: none;
+}
+
+body.ai-chatbot-docked .sidebar-header {
+  cursor: default;
+}
+
+.sidebar-header--title {
+  margin-right: auto;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sidebar-header--title::before {
+  background-image: url(../assets/aieln-avatar.png);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  content: ' ';
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.ai-window-mode-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  line-height: 1.2;
+}
+
+.sidebar-header--icon {
+  padding: 0;
+  height: 32px;
+  width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.sidebar-header--icon.close::before,
+.sidebar-header--icon.chat-dropdown-button::before {
+  mask-size: 16px;
+  -webkit-mask-size: 16px;
+  background-color: rgba(255, 255, 255, 0.85);
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+  content: ' ';
+  width: 28px;
+  height: 28px;
+}
+
+.sidebar-header--icon.close::before {
+  mask-image: url('../assets/close.svg');
+  -webkit-mask-image: url('../assets/close.svg');
+}
+
+.sidebar-header--icon.chat-dropdown-button::before {
+  mask-image: url('../assets/three-dots.svg');
+  -webkit-mask-image: url('../assets/three-dots.svg');
+}
+
+.ai-header-btn-glyph {
+  font-size: 15px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sidebar-header--icon:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-header--icon:hover::before {
+  background-color: #fff;
+}
+
+.sidebar-header--icon.is-active {
+  background-color: rgba(59, 130, 246, 0.28);
+  color: #93c5fd;
+}
+
+/* ============================================
+   ELN CONTENT INTERACTION TOOLBAR & BANNER
+   ============================================ */
+.ai-eln-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.ai-eln-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-eln-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  line-height: 1.3;
+}
+
+.ai-eln-chip:hover {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: rgba(96, 165, 250, 0.45);
+  color: #fff;
+}
+
+.ai-eln-chip.is-active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+}
+
+.ai-eln-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6b7280;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-eln-chip.is-active .ai-eln-chip-dot {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+}
+
+.ai-eln-chip--insert {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.35);
+  color: #bfdbfe;
+}
+
+.ai-eln-chip--insert:hover {
+  background: rgba(37, 99, 235, 0.4);
+  border-color: #60a5fa;
+  color: #fff;
+}
+
+/* Quoted Selection / Active Context Banner */
+.ai-eln-context-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  font-size: 12px;
+  color: #dbeafe;
+  flex-shrink: 0;
+}
+
+.ai-eln-context-banner.hidden {
+  display: none !important;
+}
+
+.ai-eln-context-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.ai-eln-context-clear {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.ai-eln-context-clear:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================
+   RESIZE HANDLES
+   ============================================ */
+.chatbot-resize-handle {
+  position: absolute;
+  z-index: 1001;
+}
+
+.chatbot-resize-handle--w {
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.chatbot-resize-handle--e {
+  top: 12px;
+  bottom: 12px;
+  right: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.chatbot-resize-handle--n {
+  top: 0;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.chatbot-resize-handle--s {
+  bottom: 0;
+  left: 12px;
+  right: 12px;
+  height: 6px;
+  cursor: ns-resize;
+}
+
+.chatbot-resize-handle--nw {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+.chatbot-resize-handle--ne {
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nesw-resize;
+}
+
+.chatbot-resize-handle--sw {
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nesw-resize;
+}
+
+.chatbot-resize-handle--se {
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+/* Dropdown menu */
+.chat-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.chat-dropdown-content {
+  position: absolute;
+  padding: 6px;
+  z-index: 1005;
+  top: 2.5rem;
+  right: 0;
+  visibility: hidden;
+  width: 13rem;
+  transition: all 0.18s ease;
+  transform: scaleY(0);
+  transform-origin: top right;
+  opacity: 0;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.chat-dropdown-link {
+  display: block;
+  padding: 8px 12px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.chat-dropdown-link:hover {
+  color: #fff;
+  background: rgba(59, 130, 246, 0.25);
+}
+
+.chat-dropdown.active .chat-dropdown-content {
+  visibility: visible;
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+/* ============================================
+   ELN TEXT SELECTION FLOATING POPOVER
+   ============================================ */
+.ai-eln-selection-popover {
+  position: fixed;
+  z-index: 9995;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+  transform: translateY(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ai-eln-selection-popover.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+.ai-eln-selection-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #f3f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ai-eln-selection-btn:hover {
+  background: rgba(59, 130, 246, 0.35);
+  color: #fff;
+}
+
+/* Toast notification for ELN interactions */
+.ai-eln-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 10000;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #ecfdf5;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ai-eln-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Highlight flash when AI inserts content into CKEditor */
+@keyframes aiElnEditorFlash {
+  0% { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.75); }
+  100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+}
+
+.ai-eln-editor-highlight {
+  animation: aiElnEditorFlash 1.4s ease-out;
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
+  body.ai-chatbot-opened .block-ai-deepchat-block {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    top: auto !important;
+    width: calc(100vw - 16px) !important;
+    height: min(78vh, 620px) !important;
+    border-radius: 16px !important;
+  }
+
+  .chatbot-resize-handle {
+    display: none;
+  }
+}

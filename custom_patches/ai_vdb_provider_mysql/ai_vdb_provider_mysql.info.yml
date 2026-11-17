@@ -1,0 +1,16 @@
+name: 'Mysql VDB Provider'
+type: module
+description: 'Semantic vector db search using mysql.'
+package: Search
+core_version_requirement: ^10 || ^11
+configure: ai_vdb_provider_mysql.settings_form
+
+dependencies:
+  - ai:ai
+  - ai:ai_search
+  - key:key
+
+# Information added by Drupal.org packaging script on 2025-02-26
+version: '1.0.x-dev'
+project: 'ai_vdb_provider_mysql'
+datestamp: 1740570058

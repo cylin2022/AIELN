@@ -1,0 +1,16 @@
+services:
+  mysql_vector.vector_table:
+    class: MHz\MysqlVector\VectorTable
+    arguments:
+      - '@mysql_vector.mysqli_connection'
+      - 'mysql_vectors'         # Name of the table
+      - 384                     # Default dimension
+      - 'InnoDB'                # Engine
+  mysql_vector.vector_table_factory:
+    class: Drupal\ai_vdb_provider_mysql\VectorTableFactory
+    arguments:
+      - '@mysql_vector.mysqli_connection'
+      - '@config.factory'
+  mysql_vector.mysqli_connection:
+    class: mysqli
+    factory: ['Drupal\ai_vdb_provider_mysql\MysqliConnectionFactory', 'getConnection']

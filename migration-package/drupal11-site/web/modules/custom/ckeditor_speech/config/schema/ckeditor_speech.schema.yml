@@ -1,0 +1,28 @@
+ckeditor_speech.settings:
+  type: config_object
+  label: 'CKEditor Speech to Text settings'
+  mapping:
+    stt_backend:
+      type: string
+      label: 'STT Backend'
+    whisper_server_url:
+      type: string
+      label: 'Whisper Server URL'
+    streaming_enabled:
+      type: boolean
+      label: 'Streaming Enabled'
+    streaming_chunk_duration:
+      type: float
+      label: 'Streaming Chunk Duration'
+    whisper_model:
+      type: string
+      label: 'Browser Whisper Model'
+    default_language:
+      type: string
+      label: 'Default Language'
+    convert_to_traditional:
+      type: boolean
+      label: 'Convert to Traditional Chinese'
+    show_backend_selector:
+      type: boolean
+      label: 'Show Backend Selector'

@@ -1,0 +1,5 @@
+ai_vdb_provider_mysql.settings_menu:
+  title: "Mysql Configuration"
+  description: "Configure Mysql Vector Database"
+  route_name: ai_vdb_provider_mysql.settings_form
+  parent: ai.admin_vdb_providers

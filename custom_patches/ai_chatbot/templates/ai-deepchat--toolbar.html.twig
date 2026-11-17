@@ -1,0 +1,59 @@
+{{ attach_library('ai_chatbot/toolbar-chatbot') }}
+
+<div class="{{ current_theme }} ai-deepchat chat-container {{ settings.placement }}" data-chat-id="bot1">
+  <div class="sidebar-header" title="{{ 'Drag to move window (double-click to maximize)'|t }}">
+    <div class="sidebar-header--title">
+      <span class="sidebar-header--title-text">{{ settings.bot_name|default('AI Assistant'|t) }}</span>
+    </div>
+
+    <button type="button" title="{{ 'Maximize / Restore window'|t }}" class="sidebar-header--icon toolbar-button maximize-toggle" aria-label="{{ 'Maximize / Restore window'|t }}" data-action="toggle-maximize">
+      <span class="ai-header-btn-glyph" aria-hidden="true">⤢</span>
+    </button>
+
+    <div class="chat-dropdown">
+      <button type="button" title="{{ 'More options'|t }}" class="chat-dropdown-button sidebar-header--icon toolbar-button" aria-label="{{ 'More options'|t }}">
+      </button>
+      <div class="chat-dropdown-content">
+        <button type="button" class="chat-dropdown-link" data-eln-action="reset-position">{{ 'Reset Window Position'|t }}</button>
+        <button type="button" class="clear-history chat-dropdown-link">{{ 'Clear History'|t }}</button>
+      </div>
+    </div>
+
+    <button type="button" title="{{ 'Minimize chat'|t }}" class="sidebar-header--icon toolbar-button close" aria-label="{{ 'Minimize chat'|t }}" data-action="close-chat">
+    </button>
+  </div>
+
+  <div class="ai-eln-toolbar" role="toolbar" aria-label="{{ 'ELN Content Interaction'|t }}">
+    <button type="button" class="ai-eln-chip is-active" data-eln-action="toggle-sync" title="{{ 'Automatically include current ELN page/editor content as context'|t }}">
+      <span class="ai-eln-chip-dot"></span>
+      <span class="ai-eln-chip-label">{{ '連結本頁內容'|t }}</span>
+    </button>
+    <button type="button" class="ai-eln-chip" data-eln-action="summarize-page" title="{{ 'Summarize the current ELN note or editor content'|t }}">
+      📝 {{ '摘要本頁'|t }}
+    </button>
+    <button type="button" class="ai-eln-chip" data-eln-action="analyze-page" title="{{ 'Analyze current experiment and suggest improvements'|t }}">
+      🔬 {{ '分析實驗'|t }}
+    </button>
+    <button type="button" class="ai-eln-chip ai-eln-chip--insert" data-eln-action="insert-last" title="{{ 'Insert the latest AI response into the ELN editor'|t }}">
+      📥 {{ '插入編輯器'|t }}
+    </button>
+  </div>
+
+  <div class="ai-eln-context-banner hidden" data-eln-context-banner>
+    <span class="ai-eln-context-text" data-eln-context-text></span>
+    <button type="button" class="ai-eln-context-clear" data-eln-context-clear title="{{ 'Clear quoted selection'|t }}" aria-label="{{ 'Clear quoted selection'|t }}">×</button>
+  </div>
+
+  <deep-chat
+    {% for key, value in deepchat_settings %}{{ key }}='{{ value|raw }}'
+    {% endfor %}
+  >
+    <div class="chat-header">
+      <div class="chat-title">
+        {{ 'Hello'|t }} 👋
+        <br />
+        <span>{{ 'You can drag this floating window anywhere, select text on the ELN page to ask AI, or insert AI replies directly into the editor.'|t }}</span>
+      </div>
+    </div>
+  </deep-chat>
+</div>

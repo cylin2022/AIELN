@@ -1,0 +1,7 @@
+name: Private Message Enhance
+type: module
+description: 'Enhances the Private Message module with multi-select recipient list.'
+core_version_requirement: ^10.3 || ^11
+package: Custom
+dependencies:
+  - private_message:private_message

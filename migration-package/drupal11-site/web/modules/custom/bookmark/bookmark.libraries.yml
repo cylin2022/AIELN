@@ -1,0 +1,12 @@
+bookmark:
+  version: '2026.11.17.1'
+  css:
+    theme:
+      css/bookmark.css: {}
+  js:
+    js/bookmark.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once
+    - card_view/card_view

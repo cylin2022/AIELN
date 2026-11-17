@@ -1,0 +1,367 @@
+/* Color, text and icons work together; action names always remain visible. */
+#sidebar-box-main .eln-action-item {
+  padding: 0 !important;
+  margin: 0 8px 8px 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#sidebar-box-main .eln-action-item > .task-icon {
+  display: none;
+}
+
+#sidebar-box-main a.eln-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  color: var(--r-tx, #334155);
+  background: var(--r-bg, #fff);
+  box-sizing: border-box;
+  white-space: normal;
+}
+
+#sidebar-box-main .eln-action svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+#sidebar-box-main a.eln-action--create {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+#sidebar-box-main a.eln-action--reply {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+#sidebar-box-main a.eln-action--delete {
+  background: #fff1f2;
+  border-color: #fda4af;
+  color: #b91c1c;
+}
+
+#sidebar-box-main a.eln-action--delete:hover {
+  background: #ffe4e6;
+  border-color: #e11d48;
+}
+
+#sidebar-box-main a.eln-action:is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+}
+
+.eln-forum-delete-confirm .eln-danger-confirm {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #fff !important;
+  min-height: 44px;
+}
+
+.eln-forum-delete-confirm .form-actions,
+.eln-forum-reply-form .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Keep edit distinct from the theme's color-coded destructive tabs. */
+#sidebar-box-main a.eln-action--edit {
+  color: #1d4ed8;
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+/* On forum listings, keep the create action beside the heading as one icon. */
+#sidebar-box-main .forum-topics-header a.eln-action--icon-only {
+  position: relative;
+  width: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  white-space: nowrap;
+}
+
+#sidebar-box-main .forum-topics-header a.eln-action--icon-only > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#sidebar-box-main .forum-topics-header a.eln-action--icon-only::after {
+  content: attr(data-label);
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 7px);
+  right: 0;
+  width: max-content;
+  max-width: 13rem;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: #fff;
+  background: #172033;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+#sidebar-box-main .forum-topics-header a.eln-action--icon-only:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Full forum post: combine scattered metadata/actions and put content first. */
+#sidebar-box-main .eln-forum-post-enhanced {
+  gap: 0;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced > .node__header[hidden] {
+  display: none;
+}
+
+#sidebar-box-main .eln-forum-post-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--r-br, #d7dee7);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--r-bg, #fff) 96%, #64748b 4%);
+  box-sizing: border-box;
+}
+
+#sidebar-box-main .eln-forum-post-information,
+#sidebar-box-main .eln-forum-post-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+#sidebar-box-main .eln-forum-post-information .field,
+#sidebar-box-main .eln-forum-post-information .node__meta,
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark {
+  margin: 0;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced .field--name-taxonomy-forums[hidden],
+#sidebar-box-main .eln-forum-post-information .node__author-image[hidden] {
+  display: none !important;
+}
+
+#sidebar-box-main .eln-forum-post-information .node__meta {
+  display: flex;
+  justify-content: flex-start;
+  color: inherit;
+  opacity: 0.78;
+}
+
+#sidebar-box-main .eln-forum-post-information .field__label {
+  font-weight: 600;
+}
+
+#sidebar-box-main .eln-forum-post-actions {
+  flex: 0 0 auto;
+}
+
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  color: var(--r-tx, #334155);
+  background: var(--r-bg, #fff);
+}
+
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark svg {
+  width: 19px;
+  height: 19px;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced > .node__content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced > .node__content > * {
+  margin-block: 0;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced > .node__content > .field--name-body {
+  order: -20;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced > .node__content > :is(.field--name-field-forum-keyword, .field--name-field-timestam-forum) {
+  order: -10;
+}
+
+#sidebar-box-main .eln-forum-post-enhanced > .node__content > .field--name-comment-forum {
+  order: 20;
+}
+
+@media (max-width: 600px) {
+  #sidebar-box-main .eln-forum-post-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 9px 10px;
+  }
+
+  #sidebar-box-main .eln-forum-post-actions {
+    width: 100%;
+  }
+}
+
+/* The reply form already identifies its post; Core's generated title repeats it. */
+body.eln-forum-reply-page #page-title,
+body.eln-forum-reply-page .eln-forum-post-toolbar .eln-action--reply {
+  display: none !important;
+}
+
+.breadcrumb-menu > li[hidden],
+.breadcrumb-menu .breadcrumb-sep[hidden] {
+  display: none !important;
+}
+
+#sidebar-box-main .eln-forum-post-source {
+  margin: 0 0 10px;
+  color: var(--r-tx, #475569);
+  font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.4;
+  opacity: 0.78;
+}
+
+/* Compact reply/edit page that matches the icon language used by the forum. */
+body.eln-forum-reply-page article.node--type-forum[hidden] {
+  display: none !important;
+}
+
+#sidebar-box-main .eln-reply-context {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--r-br, #d7dee7);
+  border-radius: 8px;
+  color: var(--r-tx, #334155);
+  background: color-mix(in srgb, var(--r-bg, #fff) 96%, #64748b 4%);
+  line-height: 1.4;
+}
+
+#sidebar-box-main .eln-reply-context svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  color: #1d4ed8;
+}
+
+#sidebar-box-main .eln-reply-context span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#sidebar-box-main .eln-reply-form-enhanced {
+  padding: 14px;
+  border: 1px solid var(--r-br, #d7dee7);
+  border-radius: 8px;
+  background: var(--r-bg, #fff);
+}
+
+#sidebar-box-main .eln-reply-form-enhanced :is(.form-item, .field, .form-wrapper) {
+  margin-block: 0 10px;
+}
+
+#sidebar-box-main .eln-reply-form-enhanced label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+#sidebar-box-main .eln-reply-form-enhanced label > svg {
+  width: 18px;
+  height: 18px;
+  color: #1d4ed8;
+}
+
+#sidebar-box-main .eln-reply-form-enhanced input[type="text"] {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+
+#sidebar-box-main .eln-reply-form-enhanced .ck-editor__editable {
+  min-height: 12rem !important;
+}
+
+#sidebar-box-main .eln-reply-format {
+  margin: 8px 0 12px;
+  border: 1px solid var(--r-br, #d7dee7);
+  border-radius: 8px;
+}
+
+#sidebar-box-main .eln-reply-format > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  font-weight: 600;
+  list-style: disclosure-closed inside;
+}
+
+#sidebar-box-main .eln-reply-format[open] > summary {
+  list-style-type: disclosure-open;
+}
+
+#sidebar-box-main .eln-reply-format :is(.filter-wrapper, .js-filter-wrapper) {
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
+#sidebar-box-main .eln-reply-form-enhanced .form-actions {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  #sidebar-box-main .eln-reply-form-enhanced {
+    padding: 10px;
+  }
+
+  #sidebar-box-main .eln-reply-form-enhanced .ck-editor__editable {
+    min-height: 10rem !important;
+  }
+}

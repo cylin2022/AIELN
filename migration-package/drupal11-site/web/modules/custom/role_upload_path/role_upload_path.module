@@ -1,0 +1,137 @@
+<?php
+
+/**
+ * @file
+ * Role-based upload path matching IMCE configuration.
+ * 
+ * This module intercepts file uploads and moves them to the correct
+ * IMCE personal storage folder based on user role.
+ * Supports ALL file types (images, documents, media, archives, etc.)
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\file\FileInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for file entities.
+ */
+function role_upload_path_file_presave(FileInterface $file) {
+  $old_uri = $file->getFileUri();
+  
+  // Check if the file URI contains user token patterns that need to be resolved.
+  // This handles uploads from CKEditor, dropzonejs, and other sources
+  // that might use token placeholders in the path.
+  $needs_processing = FALSE;
+  
+  // Patterns that indicate the path needs user-specific processing
+  $token_patterns = [
+    '[user:name]',
+    '[user:uid]',
+    '%5Buser%3Aname%5D',  // URL encoded [user:name]
+    '%5Buser%3Auid%5D',   // URL encoded [user:uid]
+  ];
+  
+  foreach ($token_patterns as $pattern) {
+    if (strpos($old_uri, $pattern) !== FALSE) {
+      $needs_processing = TRUE;
+      break;
+    }
+  }
+  
+  // Also handle files uploaded to generic paths that should go to personal folders
+  // This catches uploads from dropzonejs and other widgets
+  $generic_upload_paths = [
+    'public://users/',
+    'public://uploads/',
+    'public://files/',
+    'temporary://',
+  ];
+  
+  // Check if file is in a generic path that we should redirect
+  foreach ($generic_upload_paths as $path) {
+    if (strpos($old_uri, $path) === 0 && !$needs_processing) {
+      // Check if the path already has proper user folder structure
+      if (!preg_match('#/user\d+/#', $old_uri) && !preg_match('#/admin/#', $old_uri)) {
+        $needs_processing = TRUE;
+        break;
+      }
+    }
+  }
+  
+  if (!$needs_processing) {
+    return;
+  }
+  
+  $current_user = \Drupal::currentUser();
+  $account = \Drupal\user\Entity\User::load($current_user->id());
+  
+  if (!$account) {
+    \Drupal::logger('role_upload_path')->warning('Could not load user account for file upload path processing.');
+    return;
+  }
+  
+  $username = $account->getAccountName();
+  $uid = $current_user->id();
+  
+  // Determine the correct destination path based on user role
+  // Match IMCE configuration: admin/[user:name] for admins, users/user[uid] for members
+  if (in_array('administrator', $current_user->getRoles())) {
+    $new_path = 'public://admin/' . $username;
+  }
+  else {
+    $new_path = 'public://users/user' . $uid;
+  }
+  
+  // Get the filename from the old URI
+  $filename = basename($old_uri);
+  
+  // Clean up the filename (remove any remaining encoded characters)
+  $filename = urldecode($filename);
+  
+  // Build the new URI
+  $new_uri = $new_path . '/' . $filename;
+  
+  // Create directory if it doesn't exist
+  $file_system = \Drupal::service('file_system');
+  $directory = $file_system->dirname($new_uri);
+  
+  if (!$file_system->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS)) {
+    \Drupal::logger('role_upload_path')->error('Failed to create directory: @directory', [
+      '@directory' => $directory,
+    ]);
+    return;
+  }
+  
+  // Move the physical file if it exists at the old location
+  $old_realpath = $file_system->realpath($old_uri);
+  
+  if ($old_realpath && file_exists($old_realpath)) {
+    try {
+      // Use EXISTS_RENAME to handle filename conflicts
+      $final_uri = $file_system->move($old_uri, $new_uri, \Drupal\Core\File\FileSystemInterface::EXISTS_RENAME);
+      if ($final_uri) {
+        $file->setFileUri($final_uri);
+        \Drupal::logger('role_upload_path')->info('Moved file from @old to @new', [
+          '@old' => $old_uri,
+          '@new' => $final_uri,
+        ]);
+      }
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('role_upload_path')->error('Failed to move file from @old to @new: @message', [
+        '@old' => $old_uri,
+        '@new' => $new_uri,
+        '@message' => $e->getMessage(),
+      ]);
+    }
+  }
+  else {
+    // File doesn't exist yet at old location (maybe it's a new entity)
+    // Just update the URI - the file will be created at this location
+    $file->setFileUri($new_uri);
+    \Drupal::logger('role_upload_path')->info('Set file URI to @new (file did not exist at @old)', [
+      '@old' => $old_uri,
+      '@new' => $new_uri,
+    ]);
+  }
+}

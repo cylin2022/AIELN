@@ -1,0 +1,4 @@
+id: eln_import
+label: 'ELN Import'
+description: 'Import historical forum posts and content'
+source_type: 'CSV'

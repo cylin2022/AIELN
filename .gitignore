@@ -37,6 +37,7 @@
 
 # Runtime data and generated development state.
 **/web/sites/*/files/
+**/private/
 **/.ddev/
 **/whisper-server/
 node_modules/

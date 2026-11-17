@@ -1,0 +1,7 @@
+eln_ai_config.settings:
+  title: 'AiELN AI Model Settings'
+  description: 'Select and verify the model used by the AiELN assistant.'
+  parent: ai.admin_config_infrastructure
+  route_name: eln_ai_config.settings
+  weight: -50
+

@@ -1,0 +1,45 @@
+<?php
+
+use Drupal\key\KeyInterface;
+
+/**
+ * Migrates configuration-stored keys immediately when the module is enabled.
+ */
+function eln_secure_key_install(): void {
+  eln_secure_key_migrate_plaintext_keys();
+}
+
+/**
+ * Converts all populated Configuration-provider keys to encrypted storage.
+ */
+function eln_secure_key_migrate_plaintext_keys(): int {
+  $storage = \Drupal::entityTypeManager()->getStorage('key');
+  $migrated = 0;
+
+  foreach ($storage->loadMultiple() as $key) {
+    if (!$key instanceof KeyInterface || $key->getKeyProvider()->getPluginId() !== 'config') {
+      continue;
+    }
+
+    $plaintext = $key->getKeyValue(TRUE);
+    if (!is_string($plaintext) || $plaintext === '') {
+      continue;
+    }
+
+    $key->setPlugin('key_provider', 'aieln_encrypted');
+    $key->set('key_provider_settings', []);
+    $key->getKeyProvider()->setConfiguration([]);
+    $key->setKeyValue($plaintext);
+    $key->save();
+    $migrated++;
+  }
+
+  if ($migrated > 0) {
+    \Drupal::logger('eln_secure_key')->notice('Migrated @count plaintext key(s) to encrypted storage.', [
+      '@count' => $migrated,
+    ]);
+  }
+
+  return $migrated;
+}
+

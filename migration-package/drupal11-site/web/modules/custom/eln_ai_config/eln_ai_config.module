@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the AiELN AI Model Settings module.
+ */
+
+/**
+ * Implements hook_preprocess_ai_deepchat().
+ */
+function eln_ai_config_preprocess_ai_deepchat(array &$variables): void {
+  $assistant_id = $variables['settings']['ai_assistant'] ?? NULL;
+  if (!$assistant_id) {
+    return;
+  }
+
+  try {
+    $assistant = \Drupal::entityTypeManager()
+      ->getStorage('ai_assistant')
+      ->load($assistant_id);
+    if (!$assistant) {
+      return;
+    }
+
+    $provider_id = (string) $assistant->get('llm_provider');
+    $model_id = (string) $assistant->get('llm_model');
+    if (!$provider_id || !$model_id) {
+      return;
+    }
+
+    $definitions = \Drupal::service('ai.provider')->getDefinitions();
+    $provider_label = isset($definitions[$provider_id]['label'])
+      ? (string) $definitions[$provider_id]['label']
+      : ucfirst($provider_id);
+    $variables['settings']['active_model_label'] = $provider_label . ' · ' . $model_id;
+  }
+  catch (\Throwable $exception) {
+    // The assistant remains usable even if its informational label cannot load.
+  }
+}
+

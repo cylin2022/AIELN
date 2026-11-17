@@ -13,12 +13,14 @@ services:
       - DB_PASSWORD=drupal
       - DB_PORT=3306
       - HASH_SALT=your-secure-hash-salt-change-in-production
+      - AIELN_KEY_ENCRYPTION_KEY_FILE=/var/www/secrets/aieln-master.key
       - WHISPER_HOST=whisper
       - WHISPER_PORT=5000
       - OLLAMA_HOST=ollama
       - OLLAMA_PORT=11434
     volumes:
       - drupal_files:/var/www/html/web/sites/default/files
+      - drupal_secrets:/var/www/secrets
     depends_on:
       db:
         condition: service_healthy
@@ -77,6 +79,7 @@ services:
 
 volumes:
   drupal_files:
+  drupal_secrets:
   db_data:
   whisper_models:
   ollama_models:

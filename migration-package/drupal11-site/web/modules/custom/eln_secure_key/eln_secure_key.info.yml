@@ -1,0 +1,8 @@
+name: ELN Secure Key
+type: module
+description: 'Encrypts Drupal Key values at rest and keeps the master key outside configuration.'
+package: ELN
+core_version_requirement: ^10 || ^11
+dependencies:
+  - key:key
+

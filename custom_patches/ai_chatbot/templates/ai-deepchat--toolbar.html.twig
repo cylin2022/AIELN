@@ -4,6 +4,9 @@
   <div class="sidebar-header" title="{{ 'Drag to move window (double-click to maximize)'|t }}">
     <div class="sidebar-header--title">
       <span class="sidebar-header--title-text">{{ settings.bot_name|default('AI Assistant'|t) }}</span>
+      {% if settings.active_model_label %}
+        <span class="sidebar-header--model" title="{{ 'Active AI model'|t }}">{{ settings.active_model_label }}</span>
+      {% endif %}
     </div>
 
     <button type="button" title="{{ 'Maximize / Restore window'|t }}" class="sidebar-header--icon toolbar-button maximize-toggle" aria-label="{{ 'Maximize / Restore window'|t }}" data-action="toggle-maximize">

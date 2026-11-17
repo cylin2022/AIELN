@@ -1,0 +1,5 @@
+settings:
+  css:
+    theme:
+      css/ai-model-settings.css: {}
+

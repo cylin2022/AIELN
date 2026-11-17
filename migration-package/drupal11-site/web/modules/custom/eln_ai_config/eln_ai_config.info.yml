@@ -1,0 +1,9 @@
+name: 'AiELN AI Model Settings'
+type: module
+description: 'Provides a single, safe configuration screen for the active AiELN assistant model.'
+package: AiELN
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - ai:ai
+  - ai:ai_assistant_api
+

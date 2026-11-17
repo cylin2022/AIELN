@@ -552,7 +552,8 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
         $normalized_input = $vector_input;
     }
 
-    // Fetch all vectors (limit to 50k to prevent memory exhaustion)
+    // Read vectors in bounded batches. A single fetchAll() of 20k+ JSON
+    // vectors can exceed PHP's memory limit before the LLM is ever called.
     $connection = \Drupal::database();
     
     // --- ACCESS CONTROL FILTER ---
@@ -586,38 +587,76 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
         $args[':allowed_tids[]'] = $allowed_tids;
     }
     */
-    // FALLBACK: No SQL filtering. Rely on PHP entity->access() check.
-    $query_string = "SELECT v.id, v.normalized_vector FROM {{$table_name}} v";
-    $args = [];
-    
-    $query_string .= " LIMIT 50000";
-    
     $query_start = microtime(TRUE);
-    $rows = $connection->query($query_string, $args)->fetchAll();
-    // -----------------------------
-    
     $candidates = [];
-    foreach ($rows as $row) {
+    $batch_size = 250;
+    $candidate_limit = max(500, $limit * 50);
+    $maximum_vectors = 50000;
+    $last_id = 0;
+    $processed_vectors = 0;
+
+    do {
+      $remaining = $maximum_vectors - $processed_vectors;
+      $current_batch_size = min($batch_size, $remaining);
+      if ($current_batch_size <= 0) {
+        break;
+      }
+
+      $query_string = "SELECT v.id, v.normalized_vector, m.entity
+                       FROM {{$table_name}} v
+                       LEFT JOIN {ai_vdb_provider_mysql} m
+                         ON m.vdb_id = v.id AND m.collection = :collection
+                       WHERE v.id > :last_id
+                       ORDER BY v.id ASC
+                       LIMIT {$current_batch_size}";
+      $rows = $connection->query($query_string, [
+        ':collection' => $collection_name,
+        ':last_id' => $last_id,
+      ])->fetchAll();
+
+      foreach ($rows as $row) {
+        $last_id = max($last_id, (int) $row->id);
+        $processed_vectors++;
         $vec = json_decode($row->normalized_vector, true);
-        if (!is_array($vec)) continue;
-        
+        if (!is_array($vec)) {
+          continue;
+        }
+
         // Dot product of normalized vectors = Cosine Similarity
         $dot = 0;
         foreach ($normalized_input as $i => $val) {
-            $dot += $val * ($vec[$i] ?? 0);
+          $dot += $val * ($vec[$i] ?? 0);
         }
-        
+
         $candidates[] = [
-            'id' => $row->id,
-            'similarity' => $dot,
-            // We don't need the full vector in the result yet
+          'id' => $row->id,
+          'drupal_entity_id' => $row->entity,
+          'similarity' => $dot,
         ];
-    }
-    
+
+        unset($vec);
+      }
+
+      // Keep only a bounded set of the best candidates between batches.
+      if (count($candidates) > $candidate_limit * 2) {
+        usort($candidates, static fn(array $a, array $b): int => $b['similarity'] <=> $a['similarity']);
+        $candidates = array_slice($candidates, 0, $candidate_limit);
+      }
+      unset($rows);
+    } while ($processed_vectors < $maximum_vectors);
+
     // Sort by similarity DESC
-    usort($candidates, function($a, $b) {
-        return $b['similarity'] <=> $a['similarity'];
-    });
+    usort($candidates, static fn(array $a, array $b): int => $b['similarity'] <=> $a['similarity']);
+    $candidates = array_slice($candidates, 0, $candidate_limit);
+
+    \Drupal::logger('ai_vdb_provider_mysql')->info(
+      'Vector search processed @count vectors in @seconds seconds with @memory MB peak memory.',
+      [
+        '@count' => $processed_vectors,
+        '@seconds' => round(microtime(TRUE) - $query_start, 4),
+        '@memory' => round(memory_get_peak_usage(TRUE) / 1048576, 1),
+      ],
+    );
     
     // Retrieve top results that the current user has access to.
     $results = [];
@@ -629,11 +668,7 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
             break;
         }
 
-        $drupal_entity_id = $connection->select('ai_vdb_provider_mysql', 'mvm')
-          ->fields('mvm', ['entity'])
-          ->condition('mvm.vdb_id', $row['id'])
-          ->condition('mvm.collection', $collection_name)
-          ->execute()->fetchField();
+        $drupal_entity_id = $row['drupal_entity_id'];
 
         if (!$drupal_entity_id) {
           $this->deleteFromCollection($collection_name, [$row['id']]);

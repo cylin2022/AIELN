@@ -1,0 +1,16 @@
+key.provider.aieln_encrypted:
+  type: mapping
+  label: 'AiELN encrypted key provider settings'
+  mapping:
+    ciphertext:
+      type: string
+      label: 'Authenticated encrypted key value'
+
+key.input.secure_password:
+  type: mapping
+  label: 'Secure password input settings'
+  mapping:
+    base64_encoded:
+      type: boolean
+      label: 'Base64-encoded'
+

@@ -1,0 +1,10 @@
+eln_ai_config.settings:
+  path: '/admin/config/ai/aieln-model-settings'
+  defaults:
+    _form: '\Drupal\eln_ai_config\Form\AiModelSettingsForm'
+    _title: 'AiELN AI Model Settings'
+  requirements:
+    _permission: 'administer ai providers'
+  options:
+    _admin_route: TRUE
+

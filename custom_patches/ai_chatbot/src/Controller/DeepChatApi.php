@@ -162,7 +162,9 @@ class DeepChatApi extends ControllerBase {
       }
 
       if ($message_text !== 'Retry with General Knowledge' && $message_text !== 'dummy_loading') {
-        \Drupal::logger('ai_chatbot')->info('Saving last question to session: @question', ['@question' => $message_text]);
+        \Drupal::logger('ai_chatbot')->info('Stored the latest chatbot question in the user session (@characters characters).', [
+          '@characters' => mb_strlen($message_text),
+        ]);
         $request->getSession()->set('ai_chatbot_last_question', $message_text);
         $request->getSession()->set('ai_chatbot_page_context', $page_context);
       }
@@ -176,7 +178,9 @@ class DeepChatApi extends ControllerBase {
 
       // Check for retry command.
       if ($message_text === 'Retry with General Knowledge') {
-        \Drupal::logger('ai_chatbot')->info('Retry command detected. Messages: @messages', ['@messages' => Json::encode($messages)]);
+        \Drupal::logger('ai_chatbot')->info('General-knowledge retry requested (@count conversation messages).', [
+          '@count' => count($messages),
+        ]);
         // Find the last actual question.
         $last_question = NULL;
         // Iterate backwards from the second to last message.
@@ -191,20 +195,17 @@ class DeepChatApi extends ControllerBase {
         if (!$last_question) {
           $last_question = $request->getSession()->get('ai_chatbot_last_question');
           if ($last_question) {
-            \Drupal::logger('ai_chatbot')->info('Found last question in session: @question', ['@question' => $last_question]);
+            \Drupal::logger('ai_chatbot')->info('Recovered the previous question from the user session.');
           }
         }
 
         if ($last_question) {
-          file_put_contents('php://stderr', "DEBUG: Retrying with question: " . $last_question . "\n");
-          \Drupal::logger('ai_chatbot')->info('Retrying with question: @question', ['@question' => $last_question]);
+          \Drupal::logger('ai_chatbot')->info('Retrying with general knowledge enabled.');
           $latestUserMessage = new UserMessage($last_question);
           // Enable the override for this request only.
           AiAgentSystemPromptSubscriber::$allowExternalKnowledge = TRUE;
-          file_put_contents('php://stderr', "DEBUG: Set allowExternalKnowledge = TRUE. Current value: " . (AiAgentSystemPromptSubscriber::$allowExternalKnowledge ? 'TRUE' : 'FALSE') . "\n");
         }
         else {
-          file_put_contents('php://stderr', "DEBUG: Could not find last question for retry.\n");
           \Drupal::logger('ai_chatbot')->warning('Could not find last question for retry.');
         }
       }
@@ -236,9 +237,7 @@ class DeepChatApi extends ControllerBase {
 
       // Process the user's message.
       try {
-        file_put_contents('php://stderr', "DEBUG: Calling aiAssistantClient->process(). allowExternalKnowledge = " . (AiAgentSystemPromptSubscriber::$allowExternalKnowledge ? 'TRUE' : 'FALSE') . "\n");
         $response = $this->aiAssistantClient->process();
-        file_put_contents('php://stderr', "DEBUG: aiAssistantClient->process() returned\n");
 
         // Handle the response, which could be a ChatMessage or Stream.
         $normalizedResponse = $response->getNormalized();

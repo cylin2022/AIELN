@@ -1,0 +1,46 @@
+.eln-ai-settings__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.eln-ai-settings__card {
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d8e0e8;
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.eln-ai-settings__label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: #667085;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.eln-ai-settings__value {
+  overflow-wrap: anywhere;
+  color: #172b3a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.eln-ai-settings__status--ok {
+  color: #087f5b;
+}
+
+.eln-ai-settings__status--warning {
+  color: #b54708;
+}
+
+.eln-ai-settings__security-note {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #087f8c;
+  background: #eefbfc;
+}
+

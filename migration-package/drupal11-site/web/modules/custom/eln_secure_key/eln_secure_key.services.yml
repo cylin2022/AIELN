@@ -1,0 +1,4 @@
+services:
+  eln_secure_key.cipher:
+    class: Drupal\eln_secure_key\Security\KeyCipher
+

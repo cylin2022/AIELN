@@ -1,71 +1,73 @@
 {#
 /**
  * @file
- * Card-style forums template - main forum page wrapper.
- *
- * Available variables:
- * - forums: The forums to display (as processed by forum-list.html.twig).
- * - topics: The topics to display.
- * - topics_cards: Array of topic data for card rendering (added by card_view).
- * - topics_pager: The topics pager.
- * - forums_defined: A flag to indicate that the forums are configured.
+ * Gemini Notebook-style forums wrapper & topics view (All English).
  */
 #}
 {% if forums_defined %}
-  <div class="forums-card-view">
-    {# Show child forums/containers if any #}
+  <div class="forums-card-view gn-notebook-hub" data-gn-view="grid">
     {% if forums %}
       <div class="forum-section">
         {{ forums }}
       </div>
     {% endif %}
-    
-    {# Show topics as cards if available #}
+
     {% if topics_cards is not empty %}
-      <div class="forum-topics-section">
-        <div class="forum-topics-header">
-          <h2 class="card-section-title">
-            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/><path d="M8 9h8M8 13h5"/>
-            </svg>
-            {{ 'Topics'|t }}
-          </h2>
+      <div class="forum-topics-section gn-section">
+        <div class="forum-topics-header gn-section-header">
+          <div class="gn-section-title-wrap">
+            <h2 class="gn-section-title card-section-title">
+              Lab Notes &amp; Sources ({{ topics_cards|length }})
+            </h2>
+          </div>
+
+          <div class="gn-topbar-right">
+            <div class="gn-search-box">
+              <span class="gn-search-icon" aria-hidden="true">🔍</span>
+              <input type="search" class="gn-search-input" placeholder="Filter notes..." data-gn-search />
+            </div>
+            <div class="gn-view-toggle" role="group" aria-label="View Mode">
+              <button type="button" class="gn-view-btn is-active" data-gn-set-view="grid" title="Grid view">⊞</button>
+              <button type="button" class="gn-view-btn" data-gn-set-view="list" title="List view">☰</button>
+            </div>
+            <a href="/node/add/forum" class="gn-add-notebook-btn">
+              <span>＋</span> New Note
+            </a>
+          </div>
         </div>
-        <div class="card-grid-container">
+
+        <div class="gn-recent-grid card-grid-container">
           {% for topic in topics_cards %}
-            <article class="content-card topic-card{% if topic.sticky %} is-sticky{% endif %}{% if topic.moved %} is-moved{% endif %}" data-type="forum-topic">
-              <a class="topic-card-link" href="{{ topic.url }}">
-                <div class="card-content">
+            <article class="gn-notebook-card content-card topic-card{% if topic.sticky %} is-sticky{% endif %}{% if topic.moved %} is-moved{% endif %}"
+                     data-gn-item
+                     data-gn-title="{{ topic.title|lower }} {{ topic.author|lower }}"
+                     data-type="forum-topic">
+              <a class="gn-notebook-card-link topic-card-link" href="{{ topic.url }}">
+                <div class="gn-notebook-top">
+                  <span class="gn-notebook-emoji" aria-hidden="true">{{ topic.emoji|default('🧪') }}</span>
                   <div class="topic-card-status">
-                  {% if topic.sticky %}
-                      <span class="card-sticky-badge">📌 {{ 'Sticky'|t }}</span>
-                  {% endif %}
-                  {% if topic.new_replies %}
-                      <span class="card-new-badge">{{ topic.new_replies }} {{ 'new'|t }}</span>
-                  {% endif %}
-                  </div>
-                  <h3 class="card-title">{{ topic.title }}</h3>
-                  {% if topic.moved %}
-                    <p class="card-moved-message">{{ topic.message|raw }}</p>
-                  {% else %}
-                    {% if topic.summary %}
-                      <p class="card-summary">{{ topic.summary|slice(0, 100) }}{% if topic.summary|length > 100 %}...{% endif %}</p>
+                    {% if topic.sticky %}
+                      <span class="card-sticky-badge">📌 Sticky</span>
                     {% endif %}
-                    <div class="card-meta">
-                      <span class="card-meta-item" title="{{ 'Author'|t }}">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-                        {{ topic.author }}
-                      </span>
-                      <span class="card-meta-item" title="{{ 'Created'|t }}">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                        {{ topic.created }}
-                      </span>
-                      <span class="card-meta-item" title="{{ 'Replies'|t }}">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/></svg>
-                        {{ topic.comment_count }} {{ 'replies'|t }}
-                      </span>
-                    </div>
+                    {% if topic.new_replies %}
+                      <span class="card-new-badge">{{ topic.new_replies }} new</span>
+                    {% endif %}
+                    <span class="gn-notebook-dots" aria-hidden="true">⋮</span>
+                  </div>
+                </div>
+
+                <div class="gn-notebook-body card-content">
+                  <h3 class="gn-notebook-title card-title">{{ topic.title }}</h3>
+                  {% if not topic.moved and topic.summary %}
+                    <p class="gn-topic-summary card-summary">{{ topic.summary|slice(0, 90) }}{% if topic.summary|length > 90 %}...{% endif %}</p>
                   {% endif %}
+                  <div class="gn-notebook-meta card-meta">
+                    <span>{{ topic.formatted_date|default(topic.created) }}</span>
+                    <span>·</span>
+                    <span>{{ topic.author }}</span>
+                    <span>·</span>
+                    <span>{{ topic.comment_count ?? 0 }} replies</span>
+                  </div>
                 </div>
               </a>
             </article>
@@ -73,28 +75,25 @@
         </div>
       </div>
     {% elseif topics %}
-      {# Fallback to default topics rendering if topics_cards not available #}
       <div class="forum-topics-section">
-        <div class="forum-topics-header">
-          <h2 class="card-section-title">
-            <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/><path d="M8 9h8M8 13h5"/></svg>
-            {{ 'Topics'|t }}
-          </h2>
+        <div class="forum-topics-header gn-section-header">
+          <h2 class="gn-section-title">Lab Notes</h2>
+          <a href="/node/add/forum" class="gn-add-notebook-btn"><span>＋</span> New Note</a>
         </div>
         <div class="topics-wrapper">
           {{ topics }}
         </div>
       </div>
     {% endif %}
-    
-    {# Show message if no forums and no topics #}
+
     {% if not forums and topics_cards is empty and not topics %}
       <div class="forum-empty-message">
         <div class="empty-icon">📭</div>
-        <p>{{ 'No topics or sub-forums found.'|t }}</p>
+        <p>No lab notes found in this notebook.</p>
+        <p><a href="/node/add/forum" class="gn-add-notebook-btn"><span>＋</span> Create First Note</a></p>
       </div>
     {% endif %}
-    
+
     {% if topics_pager %}
       <div class="forum-pager">
         {{ topics_pager }}
@@ -103,6 +102,6 @@
   </div>
 {% else %}
   <div class="forum-not-configured">
-    <p>{{ 'No forums have been set up yet.'|t }}</p>
+    <p>Forums are not configured.</p>
   </div>
 {% endif %}

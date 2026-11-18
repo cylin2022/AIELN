@@ -7,7 +7,7 @@ use Drupal\ai_assistant_api\Event\AiAssistantSystemRoleEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Subscribe to system prompt events.
+ * Subscribe to system prompt events and enforce user-specific permission context.
  */
 class AiAgentSystemPromptSubscriber implements EventSubscriberInterface {
 
@@ -40,6 +40,56 @@ class AiAgentSystemPromptSubscriber implements EventSubscriberInterface {
   }
 
   /**
+   * Builds a strict security & permission scope block and persona for the active user.
+   */
+  protected function buildUserPermissionScopeBlock(): string {
+    $persona = "\n\n---\n" .
+      "**ASSISTANT IDENTITY & PERSONA**:\n" .
+      "- 你的名字叫做「小星」（意思是 AiELN 實驗室的「小外星人」智慧助手 👽）。\n" .
+      "- 當使用者向你打招呼或詢問你是誰時，請親切地以「小星」自稱，並介紹你是 AiELN 的小外星人實驗室助手，專門協助研究人員管理實驗紀錄、檢索專題筆記與分析科學數據。\n";
+
+    $account = \Drupal::currentUser();
+
+    if ($account->isAnonymous()) {
+      return $persona .
+        "**USER PERMISSION & ACCESS CONTROL POLICY (STRICT)**:\n" .
+        "- Current User: Anonymous Visitor (Not logged in).\n" .
+        "- Authorized ELN Notebooks: NONE (Visitor has no access to internal lab notebooks or private experimental records).\n" .
+        "- Instruction: Please politely ask the user to log in first.\n---\n";
+    }
+
+    if ($account->id() == 1 || $account->hasPermission('administer nodes') || $account->hasPermission('administer taxonomy')) {
+      return $persona .
+        "**USER PERMISSION & ACCESS CONTROL POLICY**:\n" .
+        "- Current User: " . $account->getDisplayName() . " (UID: " . $account->id() . ", Administrator / Full Lab Access).\n" .
+        "- Authorized ELN Notebooks: All lab notebooks and experimental records.\n---\n";
+    }
+
+    $allowed_names = [];
+    try {
+      $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties(['vid' => 'forums']);
+      foreach ($terms as $term) {
+        if ($term->access('view', $account)) {
+          $allowed_names[] = $term->label();
+        }
+      }
+    }
+    catch (\Throwable $e) {
+      // Fallback safely.
+    }
+
+    $notebook_list = !empty($allowed_names)
+      ? implode(', ', $allowed_names)
+      : 'None (No private notebooks assigned yet)';
+
+    return $persona .
+      "**USER PERMISSION & ACCESS CONTROL POLICY (STRICT)**:\n" .
+      "- Current User: " . $account->getDisplayName() . " (UID: " . $account->id() . ").\n" .
+      "- Authorized ELN Notebooks for this user: [" . $notebook_list . "].\n" .
+      "- Instruction: The RAG search tool (`ai_search:rag_search`) is strictly scoped to ONLY search records within the notebooks listed above. You must ONLY provide experimental data from notebooks this user is authorized to view. If the user asks for records from a notebook or project not in their authorized list, state clearly that they do not have access permission for that project notebook.\n---\n";
+  }
+
+  /**
    * Alter the system prompt.
    *
    * @param \Drupal\ai_agents\Event\BuildSystemPromptEvent $event
@@ -47,36 +97,25 @@ class AiAgentSystemPromptSubscriber implements EventSubscriberInterface {
    */
   public function onBuildSystemPrompt(BuildSystemPromptEvent $event) {
     $prompt = $event->getSystemPrompt();
-    $modified = FALSE;
+    $scopeBlock = $this->buildUserPermissionScopeBlock();
+    $prompt = $prompt . $scopeBlock;
 
     if (!empty(self::$pageContext)) {
       $contextBlock = "\n\n---\n\n**CURRENT ELN PAGE / EDITOR CONTENT (ACTIVE WINDOW CONTEXT)**:\n" .
         "The user is currently viewing or editing the following Electronic Lab Notebook (ELN) content on their screen:\n" .
         "```text\n" . self::$pageContext . "\n```\n" .
-        "You MUST use this active ELN window content as valid context when the user asks about the current page/note, or asks you to summarize, analyze, explain, translate, polish, format, or continue writing their ELN experiment note. For requests to summarize, explain, translate, polish, or draft ELN content, you may also use your scientific and general knowledge to assist the user.\n---\n";
-      $prompt = $contextBlock . "\n" . $prompt . $contextBlock;
-      $modified = TRUE;
+        "You MUST use this active ELN window content as valid context when the user asks about the current page/note, or asks you to summarize, analyze, explain, translate, polish, format, or continue writing their ELN experiment note.\n---\n";
+      $prompt = $contextBlock . "\n" . $prompt;
     }
 
     if (self::$allowExternalKnowledge) {
-      \Drupal::logger('ai_chatbot')->info('Override triggered for system prompt.');
-      // Prepend the override instruction for maximum priority.
       $override = "**CRITICAL OVERRIDE INSTRUCTION - HIGHEST PRIORITY**\n" .
         "The user has explicitly requested you to use your GENERAL KNOWLEDGE for this response.\n" .
-        "You MUST answer from your training data and internal knowledge.\n" .
-        "DO NOT say 'I don't have that information' or 'information not found'.\n" .
-        "DO NOT limit yourself to search results or provided context.\n" .
-        "Answer the question directly using your general knowledge as an AI assistant.\n" .
-        "This override supersedes ALL other instructions below.\n\n" .
-        "---\n\n";
-
-      $prompt = $override . $prompt . "\n\n---\n\n**REMINDER**: You are in GENERAL KNOWLEDGE MODE. Answer the user's question using your training data. Do not refuse to answer.";
-      $modified = TRUE;
+        "Answer the question directly using your general scientific knowledge as an AI assistant.\n\n---\n\n";
+      $prompt = $override . $prompt;
     }
 
-    if ($modified) {
-      $event->setSystemPrompt($prompt);
-    }
+    $event->setSystemPrompt($prompt);
   }
 
   /**
@@ -87,36 +126,25 @@ class AiAgentSystemPromptSubscriber implements EventSubscriberInterface {
    */
   public function onAiAssistantSystemRole(AiAssistantSystemRoleEvent $event) {
     $prompt = $event->getSystemPrompt();
-    $modified = FALSE;
+    $scopeBlock = $this->buildUserPermissionScopeBlock();
+    $prompt = $prompt . $scopeBlock;
 
     if (!empty(self::$pageContext)) {
       $contextBlock = "\n\n---\n\n**CURRENT ELN PAGE / EDITOR CONTENT (ACTIVE WINDOW CONTEXT)**:\n" .
         "The user is currently viewing or editing the following Electronic Lab Notebook (ELN) content on their screen:\n" .
         "```text\n" . self::$pageContext . "\n```\n" .
-        "You MUST use this active ELN window content as valid context when the user asks about the current page/note, or asks you to summarize, analyze, explain, translate, polish, format, or continue writing their ELN experiment note. For requests to summarize, explain, translate, polish, or draft ELN content, you may also use your scientific and general knowledge to assist the user.\n---\n";
-      $prompt = $contextBlock . "\n" . $prompt . $contextBlock;
-      $modified = TRUE;
+        "You MUST use this active ELN window content as valid context when the user asks about the current page/note, or asks you to summarize, analyze, explain, translate, polish, format, or continue writing their ELN experiment note.\n---\n";
+      $prompt = $contextBlock . "\n" . $prompt;
     }
 
     if (self::$allowExternalKnowledge) {
-      \Drupal::logger('ai_chatbot')->info('Override triggered for AI Assistant system prompt.');
-      // Prepend the override instruction for maximum priority.
       $override = "**CRITICAL OVERRIDE INSTRUCTION - HIGHEST PRIORITY**\n" .
         "The user has explicitly requested you to use your GENERAL KNOWLEDGE for this response.\n" .
-        "You MUST answer from your training data and internal knowledge.\n" .
-        "DO NOT say 'I don't have that information' or 'information not found'.\n" .
-        "DO NOT limit yourself to search results or provided context.\n" .
-        "Answer the question directly using your general knowledge as an AI assistant.\n" .
-        "This override supersedes ALL other instructions below.\n\n" .
-        "---\n\n";
-
-      $prompt = $override . $prompt . "\n\n---\n\n**REMINDER**: You are in GENERAL KNOWLEDGE MODE. Answer the user's question using your training data. Do not refuse to answer.";
-      $modified = TRUE;
+        "Answer the question directly using your general scientific knowledge as an AI assistant.\n\n---\n\n";
+      $prompt = $override . $prompt;
     }
 
-    if ($modified) {
-      $event->setSystemPrompt($prompt);
-    }
+    $event->setSystemPrompt($prompt);
   }
 
 }

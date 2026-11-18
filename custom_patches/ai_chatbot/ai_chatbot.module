@@ -66,10 +66,12 @@ function ai_chatbot_theme(): array {
 function ai_chatbot_page_attachments(array &$attachments) {
   $theme = \Drupal::theme()->getActiveTheme()->getName();
   $attachments['#attached']['drupalSettings']['theme'] = $theme;
-  
-  // Add floating chatbot button for users with permission.
+  $attachments['#cache']['contexts'][] = 'user.roles:authenticated';
+  $attachments['#cache']['contexts'][] = 'user.permissions';
+
+  // Only attach floating chatbot button for authenticated (logged-in) users with permission.
   $current_user = \Drupal::currentUser();
-  if ($current_user->hasPermission('access deepchat api')) {
+  if ($current_user->isAuthenticated() && $current_user->hasPermission('access deepchat api')) {
     $attachments['#attached']['library'][] = 'ai_chatbot/floating-button';
   }
 }

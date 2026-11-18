@@ -31,13 +31,44 @@ final class AiModelSettingsForm extends FormBase {
     'chat_with_tools',
   ];
 
+  /**
+   * AI provider plugin manager.
+   */
+  protected ?AiProviderPluginManager $providerManager = NULL;
+
+  /**
+   * Entity type manager.
+   */
+  protected ?EntityTypeManagerInterface $entityTypeManager = NULL;
+
+  /**
+   * Module handler.
+   */
+  protected ?ModuleHandlerInterface $moduleHandler = NULL;
+
+  /**
+   * Key repository.
+   */
+  protected ?KeyRepositoryInterface $keyRepository = NULL;
+
+  /**
+   * HTTP client.
+   */
+  protected ?ClientInterface $httpClient = NULL;
+
   public function __construct(
-    private readonly AiProviderPluginManager $providerManager,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly ModuleHandlerInterface $moduleHandler,
-    private readonly KeyRepositoryInterface $keyRepository,
-    private readonly ClientInterface $httpClient,
-  ) {}
+    ?AiProviderPluginManager $providerManager = NULL,
+    ?EntityTypeManagerInterface $entityTypeManager = NULL,
+    ?ModuleHandlerInterface $moduleHandler = NULL,
+    ?KeyRepositoryInterface $keyRepository = NULL,
+    ?ClientInterface $httpClient = NULL,
+  ) {
+    $this->providerManager = $providerManager ?? (\Drupal::hasService('ai.provider') ? \Drupal::service('ai.provider') : NULL);
+    $this->entityTypeManager = $entityTypeManager ?? (\Drupal::hasService('entity_type.manager') ? \Drupal::entityTypeManager() : NULL);
+    $this->moduleHandler = $moduleHandler ?? (\Drupal::hasService('module_handler') ? \Drupal::moduleHandler() : NULL);
+    $this->keyRepository = $keyRepository ?? (\Drupal::hasService('key.repository') ? \Drupal::service('key.repository') : NULL);
+    $this->httpClient = $httpClient ?? (\Drupal::hasService('http_client') ? \Drupal::httpClient() : NULL);
+  }
 
   /**
    * {@inheritdoc}
@@ -554,7 +585,8 @@ final class AiModelSettingsForm extends FormBase {
    * Loads the assistant used by the deployed chatbot.
    */
   private function loadAssistant(): ?object {
-    $storage = $this->entityTypeManager->getStorage('ai_assistant');
+    $entity_type_manager = $this->entityTypeManager ?? \Drupal::entityTypeManager();
+    $storage = $entity_type_manager->getStorage('ai_assistant');
     return $storage->load('agent') ?: (array_values($storage->loadMultiple())[0] ?? NULL);
   }
 

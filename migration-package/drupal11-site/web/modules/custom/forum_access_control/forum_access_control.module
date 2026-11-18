@@ -345,52 +345,75 @@ function forum_access_control_user_form_submit($form, FormStateInterface $form_s
 }
 
 /**
- * Implements hook_taxonomy_term_access().
+ * Helper: Evaluates whether $account is allowed to view a 'forums' term
+ * (checking multi-value leader/member fields and parent term restrictions).
  */
-function forum_access_control_taxonomy_term_access(TermInterface $term, $op, AccountInterface $account) {
-  // We only care about 'view' operation for now, and only for 'forums' vocabulary.
-  if ($op !== 'view' || $term->bundle() !== 'forums') {
-    return AccessResult::neutral();
-  }
-
-  // Forums are only visible to logged-in users.
+function forum_access_control_user_can_view_forum_term(TermInterface $term, AccountInterface $account): bool {
   if ($account->isAnonymous()) {
-    return AccessResult::forbidden("You must log in to view forums.")->cachePerUser();
+    return FALSE;
+  }
+  if ($account->id() == 1 || $account->hasPermission('administer taxonomy') || $account->hasPermission('administer nodes')) {
+    return TRUE;
   }
 
-  // Admin bypass (uid 1 or permission)
-  if ($account->hasPermission('administer taxonomy') || $account->id() == 1) {
-    return AccessResult::neutral()->cachePerPermissions();
-  }
-
-  // Check if the term has our access control fields.
-  $has_leader = $term->hasField('field_project_leader') && !$term->get('field_project_leader')->isEmpty();
-  $has_members = $term->hasField('field_members') && !$term->get('field_members')->isEmpty();
-
-  if (!$has_leader && !$has_members) {
-    return AccessResult::neutral()->addCacheableDependency($term);
-  }
-
-  // Check Project Leader
-  if ($has_leader) {
-    $leader_id = $term->get('field_project_leader')->target_id;
-    if ($account->id() == $leader_id) {
-      return AccessResult::allowed()->cachePerUser()->addCacheableDependency($term);
+  $uid = (int) $account->id();
+  $terms_to_check = [$term];
+  $parent_tids = forum_access_control_get_parent_forums((int) $term->id());
+  if (!empty($parent_tids)) {
+    $parents = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadMultiple($parent_tids);
+    foreach ($parents as $p) {
+      $terms_to_check[] = $p;
     }
   }
 
-  // Check Members
-  if ($has_members) {
-    $members = $term->get('field_members')->getValue();
-    foreach ($members as $member) {
-      if ($member['target_id'] == $account->id()) {
-        return AccessResult::allowed()->cachePerUser()->addCacheableDependency($term);
+  $any_restricted = FALSE;
+  foreach ($terms_to_check as $t) {
+    $has_leader = $t->hasField('field_project_leader') && !$t->get('field_project_leader')->isEmpty();
+    $has_members = $t->hasField('field_members') && !$t->get('field_members')->isEmpty();
+    if (!$has_leader && !$has_members) {
+      continue;
+    }
+    $any_restricted = TRUE;
+
+    if ($has_leader) {
+      foreach ($t->get('field_project_leader')->getValue() as $leader) {
+        if ((int) ($leader['target_id'] ?? 0) === $uid) {
+          return TRUE;
+        }
+      }
+    }
+    if ($has_members) {
+      foreach ($t->get('field_members')->getValue() as $member) {
+        if ((int) ($member['target_id'] ?? 0) === $uid) {
+          return TRUE;
+        }
       }
     }
   }
 
-  // If we are here, the forum is restricted (has leader or members) 
-  // and the user is neither.
+  return !$any_restricted;
+}
+
+/**
+ * Implements hook_taxonomy_term_access().
+ */
+function forum_access_control_taxonomy_term_access(TermInterface $term, $op, AccountInterface $account) {
+  if ($op !== 'view' || $term->bundle() !== 'forums') {
+    return AccessResult::neutral();
+  }
+
+  if ($account->isAnonymous()) {
+    return AccessResult::forbidden("You must log in to view forums.")->cachePerUser();
+  }
+
+  if ($account->hasPermission('administer taxonomy') || $account->hasPermission('administer nodes') || $account->id() == 1) {
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  if (forum_access_control_user_can_view_forum_term($term, $account)) {
+    return AccessResult::allowed()->cachePerUser()->addCacheableDependency($term);
+  }
+
   return AccessResult::forbidden("You are not a member of this forum.")
     ->cachePerUser()
     ->addCacheableDependency($term);
@@ -400,22 +423,18 @@ function forum_access_control_taxonomy_term_access(TermInterface $term, $op, Acc
  * Implements hook_node_access().
  */
 function forum_access_control_node_access(NodeInterface $node, $op, AccountInterface $account) {
-  // We only care about 'view' operation for now, and only for 'forum' nodes.
   if ($op !== 'view' || $node->getType() !== 'forum') {
     return AccessResult::neutral();
   }
 
-  // Forum topics are only visible to logged-in users.
   if ($account->isAnonymous()) {
     return AccessResult::forbidden("You must log in to view forum topics.")->cachePerUser();
   }
 
-  // Admin bypass (uid 1 or permission)
-  if ($account->hasPermission('administer nodes') || $account->id() == 1) {
+  if ($account->hasPermission('administer nodes') || $account->hasPermission('administer taxonomy') || $account->id() == 1) {
     return AccessResult::neutral()->cachePerPermissions();
   }
 
-  // Get the forum term associated with this node.
   if (!$node->hasField('taxonomy_forums') || $node->get('taxonomy_forums')->isEmpty()) {
     return AccessResult::neutral()->addCacheableDependency($node);
   }
@@ -427,43 +446,37 @@ function forum_access_control_node_access(NodeInterface $node, $op, AccountInter
     return AccessResult::neutral()->addCacheableDependency($node);
   }
 
-  $has_leader = $term->hasField('field_project_leader') && !$term->get('field_project_leader')->isEmpty();
-  $has_members = $term->hasField('field_members') && !$term->get('field_members')->isEmpty();
-
-  if (!$has_leader && !$has_members) {
-    return AccessResult::neutral()->addCacheableDependency($node)->addCacheableDependency($term);
+  if (forum_access_control_user_can_view_forum_term($term, $account)) {
+    return AccessResult::allowed()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheableDependency($term);
   }
 
-  // Check Project Leader
-  if ($has_leader) {
-    $leader_id = $term->get('field_project_leader')->target_id;
-    if ($account->id() == $leader_id) {
-      return AccessResult::allowed()
-        ->cachePerUser()
-        ->addCacheableDependency($node)
-        ->addCacheableDependency($term);
-    }
-  }
-
-  // Check Members
-  if ($has_members) {
-    $members = $term->get('field_members')->getValue();
-    foreach ($members as $member) {
-      if ($member['target_id'] == $account->id()) {
-        return AccessResult::allowed()
-          ->cachePerUser()
-          ->addCacheableDependency($node)
-          ->addCacheableDependency($term);
-      }
-    }
-  }
-
-  // If we are here, the forum is restricted (has leader or members) 
-  // and the user is neither.
   return AccessResult::forbidden("You are not a member of this forum.")
     ->cachePerUser()
     ->addCacheableDependency($node)
     ->addCacheableDependency($term);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for comment entities.
+ *
+ * Ensures comments on restricted forum nodes inherit the parent node's access restriction.
+ */
+function forum_access_control_comment_access(\Drupal\comment\CommentInterface $comment, $op, AccountInterface $account) {
+  if ($op !== 'view') {
+    return AccessResult::neutral();
+  }
+  $commented_entity = $comment->getCommentedEntity();
+  if ($commented_entity instanceof NodeInterface && $commented_entity->getType() === 'forum') {
+    if (!$commented_entity->access('view', $account)) {
+      return AccessResult::forbidden("You do not have permission to view comments in this forum.")
+        ->cachePerUser()
+        ->addCacheableDependency($commented_entity);
+    }
+  }
+  return AccessResult::neutral();
 }
 
 

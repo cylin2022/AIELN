@@ -437,8 +437,13 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
    * {@inheritdoc}
    */
   protected function blockAccess(AccountInterface $account) {
+    // AI Assistant (小星) is strictly visible and usable only after login.
+    if ($account->isAnonymous() || $this->currentUser->isAnonymous()) {
+      return AccessResult::forbidden()->addCacheContexts(['user.roles:authenticated']);
+    }
+
     if (empty($this->configuration['ai_assistant'])) {
-      return AccessResult::forbidden();
+      return AccessResult::forbidden()->addCacheContexts(['user.roles:authenticated']);
     }
 
     // Load the AI assistant entity based on the block configuration.
@@ -446,20 +451,20 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
 
     // Check if the assistant exists and is enabled.
     if (!$assistant || !$assistant->status()) {
-      return AccessResult::forbidden();
+      return AccessResult::forbidden()->addCacheContexts(['user.roles:authenticated']);
     }
 
     // Set the assistant in the runner and check setup and access.
     $this->aiAssistantRunner->setAssistant($assistant);
     if (!$this->aiAssistantRunner->isSetup()) {
-      return AccessResult::forbidden();
+      return AccessResult::forbidden()->addCacheContexts(['user.roles:authenticated']);
     }
     if (!$this->aiAssistantRunner->userHasAccess()) {
-      return AccessResult::forbidden();
+      return AccessResult::forbidden()->addCacheContexts(['user.roles:authenticated']);
     }
 
     // If all checks pass, allow access.
-    return AccessResult::allowed();
+    return AccessResult::allowed()->addCacheContexts(['user.roles:authenticated']);
   }
 
   /**

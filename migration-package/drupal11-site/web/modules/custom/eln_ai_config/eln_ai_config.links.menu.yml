@@ -5,3 +5,9 @@ eln_ai_config.settings:
   route_name: eln_ai_config.settings
   weight: -50
 
+eln_ai_config.quick_setup:
+  title: '⚡ AiELN 快速設定與管理中心'
+  description: '實驗室基本資訊、LLM 模型選擇、成員權限、內容與全系統備份還原。'
+  parent: system.admin
+  route_name: eln_ai_config.quick_setup
+  weight: -100

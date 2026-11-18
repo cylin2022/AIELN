@@ -2,8 +2,190 @@
 
 /**
  * @file
- * Hooks for the AiELN AI Model Settings module.
+ * Hooks for the AiELN AI Model Settings & Quick Setup module.
  */
+
+use Drupal\Core\File\FileExists;
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\file\Entity\File;
+use Drupal\user\Entity\User;
+
+/**
+ * Returns the catalog of 12 preset avatars (Aliens, Robots, Animals, Egyptian Hieroglyphs).
+ */
+function eln_ai_config_get_preset_avatars(): array {
+  return [
+    'preset-alien-star.png' => 'Little Star',
+    'preset-alien-cosmic.png' => 'Cosmic Alien',
+    'preset-alien-commander.png' => 'Commander Alien',
+    'preset-robot-cyborg.png' => 'Cyber Bot Alpha',
+    'preset-robot-gold.png' => 'Golden Mecha',
+    'preset-animal-cat.png' => 'Professor Cat',
+    'preset-animal-owl.png' => 'Wise Owl',
+    'preset-animal-fox.png' => 'Aurora Fox',
+    'preset-egypt-horus.png' => 'Eye of Horus',
+    'preset-egypt-ankh.png' => 'Ankh',
+    'preset-egypt-anubis.png' => 'Anubis',
+    'preset-egypt-scarab.png' => 'Solar Scarab',
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_form.
+ *
+ * Adds a clean, icon-only Preset Avatar row right below user_picture.
+ */
+function eln_ai_config_form_user_form_alter(array &$form, FormStateInterface $form_state): void {
+  $form['#attached']['library'][] = 'eln_ai_config/settings';
+  $presets = eln_ai_config_get_preset_avatars();
+  $base_url = '/themes/contrib/solo/solo_subtheme/images/avatars';
+
+  $user_entity = $form_state->getFormObject()->getEntity();
+  $current_filename = '';
+  if ($user_entity instanceof User && $user_entity->hasField('user_picture') && !$user_entity->get('user_picture')->isEmpty()) {
+    $current_file = $user_entity->get('user_picture')->entity;
+    if ($current_file instanceof File) {
+      $current_filename = $current_file->getFilename();
+    }
+  }
+
+  $form['selected_preset_avatar'] = [
+    '#type' => 'hidden',
+    '#default_value' => '',
+    '#attributes' => ['id' => 'eln-selected-preset-avatar'],
+  ];
+
+  $items_data = [];
+  foreach ($presets as $filename => $label) {
+    $items_data[] = [
+      'filename' => $filename,
+      'label' => $label,
+      'src' => $base_url . '/' . $filename,
+      'selected' => ($current_filename === $filename),
+    ];
+  }
+
+  $form['preset_avatar_picker'] = [
+    '#type' => 'inline_template',
+    '#weight' => -19,
+    '#template' => '
+      <div class="eln-preset-avatar-box">
+        <div class="eln-preset-avatar-header">
+          <strong>✨ Choose a Preset Avatar</strong>
+          <span class="eln-preset-avatar-status" id="eln-preset-avatar-status"></span>
+        </div>
+        <div class="eln-preset-avatar-grid">
+          {% for item in items %}
+            <div class="eln-preset-avatar-item{{ item.selected ? " is-selected" : "" }}"
+                 data-preset-file="{{ item.filename }}"
+                 data-preset-label="{{ item.label }}"
+                 role="button"
+                 tabindex="0"
+                 aria-label="{{ item.label }}"
+                 title="{{ item.label }}">
+              <img src="{{ item.src }}" alt="{{ item.label }}" loading="lazy" />
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    ',
+    '#context' => [
+      'items' => $items_data,
+    ],
+  ];
+
+  $form['actions']['submit']['#submit'][] = 'eln_ai_config_user_form_preset_avatar_submit';
+}
+
+/**
+ * Submit handler to apply the selected preset avatar to the user entity.
+ */
+function eln_ai_config_user_form_preset_avatar_submit(array &$form, FormStateInterface $form_state): void {
+  $selected = trim((string) $form_state->getValue('selected_preset_avatar'));
+  $presets = eln_ai_config_get_preset_avatars();
+  if ($selected === '' || !isset($presets[$selected])) {
+    return;
+  }
+
+  $user = $form_state->getFormObject()->getEntity();
+  if (!$user instanceof User || !$user->hasField('user_picture')) {
+    return;
+  }
+
+  $source_path = DRUPAL_ROOT . '/themes/contrib/solo/solo_subtheme/images/avatars/' . $selected;
+  if (!is_file($source_path)) {
+    return;
+  }
+
+  /** @var \Drupal\Core\File\FileSystemInterface $file_system */
+  $file_system = \Drupal::service('file_system');
+  $directory = 'public://pictures';
+  $file_system->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+
+  $destination = $directory . '/' . $selected;
+  $uri = $file_system->copy($source_path, $destination, FileExists::Replace);
+  if (!$uri) {
+    return;
+  }
+
+  $existing_files = \Drupal::entityTypeManager()->getStorage('file')->loadByProperties(['uri' => $uri]);
+  if (!empty($existing_files)) {
+    /** @var \Drupal\file\Entity\File $file */
+    $file = reset($existing_files);
+  }
+  else {
+    $file = File::create([
+      'uri' => $uri,
+      'filename' => $selected,
+      'status' => 1,
+      'uid' => $user->id(),
+    ]);
+  }
+  $file->setPermanent();
+  $file->save();
+
+  $user->set('user_picture', [
+    'target_id' => $file->id(),
+    'alt' => $presets[$selected],
+    'title' => $presets[$selected],
+  ]);
+  $user->save();
+
+  \Drupal::messenger()->addStatus(t('Updated user avatar to preset icon: @label', [
+    '@label' => $presets[$selected],
+  ]));
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function eln_ai_config_page_attachments(array &$attachments): void {
+  $attachments['#cache']['contexts'][] = 'user';
+  $attachments['#cache']['contexts'][] = 'user.roles';
+  $attachments['#cache']['contexts'][] = 'user.permissions';
+
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated()) {
+    $uid = (int) $account->id();
+    $is_admin = ($uid === 1 || in_array('administrator', $account->getRoles(), TRUE) || $account->hasPermission('administer site configuration'));
+    $avatar_url = '';
+    $user = User::load($uid);
+    if ($user && $user->hasField('user_picture') && !$user->get('user_picture')->isEmpty()) {
+      $file = $user->get('user_picture')->entity;
+      if ($file instanceof File) {
+        $avatar_url = \Drupal::service('file_url_generator')->generateString($file->getFileUri());
+      }
+    }
+    $attachments['#attached']['drupalSettings']['elnUser'] = [
+      'uid' => $uid,
+      'name' => $account->getDisplayName(),
+      'isAdmin' => $is_admin,
+      'avatarUrl' => $avatar_url,
+      'editAvatarUrl' => "/user/{$uid}/edit#edit-user-picture-wrapper",
+    ];
+  }
+}
 
 /**
  * Implements hook_preprocess_ai_deepchat().
@@ -38,4 +220,3 @@ function eln_ai_config_preprocess_ai_deepchat(array &$variables): void {
     // The assistant remains usable even if its informational label cannot load.
   }
 }
-

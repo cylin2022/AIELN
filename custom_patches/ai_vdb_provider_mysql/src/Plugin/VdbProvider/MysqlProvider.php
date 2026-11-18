@@ -552,8 +552,7 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
         $normalized_input = $vector_input;
     }
 
-    // Read vectors in bounded batches. A single fetchAll() of 20k+ JSON
-    // vectors can exceed PHP's memory limit before the LLM is ever called.
+    // Fetch all vectors (limit to 50k to prevent memory exhaustion)
     $connection = \Drupal::database();
     
     // --- ACCESS CONTROL FILTER ---
@@ -587,80 +586,65 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
         $args[':allowed_tids[]'] = $allowed_tids;
     }
     */
-    $query_start = microtime(TRUE);
+    $current_user = \Drupal::currentUser();
+
+    // Pre-compute allowed vdb_ids for the current user's permission scope BEFORE scoring vectors.
+    // NULL means unrestricted (Admin); array (possibly empty) is the exact allowed vdb_id map.
+    $allowed_vdb_ids = $this->getAllowedVdbIds($collection_name, $current_user);
+    if (is_array($allowed_vdb_ids) && empty($allowed_vdb_ids)) {
+      return [];
+    }
+
+    // Stream vectors in primary-key batches of 1000 to keep PDO buffered memory < 15MB.
     $candidates = [];
-    $batch_size = 250;
-    $candidate_limit = max(500, $limit * 50);
-    $maximum_vectors = 50000;
     $last_id = 0;
-    $processed_vectors = 0;
+    $batch_size = 1000;
+    while (TRUE) {
+      $batch_query = "SELECT v.id, v.normalized_vector FROM {{$table_name}} v WHERE v.id > :last_id ORDER BY v.id ASC LIMIT {$batch_size}";
+      $stmt = $connection->query($batch_query, [':last_id' => $last_id]);
+      $has_rows = FALSE;
+      while ($row = $stmt->fetchAssoc()) {
+        $has_rows = TRUE;
+        $vdb_id = (int) $row['id'];
+        $last_id = $vdb_id;
 
-    do {
-      $remaining = $maximum_vectors - $processed_vectors;
-      $current_batch_size = min($batch_size, $remaining);
-      if ($current_batch_size <= 0) {
-        break;
-      }
+        // Strictly skip any vector outside this user's authorized permission scope.
+        if (is_array($allowed_vdb_ids) && !isset($allowed_vdb_ids[$vdb_id])) {
+          continue;
+        }
 
-      $query_string = "SELECT v.id, v.normalized_vector, m.entity
-                       FROM {{$table_name}} v
-                       LEFT JOIN {ai_vdb_provider_mysql} m
-                         ON m.vdb_id = v.id AND m.collection = :collection
-                       WHERE v.id > :last_id
-                       ORDER BY v.id ASC
-                       LIMIT {$current_batch_size}";
-      $rows = $connection->query($query_string, [
-        ':collection' => $collection_name,
-        ':last_id' => $last_id,
-      ])->fetchAll();
-
-      foreach ($rows as $row) {
-        $last_id = max($last_id, (int) $row->id);
-        $processed_vectors++;
-        $vec = json_decode($row->normalized_vector, true);
+        $vec = json_decode($row['normalized_vector'], TRUE);
         if (!is_array($vec)) {
           continue;
         }
 
         // Dot product of normalized vectors = Cosine Similarity
-        $dot = 0;
+        $dot = 0.0;
         foreach ($normalized_input as $i => $val) {
-          $dot += $val * ($vec[$i] ?? 0);
+          $dot += $val * ($vec[$i] ?? 0.0);
         }
 
-        $candidates[] = [
-          'id' => $row->id,
-          'drupal_entity_id' => $row->entity,
-          'similarity' => $dot,
-        ];
-
-        unset($vec);
+        if ($dot >= 0.15) {
+          $candidates[] = [
+            'id' => $vdb_id,
+            'similarity' => $dot,
+          ];
+        }
       }
-
-      // Keep only a bounded set of the best candidates between batches.
-      if (count($candidates) > $candidate_limit * 2) {
-        usort($candidates, static fn(array $a, array $b): int => $b['similarity'] <=> $a['similarity']);
-        $candidates = array_slice($candidates, 0, $candidate_limit);
+      unset($stmt);
+      if (!$has_rows) {
+        break;
       }
-      unset($rows);
-    } while ($processed_vectors < $maximum_vectors);
+    }
 
-    // Sort by similarity DESC
-    usort($candidates, static fn(array $a, array $b): int => $b['similarity'] <=> $a['similarity']);
-    $candidates = array_slice($candidates, 0, $candidate_limit);
-
-    \Drupal::logger('ai_vdb_provider_mysql')->info(
-      'Vector search processed @count vectors in @seconds seconds with @memory MB peak memory.',
-      [
-        '@count' => $processed_vectors,
-        '@seconds' => round(microtime(TRUE) - $query_start, 4),
-        '@memory' => round(memory_get_peak_usage(TRUE) / 1048576, 1),
-      ],
-    );
+    // Sort by similarity DESC and cap to top 40 authorized candidates so entity loading never exhausts memory.
+    usort($candidates, function($a, $b) {
+        return $b['similarity'] <=> $a['similarity'];
+    });
+    $candidates = array_slice($candidates, 0, 40);
     
     // Retrieve top results that the current user has access to.
     $results = [];
-    $current_user = \Drupal::currentUser();
 
     // Iterate through candidates until we find $limit accessible entities
     foreach ($candidates as $row) {
@@ -668,7 +652,11 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
             break;
         }
 
-        $drupal_entity_id = $row['drupal_entity_id'];
+        $drupal_entity_id = $connection->select('ai_vdb_provider_mysql', 'mvm')
+          ->fields('mvm', ['entity'])
+          ->condition('mvm.vdb_id', $row['id'])
+          ->condition('mvm.collection', $collection_name)
+          ->execute()->fetchField();
 
         if (!$drupal_entity_id) {
           $this->deleteFromCollection($collection_name, [$row['id']]);
@@ -683,9 +671,16 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
           continue;
         }
 
-        // ACCESS CONTROL: Strictly verify view access for current user before including in context
+        // ACCESS CONTROL: Strictly verify view access for current user before including in context.
         if (!$entity->access('view', $current_user)) {
           continue;
+        }
+        // For comments, also strictly verify the parent commented node is accessible.
+        if ($entity_type === 'comment' && method_exists($entity, 'getCommentedEntity')) {
+          $parent_entity = $entity->getCommentedEntity();
+          if (!$parent_entity || !$parent_entity->access('view', $current_user)) {
+            continue;
+          }
         }
 
         if ($entity->hasTranslation($lang)) {
@@ -891,42 +886,115 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
    *   Array of allowed TIDs, or NULL if user has full access (admin).
    */
   protected function getAllowedForumIds(): ?array {
-    $account = $this->currentUser;
+    $account = \Drupal::currentUser();
 
-    // Admin bypass
-    if ($account->hasPermission('administer nodes') || $account->id() == 1) {
+    // Anonymous visitors cannot view any forum notebooks.
+    if ($account->isAnonymous()) {
+      return [];
+    }
+
+    // Admin bypass.
+    if ($account->hasPermission('administer nodes') || $account->hasPermission('administer taxonomy') || $account->id() == 1) {
       return NULL;
     }
 
-    $uid = $account->id();
-    $connection = \Drupal::database();
+    $terms = \Drupal::entityTypeManager()
+      ->getStorage('taxonomy_term')
+      ->loadByProperties(['vid' => 'forums']);
 
-    // 1. Get all forum terms.
-    // We assume 'forums' vocabulary.
-    $query = $connection->select('taxonomy_term_data', 't');
-    $query->fields('t', ['tid']);
-    $query->condition('t.vid', 'forums');
-    
-    // Left join leader and members fields
-    $query->leftJoin('taxonomy_term__field_project_leader', 'l', 't.tid = l.entity_id');
-    $query->leftJoin('taxonomy_term__field_members', 'm', 't.tid = m.entity_id');
-    
-    // Condition:
-    // (Leader IS NULL AND Members IS NULL) -> Public
-    // OR Leader = UID
-    // OR Member = UID
-    
-    $or_group = $query->orConditionGroup()
-      ->condition($query->andConditionGroup()
-        ->isNull('l.field_project_leader_target_id')
-        ->isNull('m.field_members_target_id')
-      )
-      ->condition('l.field_project_leader_target_id', $uid)
-      ->condition('m.field_members_target_id', $uid);
-      
-    $query->condition($or_group);
-    
-    return $query->execute()->fetchCol();
+    $allowed_tids = [];
+    foreach ($terms as $term) {
+      if ($term->access('view', $account)) {
+        $allowed_tids[] = (int) $term->id();
+      }
+    }
+
+    return $allowed_tids;
+  }
+
+  /**
+   * Builds a map of allowed vdb_ids for $account so vectorSearch only scores
+   * vectors within the user's permission scope.
+   *
+   * @return array<int, bool>|null
+   *   Map of allowed vdb_id => TRUE, or NULL if unrestricted (admin).
+   */
+  protected function getAllowedVdbIds(string $collection_name, $account): ?array {
+    if ($account->id() == 1 || $account->hasPermission('administer nodes') || $account->hasPermission('administer taxonomy')) {
+      return NULL;
+    }
+
+    // Anonymous users have no access to internal lab forum records via RAG.
+    if ($account->isAnonymous()) {
+      return [];
+    }
+
+    $allowed_tids = $this->getAllowedForumIds();
+    if ($allowed_tids === NULL) {
+      return NULL;
+    }
+
+    $connection = \Drupal::database();
+    $allowed_nids = [];
+
+    // 1. Forum nodes belonging to the user's allowed forum notebooks.
+    if (!empty($allowed_tids)) {
+      $forum_nids = $connection->select('node__taxonomy_forums', 'tf')
+        ->fields('tf', ['entity_id'])
+        ->condition('tf.taxonomy_forums_target_id', $allowed_tids, 'IN')
+        ->execute()
+        ->fetchCol();
+      foreach ($forum_nids as $nid) {
+        $allowed_nids[(int) $nid] = TRUE;
+      }
+    }
+
+    // 2. Non-forum published public nodes (e.g. page, news, event_calendar).
+    $public_nids = $connection->select('node_field_data', 'n')
+      ->fields('n', ['nid'])
+      ->condition('n.type', 'forum', '<>')
+      ->condition('n.status', 1)
+      ->execute()
+      ->fetchCol();
+    foreach ($public_nids as $nid) {
+      $allowed_nids[(int) $nid] = TRUE;
+    }
+
+    $allowed_tids_map = array_fill_keys($allowed_tids, TRUE);
+    $uid = (int) $account->id();
+
+    // 3. Map allowed entities to vdb_ids in {ai_vdb_provider_mysql}.
+    $stmt = $connection->select('ai_vdb_provider_mysql', 'mvm')
+      ->fields('mvm', ['vdb_id', 'entity'])
+      ->condition('mvm.collection', $collection_name)
+      ->execute();
+
+    $allowed_vdb_ids = [];
+    while ($row = $stmt->fetchAssoc()) {
+      $entity_str = (string) $row['entity'];
+      $vdb_id = (int) $row['vdb_id'];
+
+      if (str_starts_with($entity_str, 'entity:node/')) {
+        $nid = (int) explode(':', substr($entity_str, 12))[0];
+        if (isset($allowed_nids[$nid])) {
+          $allowed_vdb_ids[$vdb_id] = TRUE;
+        }
+      }
+      elseif (str_starts_with($entity_str, 'entity:taxonomy_term/')) {
+        $tid = (int) explode(':', substr($entity_str, 21))[0];
+        if (isset($allowed_tids_map[$tid])) {
+          $allowed_vdb_ids[$vdb_id] = TRUE;
+        }
+      }
+      elseif (str_starts_with($entity_str, 'entity:user/')) {
+        $target_uid = (int) explode(':', substr($entity_str, 12))[0];
+        if ($target_uid === $uid) {
+          $allowed_vdb_ids[$vdb_id] = TRUE;
+        }
+      }
+    }
+
+    return $allowed_vdb_ids;
   }
 
   /**

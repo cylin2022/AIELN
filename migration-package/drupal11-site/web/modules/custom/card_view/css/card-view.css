@@ -833,3 +833,571 @@
 .forum-compact-item[data-forum-icon="genomics"] .compact-icon { color: #0e7490; }
 .forum-compact-item[data-forum-icon="folder"] .compact-icon { color: #a16207; }
 
+
+/* ============================================================================
+   GEMINI NOTEBOOK / NOTEBOOKLM ARCHITECTURE OVERRIDE
+   ============================================================================ */
+
+.gn-notebook-hub {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px 4px 36px;
+  font-family: "Google Sans", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1f1f1f;
+}
+
+/* 1. Top Filter, Search & View Bar */
+.gn-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8eaed;
+}
+
+.gn-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gn-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #444746;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.gn-tab:hover {
+  background: #f1f3f4;
+  color: #1f1f1f;
+}
+
+.gn-tab.is-active {
+  background: #e8eaed;
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
+.gn-topbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gn-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.gn-search-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 13px;
+  color: #5f6368;
+  pointer-events: none;
+}
+
+.gn-search-input {
+  width: 240px;
+  max-width: 100%;
+  height: 38px;
+  padding: 6px 14px 6px 36px !important;
+  border-radius: 999px !important;
+  border: 1px solid #dadce0 !important;
+  background: #f8fafd !important;
+  color: #1f1f1f !important;
+  font-size: 13.5px !important;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.gn-search-input:focus {
+  background: #ffffff !important;
+  border-color: #0b57d0 !important;
+  box-shadow: 0 0 0 3px rgba(11, 87, 208, 0.12) !important;
+  width: 280px;
+}
+
+.gn-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #c4c7c5;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.gn-view-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #444746;
+  padding: 6px 12px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.gn-view-btn.is-active {
+  background: #e8def8;
+  color: #1d192b;
+  font-weight: 700;
+}
+
+.gn-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f1f3f4;
+  color: #1f1f1f !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #dadce0;
+  transition: all 0.18s ease;
+}
+
+.gn-settings-btn:hover {
+  background: #e2e7eb;
+  transform: translateY(-1px);
+}
+
+.gn-pro-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e8eaed;
+  color: #3c4043;
+  letter-spacing: 0.04em;
+}
+
+/* Lab Brief Banner */
+.gn-lab-brief-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0f4f9 0%, #e8f0fe 100%);
+  border: 1px solid #d3e3fd;
+}
+
+.gn-lab-brief-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0b57d0;
+  margin-bottom: 4px;
+}
+
+.gn-lab-brief-text {
+  margin: 0;
+  font-size: 13.5px;
+  color: #3c4043;
+  line-height: 1.5;
+}
+
+.gn-lab-brief-edit {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #c2e7ff;
+  color: #001d35 !important;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+/* Section Headers */
+.gn-section {
+  margin-bottom: 34px;
+}
+
+.gn-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gn-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gn-section-title {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  color: #1f1f1f !important;
+  letter-spacing: -0.01em;
+}
+
+.gn-sort-icon {
+  color: #5f6368;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* "+ 新增筆記本" Light Blue Pill Button */
+.gn-add-notebook-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 9px 18px !important;
+  border-radius: 999px !important;
+  background: #c2e7ff !important;
+  color: #001d35 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  border: none !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.gn-add-notebook-btn:hover {
+  background: #a8d8f8 !important;
+  box-shadow: 0 3px 8px rgba(0, 29, 53, 0.14);
+  transform: translateY(-1px);
+}
+
+/* 2. Featured Notebooks Row (5 rich cover cards) */
+.gn-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gn-featured-card {
+  position: relative;
+  border-radius: 20px !important;
+  min-height: 196px;
+  overflow: hidden;
+  border: none !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12) !important;
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.22s ease !important;
+}
+
+.gn-featured-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
+              linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.15) 65%, rgba(0, 0, 0, 0.25) 100%);
+  pointer-events: none;
+}
+
+.gn-featured-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+.gn-featured-card-link {
+  position: relative;
+  z-index: 1;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  min-height: 196px;
+  padding: 16px 18px !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  box-sizing: border-box;
+}
+
+.gn-featured-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gn-featured-book-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1f1f1f;
+  font-size: 14px;
+}
+
+.gn-featured-dots {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.gn-featured-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: auto;
+}
+
+.gn-featured-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+}
+
+.gn-featured-author-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gn-featured-bottom {
+  margin-top: 16px;
+}
+
+.gn-featured-title {
+  margin: 0 0 8px !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.32 !important;
+  color: #ffffff !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gn-featured-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* 3. Recently Opened Notebooks Grid (5-column soft pastel rounded cards) */
+.gn-recent-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.gn-notebook-card {
+  background: #f0f4f9 !important;
+  border: 1px solid transparent !important;
+  border-radius: 20px !important;
+  min-height: 168px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.gn-notebook-card:hover {
+  background: #e4ebf5 !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+}
+
+.gn-notebook-card-link {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  min-height: 168px !important;
+  padding: 20px !important;
+  text-decoration: none !important;
+  color: #1f1f1f !important;
+  box-sizing: border-box;
+}
+
+.gn-notebook-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.gn-notebook-emoji {
+  font-size: 32px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+}
+
+.gn-notebook-dots {
+  color: #5f6368;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 50%;
+}
+
+.gn-notebook-body {
+  margin-top: auto;
+  padding: 0 !important;
+}
+
+.gn-notebook-title {
+  margin: 0 0 8px !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.38 !important;
+  color: #1f1f1f !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gn-topic-summary {
+  margin: 0 0 8px !important;
+  font-size: 12.5px !important;
+  color: #444746 !important;
+  line-height: 1.4 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gn-notebook-meta {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: 12px !important;
+  color: #5f6368 !important;
+}
+
+/* More Notebooks expandable section */
+.gn-more-notebooks-details {
+  margin-top: 12px;
+}
+
+.gn-more-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #444746;
+  cursor: pointer;
+  list-style: none;
+}
+
+.gn-show-more-link {
+  font-size: 13.5px;
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
+.gn-more-grid {
+  margin-top: 12px;
+}
+
+/* List View Mode Toggle (data-gn-view="list") */
+.gn-notebook-hub[data-gn-view="list"] .gn-recent-grid {
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+}
+
+.gn-notebook-hub[data-gn-view="list"] .gn-notebook-card {
+  min-height: 64px !important;
+  border-radius: 14px !important;
+}
+
+.gn-notebook-hub[data-gn-view="list"] .gn-notebook-card-link {
+  flex-direction: row !important;
+  align-items: center !important;
+  min-height: 64px !important;
+  padding: 12px 20px !important;
+  gap: 16px !important;
+}
+
+.gn-notebook-hub[data-gn-view="list"] .gn-notebook-top {
+  margin-bottom: 0;
+}
+
+.gn-notebook-hub[data-gn-view="list"] .gn-notebook-dots {
+  display: none;
+}
+
+.gn-notebook-hub[data-gn-view="list"] .gn-notebook-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 16px;
+}
+
+.gn-notebook-hub[data-gn-view="list"] .gn-notebook-title {
+  margin: 0 !important;
+  -webkit-line-clamp: 1;
+}
+
+/* Responsive Breakpoints for Gemini Notebook Grid */
+@media (max-width: 1280px) {
+  .gn-featured-grid,
+  .gn-recent-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 992px) {
+  .gn-featured-grid,
+  .gn-recent-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .gn-featured-grid,
+  .gn-recent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .gn-search-input {
+    width: 100%;
+  }
+}
+
+@media (max-width: 460px) {
+  .gn-featured-grid,
+  .gn-recent-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -3,7 +3,7 @@
 <div class="{{ current_theme }} ai-deepchat chat-container {{ settings.placement }}" data-chat-id="bot1">
   <div class="sidebar-header" title="{{ 'Drag to move window (double-click to maximize)'|t }}">
     <div class="sidebar-header--title">
-      <span class="sidebar-header--title-text">{{ settings.bot_name|default('AI Assistant'|t) }}</span>
+      <span class="sidebar-header--title-text">{{ settings.bot_name|default('小星'|t) }}</span>
       {% if settings.active_model_label %}
         <span class="sidebar-header--model" title="{{ 'Active AI model'|t }}">{{ settings.active_model_label }}</span>
       {% endif %}
@@ -53,9 +53,9 @@
   >
     <div class="chat-header">
       <div class="chat-title">
-        {{ 'Hello'|t }} 👋
+        {{ '嗨！我是小星'|t }} 👽✨
         <br />
-        <span>{{ 'You can drag this floating window anywhere, select text on the ELN page to ask AI, or insert AI replies directly into the editor.'|t }}</span>
+        <span>{{ '我是您的 AiELN 小外星人實驗室助手！您可以任意拖曳此視窗、選取頁面上的實驗文字向我提問，或將我的回覆直接插入編輯器。'|t }}</span>
       </div>
     </div>
   </deep-chat>

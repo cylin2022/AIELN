@@ -8,3 +8,21 @@ eln_ai_config.settings:
   options:
     _admin_route: TRUE
 
+eln_ai_config.quick_setup:
+  path: '/admin/eln-quick-setup'
+  defaults:
+    _form: '\Drupal\eln_ai_config\Form\ElnQuickSetupForm'
+    _title: 'AiELN 快速設定與管理中心'
+  requirements:
+    _permission: 'administer site configuration'
+  options:
+    _admin_route: FALSE
+
+eln_ai_config.backup_download:
+  path: '/admin/eln-quick-setup/backup-download/{filename}'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\ElnBackupController::download'
+    _title: 'Download Backup'
+  requirements:
+    _permission: 'administer site configuration'
+    filename: '[a-zA-Z0-9_\-\.]+'

@@ -4,11 +4,15 @@
   Drupal.behaviors.aiChatbotFloatingButton = {
     attach: function (context) {
       once('ai-chatbot-floating-button', 'body', context).forEach((body) => {
+        // Do not render the floating button if the AI assistant block is not present (e.g. anonymous user).
+        if (!document.querySelector('.ai-deepchat')) {
+          return;
+        }
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ai-chatbot-floating-button';
-        button.setAttribute('aria-label', Drupal.t('Open AI Assistant'));
-        button.setAttribute('title', Drupal.t('AI Assistant (Click to open, drag to move)'));
+        button.setAttribute('aria-label', Drupal.t('開啟小星 AI 助手'));
+        button.setAttribute('title', Drupal.t('小星 👽 — AiELN 小外星人智慧助手（點擊開啟對話，按住可拖曳）'));
 
         // Restore saved button position if dragged previously.
         try {

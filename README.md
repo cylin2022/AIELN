@@ -9,7 +9,21 @@ AiELN 是以 Drupal 11 建置的電子實驗紀錄與研究協作系統，包含
 | Drupal | <http://localhost:8080> | AiELN 網站 |
 | MariaDB | Docker 內部 `db:3306` | 網站資料庫 |
 | Whisper | <http://127.0.0.1:5000/health> | 語音轉文字 |
-| Ollama | <http://127.0.0.1:11434/api/tags> | 本機 LLM 與 embedding |
+| Local LLM（獨立部署） | <http://127.0.0.1:11434/api/tags> | 選用的 Ollama 模型服務 |
+
+## LLM 架構
+
+```mermaid
+flowchart LR
+    UI[AiELN AI Model Settings] --> P[Drupal AI Provider Layer]
+    P --> O[OpenAI Cloud]
+    P --> R[Remote OpenAI-compatible / LiteLLM]
+    P --> L[Independent Local LLM Docker]
+    L --> M[(Ollama Model Volume)]
+```
+
+AiELN 與地端模型服務沒有映像或啟動相依性。模型服務只接收 Provider API
+請求，不直接連線 Drupal 資料庫；停止或升級地端模型時，AiELN 網站本體仍可運行並切換至遠端 Provider。
 
 ## 下載前須知
 
@@ -32,11 +46,11 @@ GitHub repository 只保存可公開版本控制的原始碼，不包含下列�
 - Docker Engine 24+ 或 Docker Desktop
 - Docker Compose v2（指令為 `docker compose`）
 - 建議至少 16 GB RAM、20 GB 可用磁碟空間
-- NVIDIA GPU 與 NVIDIA Container Toolkit（使用 Compose 內預設 Ollama GPU 設定時）
+- NVIDIA GPU 與 NVIDIA Container Toolkit（選用地端 GPU 推論時）
 
-OpenAI 模式不要求 GPU。若主機沒有 NVIDIA GPU，請先移除
-[`docker-compose.yml`](migration-package/drupal11-site/docker/docker-compose.yml)
-中 `ollama` 服務的 `deploy.resources.reservations.devices` 區段，或暫時停用 Ollama 服務。
+OpenAI 或其他遠端 Provider 不要求本機 GPU。地端 LLM 位於獨立的
+[`llm-service`](llm-service/README.md) Compose 專案；CPU 是預設模式，只有在明確加入
+`docker-compose.gpu.yml` 時才會使用 NVIDIA GPU。
 
 ## 快速啟動
 
@@ -123,7 +137,7 @@ gzip -dc /安全位置/drupal.sql.gz > docker/init-db/drupal.sql
 
 請勿把正式密碼、API Key 或 master key commit 至 GitHub。
 
-### 6. 建置並啟動
+### 6. 建置並啟動 AiELN
 
 ```bash
 cd docker
@@ -141,15 +155,38 @@ docker compose logs -f db drupal
 
 <http://localhost:8080>
 
-### 7. 安裝 Ollama 模型（使用本機 AI 時）
+### 7. 啟動獨立地端 LLM（選用）
+
+地端模型服務與 AiELN 分開啟停及升級。從 repository 根目錄執行：
 
 ```bash
+cd llm-service
+cp .env.example .env
+docker compose up -d
+
 docker compose exec ollama ollama pull llama3.1:8b
 docker compose exec ollama ollama pull nomic-embed-text:latest
 docker compose exec ollama ollama pull bge-m3:latest
 ```
 
 模型會保存在 Docker volume，後續重啟不必重新下載。
+
+接著讓 Drupal 加入地端 LLM 的私有網路：
+
+```bash
+cd ../migration-package/drupal11-site/docker
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.local-llm.yml \
+  up -d --build
+```
+
+使用 NVIDIA GPU 時，地端服務改用：
+
+```bash
+cd llm-service
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+```
 
 ## 還原既有 AiELN
 
@@ -216,15 +253,29 @@ docker compose exec drupal ./vendor/bin/drush cr
 
 建議模型為 `gpt-4.1-mini`。AiELN 不會在模型設定頁顯示 API Key；Key 會使用 server-side master key 加密保存。OpenAI Moderation 預設開啟。
 
-### Ollama
+### 地端 Ollama
 
-Drupal container 連線 Ollama 時應使用 Docker 服務名稱，而不是 `localhost`：
+先啟動獨立 `llm-service`，再至 `/admin/config/ai/aieln-model-settings` 的
+**Local LLM service** 區塊設定：
 
 ```text
-http://ollama:11434
+Host: http://llm-service
+Port: 11434
 ```
 
-安裝模型後，到 `/admin/config/ai/aieln-model-settings` 切換 Provider 與模型。大型本機模型的速度取決於 GPU、VRAM 與同時使用人數。
+按 **Test local service** 確認連線，再於 **Assistant model** 選擇
+`Local LLM — Ollama` 與模型。大型本機模型的速度取決於 GPU、VRAM 與同時使用人數。
+
+### 遠端 OpenAI-compatible／LiteLLM
+
+在同一設定頁的 **Remote OpenAI-compatible service** 區塊輸入：
+
+- 遠端 API Base URL（例如 `https://llm.example.org/v1`）；
+- 由 Drupal Key 加密保存的 API Key；
+- 遠端服務是否支援 OpenAI-compatible Moderation。
+
+按 **Test remote service** 取得模型清單，再選擇
+`Remote LLM — OpenAI-compatible / LiteLLM`。API Key 不會顯示於頁面或寫入日誌。
 
 ## 基本使用
 
@@ -263,7 +314,8 @@ docker compose restart drupal
 docker compose down
 ```
 
-`docker compose down -v` 會刪除資料庫、上傳檔、模型及 master key volumes，除非已有可驗證的備份，否則不要執行。
+AiELN 目錄下的 `docker compose down -v` 會刪除資料庫、上傳檔及 master key volumes；
+`llm-service` 目錄下執行相同指令則會刪除模型 volume。除非已有可驗證的備份，否則不要執行。
 
 ## 更新程式
 
@@ -310,11 +362,13 @@ docker compose exec -T db \
 ### Ollama 無法連線
 
 ```bash
+cd llm-service
 docker compose logs --tail=200 ollama
 docker compose exec ollama ollama list
 ```
 
-確認 Drupal Provider endpoint 為 `http://ollama:11434`。
+確認地端服務先啟動、AiELN 使用 `docker-compose.local-llm.yml` 啟動，且 Drupal
+設定為 Host `http://llm-service`、Port `11434`。
 
 ### OpenAI 模型清單無法載入
 
@@ -334,6 +388,7 @@ docker compose exec drupal ./vendor/bin/drush cr
 ## 進一步文件
 
 - [Docker 說明](migration-package/drupal11-site/docker/README.md)
+- [獨立地端 LLM 服務](llm-service/README.md)
 - [站台遷移說明](migration-package/drupal11-site/docker/MIGRATION.md)
 - [Drupal modules 文件](migration-package/drupal11-site/MODULES_DOCUMENTATION.md)
 - [安全 API Key 模組](migration-package/drupal11-site/web/modules/custom/eln_secure_key/README.md)

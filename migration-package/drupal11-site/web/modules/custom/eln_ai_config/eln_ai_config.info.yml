@@ -6,4 +6,7 @@ core_version_requirement: ^10.3 || ^11
 dependencies:
   - ai:ai
   - ai:ai_assistant_api
+  - ai_provider_litellm:ai_provider_litellm
+  - ai_provider_ollama:ai_provider_ollama
+  - key:key
 

@@ -44,3 +44,18 @@
   background: #eefbfc;
 }
 
+.eln-ai-settings__connection {
+  min-width: 0;
+  margin-top: 1rem;
+  border: 1px solid #d8e0e8;
+  border-radius: 0.65rem;
+  background: #fbfcfd;
+}
+
+.eln-ai-settings__connection .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+

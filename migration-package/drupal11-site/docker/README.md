@@ -1,153 +1,98 @@
-# ELN Mobile Site - Full Stack Docker
+# AiELN Docker Deployment
 
-Complete deployment with Drupal, MariaDB, Whisper (speech-to-text), and Ollama (AI).
+This Compose project runs the AiELN application stack. The local LLM runtime is
+intentionally maintained as a separate project in
+[`llm-service`](../../../llm-service/README.md), so Drupal can run with either
+local or remote model providers and the model runtime can be upgraded
+independently.
 
-## Services
+## AiELN services
 
 | Service | Port | Description |
-|---------|------|-------------|
-| Drupal | 8080 | Main web application |
-| MariaDB | 3306 | Database |
-| Whisper | 5000 | Speech-to-text (faster-whisper) |
-| Ollama | 11434 | LLM inference |
+| --- | --- | --- |
+| Drupal | `8080` | AiELN web application |
+| MariaDB | internal `3306` | Site database |
+| Whisper | `127.0.0.1:5000` | Speech-to-text API |
 
----
+## Start without a local LLM
 
-## Quick Start
+Use this mode for OpenAI or another remote provider:
 
-### 1. Export database from DDEV
 ```bash
-cd ~/drupal11-site
-ddev export-db --gzip=false -f docker/init-db/drupal.sql
-```
-
-### 2. Build and run
-```bash
-cd docker
 docker compose up -d --build
 ```
 
-### 3. Pull Ollama models (first time only)
+## Start with the separate local LLM
+
+Start the model service first from the repository root:
+
 ```bash
-./pull-ollama-models.sh
+cd llm-service
+cp .env.example .env
+docker compose up -d
+docker compose exec ollama ollama pull llama3.1:8b
 ```
 
-### 4. Access
-- **Site:** http://localhost:8080
-- **Whisper API:** http://localhost:5000/health
-- **Ollama API:** http://localhost:11434/api/tags
+Then attach Drupal to its private Docker network:
 
----
-
-## Ollama Models
-
-The `pull-ollama-models.sh` script pulls:
-
-| Model | Size | Purpose |
-|-------|------|---------|
-| llama3.1:8b | 4.9 GB | Main LLM for chatbot |
-| gemma3:latest | 3.3 GB | Alternative LLM |
-| nomic-embed-text | 274 MB | Text embeddings |
-| bge-m3 | 1.2 GB | Multilingual embeddings |
-
-For larger models (if you have GPU memory):
 ```bash
-docker exec eln-ollama ollama pull llama3.1:70b
-docker exec eln-ollama ollama pull gemma3:27b
+cd ../migration-package/drupal11-site/docker
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.local-llm.yml \
+  up -d --build
 ```
 
----
+Configure the local endpoint at `/admin/config/ai/aieln-model-settings`:
 
-## GPU Support
-
-The docker-compose.yml includes NVIDIA GPU support for Ollama. If you don't have a GPU, remove the `deploy` section from the ollama service:
-
-```yaml
-  ollama:
-    image: ollama/ollama:latest
-    # Remove the deploy section for CPU-only
+```text
+Host: http://llm-service
+Port: 11434
 ```
 
----
+The base stack does not depend on the local model service. If that service is
+stopped, AiELN remains available and can be switched to a remote provider.
 
-## Whisper Configuration
+## Remote LLM providers
 
-Set the model size via environment variable:
+The same AiELN settings page supports:
 
-| Model | Size | Speed | Accuracy |
-|-------|------|-------|----------|
-| tiny | 75 MB | Fastest | Lower |
-| base | 142 MB | Fast | Good |
-| small | 466 MB | Medium | Better |
-| medium | 1.5 GB | Slow | High |
-| large-v3 | 3 GB | Slowest | Best |
+- OpenAI through the native OpenAI provider;
+- LiteLLM, vLLM, OpenRouter, and other OpenAI-compatible endpoints through the
+  LiteLLM provider;
+- encrypted API Key selection through Drupal Key storage;
+- endpoint and model discovery tests before activation.
 
-Change in docker-compose.yml:
-```yaml
-  whisper:
-    environment:
-      - WHISPER_MODEL=medium
-```
+## Whisper configuration
 
----
+The default model is `small`. Change `WHISPER_MODEL` in `docker-compose.yml` to
+`tiny`, `base`, `medium`, or `large-v3` according to available resources.
 
-## Drupal Configuration
-
-After deployment, update Drupal settings:
-
-### Ollama Provider
-```bash
-docker exec eln-drupal ./vendor/bin/drush config:set ai_provider_ollama.settings host_name http://ollama -y
-docker exec eln-drupal ./vendor/bin/drush config:set ai_provider_ollama.settings port 11434 -y
-```
-
-### Speech-to-Text (if using WebSocket)
-Update `/admin/config/content/ckeditor-speech` to use `ws://whisper:5000/stream`
-
----
-
-## Volume Mounts
+## Persistent volumes
 
 | Volume | Purpose |
-|--------|---------|
-| db_data | MariaDB data |
-| drupal_files | Uploaded files |
-| whisper_models | Cached Whisper models |
-| ollama_models | Ollama model files |
+| --- | --- |
+| `db_data` | MariaDB data |
+| `drupal_files` | User uploads |
+| `drupal_secrets` | API Key encryption master key |
+| `whisper_models` | Whisper model cache |
 
----
+Ollama models are not stored in this project. They remain in the independent
+`aieln-llm-models` volume managed by `llm-service`.
 
-## Common Commands
+## Common commands
 
 ```bash
-# View logs
+docker compose ps
 docker compose logs -f
-
-# Enter Drupal container
-docker compose exec drupal bash
-
-# Clear Drupal cache
 docker compose exec drupal ./vendor/bin/drush cr
-
-# Restart a service
-docker compose restart whisper
-
-# Stop all
+docker compose exec drupal ./vendor/bin/drush cron
+docker compose restart drupal
 docker compose down
-
-# Stop and remove volumes (⚠️ deletes data)
-docker compose down -v
 ```
 
----
+Do not run `docker compose down -v` without verified backups; it deletes the
+volumes owned by the current Compose project.
 
-## Export for Transfer
-
-```bash
-# Save all images
-docker save eln-drupal eln-whisper ollama/ollama | gzip > eln-full-stack.tar.gz
-
-# Export volumes
-docker run --rm -v eln_db_data:/data -v $(pwd):/backup alpine tar czf /backup/db_data.tar.gz /data
-docker run --rm -v eln_ollama_models:/data -v $(pwd):/backup alpine tar czf /backup/ollama_models.tar.gz /data
-```
+See the repository root [README](../../../README.md) for installation,
+database restoration, API Key recovery, updates, and troubleshooting.

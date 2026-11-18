@@ -1,0 +1,28 @@
+name: aieln-llm
+
+services:
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_BIND_ADDRESS:-127.0.0.1}:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      default:
+        aliases:
+          - llm-service
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  ollama_models:
+    name: ${OLLAMA_VOLUME:-aieln-llm-models}
+
+networks:
+  default:
+    name: ${AIELN_LLM_NETWORK:-aieln-llm}

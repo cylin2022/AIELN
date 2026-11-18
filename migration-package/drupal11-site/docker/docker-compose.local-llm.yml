@@ -1,0 +1,14 @@
+# Optional bridge to the separately managed local LLM service.
+# Start ../../../llm-service first, then include this file when starting
+# AiELN. The base AiELN stack remains fully usable without this override.
+services:
+  drupal:
+    networks:
+      - default
+      - aieln_llm
+
+networks:
+  aieln_llm:
+    external: true
+    name: ${AIELN_LLM_NETWORK:-aieln-llm}
+

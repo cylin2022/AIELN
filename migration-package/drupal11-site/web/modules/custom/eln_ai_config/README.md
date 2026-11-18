@@ -16,5 +16,16 @@ It follows the same operational principles used by NetMedEx:
 - OpenAI moderation is described and controlled explicitly;
 - the active provider and model are shown in the Assistant header.
 
+The same page also manages two independent connection types:
+
+- **Local LLM — Ollama:** points Drupal to the separately deployed
+  `llm-service` Docker project (normally `http://llm-service:11434`).
+- **Remote OpenAI-compatible / LiteLLM:** stores the remote base URL and a
+  reference to an encrypted Drupal Key, then verifies model discovery.
+
+The model runtime remains outside Drupal. Restarting or upgrading the local LLM
+service does not rebuild AiELN, and switching to a remote endpoint does not
+require changing application code.
+
 The page requires the `administer ai providers` permission.
 

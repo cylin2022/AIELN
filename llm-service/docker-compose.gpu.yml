@@ -1,0 +1,11 @@
+# Optional NVIDIA GPU acceleration. Use together with docker-compose.yml.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities:
+                - gpu

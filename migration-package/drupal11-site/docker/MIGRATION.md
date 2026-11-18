@@ -2,6 +2,11 @@
 
 How to move this system to another server.
 
+> The local LLM is no longer part of the AiELN application Compose project.
+> Deploy it from the repository-level `llm-service` directory, then attach
+> Drupal with `docker-compose.local-llm.yml`. Remote providers do not require
+> the local service.
+
 ---
 
 ## Option 1: Docker Compose (Recommended)
@@ -56,23 +61,30 @@ docker compose up -d --build
 # 5. Wait for database import (first time takes a few minutes)
 docker compose logs -f db
 
-# 6. Pull Ollama models
-./pull-ollama-models.sh
+# 6. Optionally start the independent local LLM and pull models
+cd ../../../llm-service
+cp .env.example .env
+docker compose up -d
+docker compose exec ollama ollama pull llama3.1:8b
 
-# 7. Restore uploaded files
+# 7. Attach AiELN to the local LLM network
+cd ../migration-package/drupal11-site/docker
+docker compose -f docker-compose.yml -f docker-compose.local-llm.yml up -d
+
+# 8. Restore uploaded files
 tar xzf files-backup.tar.gz -C ../web/sites/default/
 
-# 8. Fix permissions
+# 9. Fix permissions
 docker compose exec drupal chown -R www-data:www-data /var/www/html/web/sites/default/files
 
-# 9. Clear cache
+# 10. Clear cache
 docker compose exec drupal ./vendor/bin/drush cr
 ```
 
 ### Access
 - **Site:** http://target-server:8080
 - **Whisper:** http://target-server:5000
-- **Ollama:** http://target-server:11434
+- **Ollama (optional host diagnostic endpoint):** http://127.0.0.1:11434
 
 ---
 
@@ -111,8 +123,8 @@ scp eln-images.tar.gz drupal-db.sql.gz files.tar.gz docker-configs.tar.gz user@t
 # 1. Load images
 docker load < eln-images.tar.gz
 
-# 2. Pull Ollama (it's from Docker Hub, no need to save/load)
-docker pull ollama/ollama:latest
+# 2. The optional Ollama image is managed by the separate llm-service project
+docker compose -f ../../../llm-service/docker-compose.yml pull
 
 # 3. Setup directory
 mkdir -p ~/eln-site/docker/init-db
@@ -128,10 +140,12 @@ docker compose up -d
 # 6. Restore files
 tar xzf ~/files.tar.gz -C /var/lib/docker/volumes/docker_drupal_files/_data/
 
-# 7. Pull Ollama models
-docker exec eln-ollama ollama pull llama3.1:8b
-docker exec eln-ollama ollama pull nomic-embed-text:latest
-docker exec eln-ollama ollama pull bge-m3:latest
+# 7. Pull models in the independent local LLM project
+cd ../../../llm-service
+docker compose up -d
+docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull nomic-embed-text:latest
+docker compose exec ollama ollama pull bge-m3:latest
 ```
 
 ---
@@ -237,8 +251,8 @@ docker compose exec db mysql -u drupal -pdrupal drupal < /docker-entrypoint-init
 # Check Drupal Ollama config
 docker compose exec drupal ./vendor/bin/drush config:get ai_provider_ollama.settings
 
-# Update to use container name
-docker compose exec drupal ./vendor/bin/drush config:set ai_provider_ollama.settings host_name http://ollama -y
+# Update to use the independent service network alias
+docker compose exec drupal ./vendor/bin/drush config:set ai_provider_ollama.settings host_name http://llm-service -y
 ```
 
 ### Permission denied on files

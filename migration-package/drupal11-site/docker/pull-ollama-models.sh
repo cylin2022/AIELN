@@ -1,23 +1,14 @@
 #!/bin/bash
-# Pull required Ollama models after container starts
+# Compatibility helper for the independently managed AiELN LLM service.
+set -euo pipefail
 
-echo "Pulling Ollama models..."
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LLM_DIR="$(cd "$SCRIPT_DIR/../../../llm-service" && pwd)"
 
-# Wait for Ollama to be ready
-until curl -s http://localhost:11434/api/tags > /dev/null 2>&1; do
-    echo "Waiting for Ollama..."
-    sleep 2
-done
-
-echo "Ollama is ready. Pulling models..."
-
-# Main LLM models
-ollama pull llama3.1:8b
-ollama pull gemma3:latest
-
-# Embedding models for vector search
-ollama pull nomic-embed-text:latest
-ollama pull bge-m3:latest
-
-echo "Done! Models pulled:"
-ollama list
+cd "$LLM_DIR"
+docker compose up -d
+docker compose exec ollama ollama pull llama3.1:8b
+docker compose exec ollama ollama pull gemma3:latest
+docker compose exec ollama ollama pull nomic-embed-text:latest
+docker compose exec ollama ollama pull bge-m3:latest
+docker compose exec ollama ollama list

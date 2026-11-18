@@ -629,87 +629,222 @@
   }
 }
 
-/* Consistent navigation artwork; keep labels accessible when visually hidden. */
+/* High-tech navigation items with visible icon + label side-by-side */
 #primary-menu .nav__menu-item > a.eln-nav-link {
   position: relative;
-  overflow: visible;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #e2e8f0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: all 0.18s ease !important;
+  white-space: nowrap !important;
 }
 
-#primary-menu .nav__menu-item > a.eln-nav-link::before {
+#primary-menu .nav__menu-item > a.eln-nav-link::before,
+#primary-menu .nav__menu-item > a.eln-nav-link::after {
   content: none !important;
+  display: none !important;
 }
 
 #primary-menu .eln-nav-icon {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
+  width: 17px !important;
+  height: 17px !important;
+  flex: 0 0 17px !important;
+  color: #2dd4bf !important;
   pointer-events: none;
 }
 
-#primary-menu .eln-nav-tooltip {
-  display: none;
+#primary-menu .eln-nav-link .menu__url-title {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: inherit !important;
 }
 
-@media (min-width: 992px) {
-  #primary-menu .navigation__menubar {
-    gap: 8px;
-  }
+#primary-menu .eln-nav-tooltip {
+  display: none !important;
+}
 
-  #primary-menu .nav__menubar-item {
-    flex: 0 0 auto;
-  }
+#primary-menu .nav__menu-item > a.eln-nav-link:is(:hover, :focus-visible, .is-active) {
+  color: #ffffff !important;
+  background: rgba(20, 184, 166, 0.2) !important;
+  border-color: rgba(45, 212, 191, 0.45) !important;
+  box-shadow: 0 0 14px rgba(20, 184, 166, 0.18) !important;
+}
 
-  #primary-menu .nav__menu-item > a.eln-nav-link {
-    width: 44px;
-    height: 44px;
-    min-height: 44px;
-    padding: 10px;
-    gap: 0;
-    justify-content: center;
-    border-radius: 8px;
-  }
 
-  #primary-menu .eln-nav-link .menu__url-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* ============================================================================
+   HIGH-TECH SCIENTIFIC PALETTE & SIMPLIFIED READABLE LAYOUT
+   ============================================================================ */
 
-  #primary-menu .eln-nav-tooltip {
-    display: block;
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1000;
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    padding: 6px 10px;
-    border: 1px solid #475569;
-    border-radius: 6px;
-    color: #f8fafc;
-    background: #0f172a;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    font-weight: 500;
-    white-space: nowrap;
-  }
+/* 1. Primary Navigation Bar: Deep Cyber-Navy with Teal Accent */
+#primary-menu {
+  background: linear-gradient(90deg, #0b192c 0%, #0f2942 55%, #0d3b4c 100%) !important;
+  border-top: none !important;
+  border-bottom: 1px solid rgba(45, 212, 191, 0.32) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
 
-  #primary-menu .eln-nav-link:is(:hover, :focus-visible) .eln-nav-tooltip {
-    visibility: visible;
-    opacity: 1;
-  }
+#primary-menu-inner {
+  padding: 6px var(--eln-gutter) !important;
+}
 
-  #primary-menu .nav__menu-item > a.eln-nav-link:is(:hover, :focus-visible, .is-active) {
-    color: #5eead4;
-    background: rgba(20, 184, 166, 0.14);
-  }
+#primary-menu ul.navigation__menubar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* 2. Page Title & Breadcrumb: Replace heavy pitch-black bars with airy high-tech header */
+#page-title,
+#page-title .solo-inner {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: none !important;
+}
+
+#page-title .solo-inner {
+  padding: 18px var(--eln-gutter) 6px !important;
+}
+
+#page-wrapper h1.page-title-text {
+  color: #0f172a !important;
+  font-size: clamp(1.35rem, 2vw, 1.75rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  border-left: 4px solid #14b8a6 !important;
+  padding-left: 12px !important;
+}
+
+#breadcrumb,
+#breadcrumb .solo-inner {
+  background: #f8fafc !important;
+  color: #64748b !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+#breadcrumb .solo-inner {
+  padding: 2px var(--eln-gutter) 10px !important;
+}
+
+#breadcrumb .breadcrumb-menu li,
+#breadcrumb .breadcrumb-menu li > a,
+#breadcrumb .breadcrumb-menu li > span {
+  color: #64748b !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+}
+
+#breadcrumb .breadcrumb-menu li > a:hover {
+  color: #0d9488 !important;
+}
+
+/* 3. Main Content Surface & High-Tech Typography / Links / Tables */
+#page-wrapper,
+#main-container {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+
+#sidebar-box-main > .region-inner {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 22px 26px !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Replace dated maroon links with crisp scientific cyan-blue */
+#sidebar-box-main a:not(.button):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn) {
+  color: #0284c7 !important;
+  text-decoration: none !important;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+#sidebar-box-main a:not(.button):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn):hover {
+  color: #0d9488 !important;
+  text-decoration: underline !important;
+}
+
+/* Clean, readable data tables (News, Views, Statistics) */
+#sidebar-box-main table {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+}
+
+#sidebar-box-main thead th,
+#sidebar-box-main th {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  padding: 12px 16px !important;
+  border-bottom: 1.5px solid #cbd5e1 !important;
+}
+
+#sidebar-box-main thead th a,
+#sidebar-box-main th a {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+#sidebar-box-main tbody td,
+#sidebar-box-main td {
+  padding: 13px 16px !important;
+  color: #334155 !important;
+  font-size: 14.5px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  background: transparent !important;
+}
+
+#sidebar-box-main tbody tr:hover td {
+  background: #f0fdfa !important;
+}
+
+/* 4. Footer Copyright Bar: Remove "Developed & Designed by Alaa Haddad" */
+#copyright {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+  border-top: 1px solid #1e293b !important;
+}
+
+#copyright #copyright-inner {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 12px var(--eln-gutter) !important;
+}
+
+#copyright .copyright-first {
+  color: #94a3b8 !important;
+  font-size: 13px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+#copyright .copyright-second {
+  display: none !important;
 }

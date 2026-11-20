@@ -1,0 +1,1049 @@
+/**
+ * Shared compact layout. Region colors continue to follow Solo's configuration.
+ * Keep structural spacing here so nested modules do not add duplicate gutters.
+ */
+#page-wrapper {
+  --eln-gutter: clamp(12px, 1.5vw, 24px);
+  --eln-gap: 12px;
+  --solo-gap: var(--eln-gap);
+  width: 100%;
+  max-width: 100%;
+}
+
+#page-wrapper *,
+#page-wrapper *::before,
+#page-wrapper *::after {
+  box-sizing: border-box;
+}
+
+#page-wrapper .solo-inner {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A single gutter around each region, rather than three nested paddings. */
+#main-container > .solo-inner,
+#top-container > .solo-inner,
+#bottom-container > .solo-inner,
+#footer-container > .solo-inner {
+  padding: var(--eln-gap) var(--eln-gutter);
+  gap: var(--eln-gap);
+  align-items: start;
+}
+
+#page-wrapper .multi > .solo-inner > .region-outer {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  height: auto;
+}
+
+#page-wrapper .main-box-inner,
+#page-wrapper .top-box-inner,
+#page-wrapper .bottom-box-inner,
+#page-wrapper .footer-box-inner {
+  padding: 12px;
+  height: auto;
+}
+
+#page-wrapper .solo-block {
+  margin-block: 0 12px;
+}
+
+#page-wrapper .solo-block:last-child {
+  margin-bottom: 0;
+}
+
+#page-title .solo-inner {
+  padding: 12px var(--eln-gutter) 0;
+}
+
+#page-wrapper h1.page-title-text {
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  line-height: 1.3;
+  padding: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#breadcrumb .solo-inner {
+  padding-inline: var(--eln-gutter);
+}
+
+#breadcrumb .breadcrumb-menu li > a,
+#breadcrumb .breadcrumb-menu li > span {
+  padding-block: 6px;
+}
+
+#sidebar-box-main {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+#sidebar-box-main :is(p, ul, ol) {
+  margin-block: 0 12px;
+}
+
+#sidebar-box-main :is(h2, h3, h4) {
+  line-height: 1.4;
+  margin-block: 16px 8px;
+}
+
+#sidebar-box-main .field--name-body > :first-child {
+  margin-top: 0;
+}
+
+#sidebar-box-main .field--name-body > :last-child {
+  margin-bottom: 0;
+}
+
+#page-wrapper :is(img, video, embed, object) {
+  max-width: 100%;
+  height: auto;
+}
+
+#sidebar-box-main figure.image_resized {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#sidebar-box-main figure.image_resized img {
+  width: 100%;
+  height: auto;
+}
+
+#page-wrapper iframe {
+  max-width: 100%;
+}
+
+.youtube-embed-container {
+  display: block;
+  max-width: 100%;
+}
+
+.youtube-embed-container iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+#sidebar-box-main pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Header can wrap at larger text sizes without clipping account controls. */
+#header #header-inner {
+  padding: 6px var(--eln-gutter) !important;
+  min-height: 58px !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px;
+}
+
+#header-inner #block-solo-subtheme-branding {
+  min-width: 0 !important;
+  flex-shrink: 1 !important;
+}
+
+#header-inner #block-solo-subtheme-account-menu {
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 1 !important;
+}
+
+#header-inner #block-solo-subtheme-account-menu ul.navigation__menubar-account {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px !important;
+}
+
+#header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account a {
+  min-height: 40px;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+}
+
+#header-inner #sidebar-button-open {
+  margin-inline-start: 0 !important;
+}
+
+#sidebar-button-open button.solo-button-menu {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+#sidebar-button-open button span {
+  min-width: 0;
+  padding: 0 !important;
+}
+
+/* Visible labels make navigation readable without guessing icons. */
+#primary-menu-inner {
+  padding: 4px var(--eln-gutter);
+}
+
+#primary-menu .navigation__menubar {
+  gap: 4px;
+  margin: 0;
+}
+
+#primary-menu .nav__menu-item a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+#primary-menu .nav__menu-item a::before {
+  flex: 0 0 auto;
+  font-size: 1rem;
+}
+
+#primary-menu .nav__menu-item a:is(:hover, .is-active) {
+  background: rgba(127, 127, 127, 0.16);
+}
+
+#page-wrapper :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #14b8a6;
+  outline-offset: 3px;
+}
+
+/* The drawer scrolls as one surface and never pushes language links offscreen. */
+#primary-sidebar-menu {
+  width: min(22rem, 92vw);
+  max-width: 100%;
+  height: 100dvh;
+  padding: 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#primary-sidebar-menu .primary-sidebar-menu-inner {
+  height: auto;
+  min-height: 0;
+}
+
+#primary-sidebar-menu .block {
+  margin-bottom: 12px !important;
+}
+
+#primary-sidebar-menu h2 {
+  margin: 12px 0 8px;
+  letter-spacing: 0;
+}
+
+#primary-sidebar-menu .views-row {
+  padding-block: 8px;
+}
+
+#primary-sidebar-menu .language-switcher-language-url {
+  margin-top: 12px !important;
+}
+
+/* Lists use the available content width, with no extra page wrapper padding. */
+#page-wrapper :is(.forums-card-view, .bookmark-page) {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+#page-wrapper .card-grid-container {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  padding: 8px 0;
+}
+
+#page-wrapper .forum-compact-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+
+#page-wrapper :is(.content-card, .forum-compact-item) {
+  min-width: 0;
+  border-radius: 8px;
+  border-color: var(--r-br);
+  color: var(--r-tx);
+}
+
+#page-wrapper :is(.section-heading, .card-section-title, .compact-forum-name, .compact-forum-stats, .compact-stat-tag, .folder-name) {
+  color: var(--r-tx);
+}
+
+#page-wrapper .card-content {
+  padding: 12px;
+}
+
+#page-wrapper .card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#page-wrapper :is(.card-summary, .card-meta) {
+  color: inherit;
+  opacity: 0.8;
+}
+
+#page-wrapper .forum-section-header {
+  margin: 16px 0 8px;
+  padding-bottom: 8px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#page-wrapper .section-title-group {
+  gap: 8px;
+  min-width: 0;
+}
+
+#page-wrapper :is(.forum-section, .forum-topics-section) {
+  margin-block: 0 16px;
+}
+
+#page-wrapper .compact-forum-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#page-wrapper :is(.forum-empty-message, .no-bookmarks) {
+  padding: 24px 12px;
+}
+
+#page-wrapper .bookmark-folder {
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+#page-wrapper .folder-header {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+}
+
+#page-wrapper .folder-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#page-wrapper .bookmark-folder.collapsed .folder-header {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+#page-wrapper .bookmark-card .card-content {
+  padding-bottom: 52px;
+}
+
+#page-wrapper .folder-actions,
+#page-wrapper .bookmark-card-actions {
+  opacity: 1;
+}
+
+/* Folder metadata must remain readable on both light and dark regions. */
+#page-wrapper .folder-count,
+#page-wrapper .folder-empty-hint,
+#page-wrapper .folder-header::before {
+  color: var(--r-tx);
+}
+
+#page-wrapper .folder-count {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+#page-wrapper .bookmark-toolbar {
+  margin-bottom: 12px;
+}
+
+/* The recipient widget also appears on light content regions. */
+#sidebar-box-main .pm-recipients-wrapper {
+  color: var(--r-tx);
+  border-color: var(--r-br);
+}
+
+#sidebar-box-main .pm-recipients-header::before,
+#sidebar-box-main .pm-recipients-header .header-title,
+#sidebar-box-main .pm-recipients-content .form-type-checkbox label {
+  color: var(--r-tx);
+}
+
+#sidebar-box-main .pm-recipients-content .form-checkboxes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+/* Filters and form actions wrap naturally; editor internals stay untouched. */
+#sidebar-box-main .views-exposed-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+#sidebar-box-main .views-exposed-form .form-item {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+}
+
+#sidebar-box-main .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 0;
+}
+
+#sidebar-box-main :is(input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="url"], select, textarea) {
+  max-width: 100%;
+  min-height: 44px;
+}
+
+/* Scroll only wide data, preserving native table and calendar layout. */
+.eln-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+#sidebar-box-main .eln-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#sidebar-box-main .eln-table-scroll :is(th, td) {
+  padding: 8px 10px;
+  vertical-align: top;
+}
+
+/* Calendar tables are layout scaffolding; generic data-cell padding multiplies
+ * through their nested tables and creates large empty day cells. */
+#sidebar-box-main .fc table {
+  margin: 0;
+}
+
+#sidebar-box-main .fc :is(th, td) {
+  padding: 0;
+}
+
+/* Month rows keep enough room for dates and event previews without scaling
+ * empty cells with the width of a desktop monitor. Other calendar views retain
+ * FullCalendar's own scrolling and sizing. */
+#sidebar-box-main .fc-dayGridMonth-view .fc-day-grid-container {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+#sidebar-box-main .fc-dayGridMonth-view .fc-day-grid .fc-row {
+  height: auto !important;
+  min-height: 72px;
+}
+
+#sidebar-box-main .fc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#sidebar-box-main .fc-toolbar::after {
+  display: none;
+}
+
+#sidebar-box-main .fc-toolbar > * {
+  float: none;
+  margin: 0;
+}
+
+#sidebar-box-main .fc-toolbar h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+#footer-menu .solo-inner,
+#copyright .solo-inner {
+  padding: 10px var(--eln-gutter);
+}
+
+#footer-menu .footer-menu-first,
+#footer-menu .footer-menu-second > * {
+  margin-block: 0;
+}
+
+#footer-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+}
+
+#copyright p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 992px) {
+  #primary-menu .navigation__menubar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 991px) {
+  /* Main content always precedes secondary panels on narrow screens. */
+  #main-container #main-container-inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'main' 'first' 'second';
+  }
+
+  #sidebar-box-main { grid-area: main; }
+  #sidebar-box-first { grid-area: first; }
+  #sidebar-box-second { grid-area: second; }
+
+  #primary-menu .mobile-nav {
+    padding: 0;
+    margin: 0;
+  }
+
+  #primary-menu .mobile-menubar-toggler-button {
+    min-height: 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  #primary-menu .mobile-menubar-toggler-button::before {
+    content: attr(aria-label);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  #primary-menu .mobile-menubar-toggler-button svg {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+  }
+
+  #primary-menu .navigation__menubar:not(.toggled) {
+    display: none;
+  }
+
+  #primary-menu .navigation__menubar.toggled {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  #primary-menu .nav__menu-item {
+    width: 100%;
+  }
+
+  #primary-menu .nav__menu-item a {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 600px) {
+  #page-wrapper .main-box-inner {
+    padding: 10px;
+  }
+
+  .site-logo-img,
+  .aieln-avatar-img {
+    height: 38px !important;
+    max-height: 38px !important;
+    max-width: 130px !important;
+  }
+
+  /* Group account links on one row below the logo and sidebar control. */
+  .user-logged-in #header-inner #sidebar-button-open {
+    order: 2 !important;
+  }
+
+  .user-logged-in #header-inner #block-solo-subtheme-account-menu {
+    order: 3 !important;
+    flex: 1 0 100% !important;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .user-logged-in #header-inner #block-solo-subtheme-account-menu ul {
+    width: 100%;
+  }
+
+  .user-logged-in #header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .user-logged-in #header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account a {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 8px !important;
+    font-size: 0.8125rem !important;
+    text-align: center;
+  }
+
+  #header-inner #block-solo-subtheme-account-menu li.nav__menu-item-account a {
+    font-size: 0.875rem !important;
+    padding: 6px 10px !important;
+  }
+
+  #sidebar-box-main :is(input, select, textarea) {
+    font-size: 1rem;
+  }
+
+  #sidebar-box-main .fc-toolbar {
+    justify-content: center;
+  }
+
+  #sidebar-box-main .fc-toolbar .fc-center {
+    flex-basis: 100%;
+    order: -1;
+    text-align: center;
+  }
+
+  #page-wrapper :is(.bookmark-modal-content, .bookmark-folder-picker) {
+    max-width: calc(100vw - 24px);
+  }
+
+  .bookmark-floating-btn {
+    top: auto;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #page-wrapper *,
+  #page-wrapper *::before,
+  #page-wrapper *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* High-tech navigation items with visible icon + label side-by-side */
+#primary-menu .nav__menu-item > a.eln-nav-link {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: #e2e8f0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: all 0.18s ease !important;
+  white-space: nowrap !important;
+}
+
+#primary-menu .nav__menu-item > a.eln-nav-link::before,
+#primary-menu .nav__menu-item > a.eln-nav-link::after {
+  content: none !important;
+  display: none !important;
+}
+
+#primary-menu .eln-nav-icon {
+  width: 17px !important;
+  height: 17px !important;
+  flex: 0 0 17px !important;
+  color: #2dd4bf !important;
+  pointer-events: none;
+}
+
+#primary-menu .eln-nav-link .menu__url-title {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: inherit !important;
+}
+
+#primary-menu .eln-nav-tooltip {
+  display: none !important;
+}
+
+#primary-menu .nav__menu-item > a.eln-nav-link:is(:hover, :focus-visible, .is-active) {
+  color: #ffffff !important;
+  background: rgba(20, 184, 166, 0.2) !important;
+  border-color: rgba(45, 212, 191, 0.45) !important;
+  box-shadow: 0 0 14px rgba(20, 184, 166, 0.18) !important;
+}
+
+
+/* ============================================================================
+   HIGH-TECH SCIENTIFIC PALETTE & SIMPLIFIED READABLE LAYOUT
+   ============================================================================ */
+
+/* 1. Primary Navigation Bar: Deep Cyber-Navy with Teal Accent */
+#primary-menu {
+  background: linear-gradient(90deg, #0b192c 0%, #0f2942 55%, #0d3b4c 100%) !important;
+  border-top: none !important;
+  border-bottom: 1px solid rgba(45, 212, 191, 0.32) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+
+#primary-menu-inner {
+  padding: 6px var(--eln-gutter) !important;
+}
+
+#primary-menu ul.navigation__menubar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* 2. Page Title & Breadcrumb: Replace heavy pitch-black bars with airy high-tech header */
+#page-title,
+.page-wrapper div.page-title.lone,
+#page-title .solo-inner {
+  --r-bg: #f8fafc !important;
+  --r-tx: #0f172a !important;
+  --r-h1: #0f172a !important;
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border: none !important;
+}
+
+#page-title .solo-inner {
+  padding: 18px var(--eln-gutter) 6px !important;
+}
+
+#page-wrapper h1.page-title-text {
+  color: #0f172a !important;
+  font-size: clamp(1.35rem, 2vw, 1.75rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  border-left: 4px solid #14b8a6 !important;
+  padding-left: 12px !important;
+}
+
+#breadcrumb,
+.breadcrumb,
+#breadcrumb .solo-inner,
+#breadcrumb .breadcrumb-nav,
+#breadcrumb .breadcrumb-menu,
+#breadcrumb .breadcrumb-menu li,
+#breadcrumb .breadcrumb-menu li > a,
+#breadcrumb .breadcrumb-menu li > span {
+  --r-bg: #f8fafc !important;
+  --r-tx: #64748b !important;
+  --r-bg-lk: transparent !important;
+  --r-bg-lk-h: transparent !important;
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  color: #64748b !important;
+}
+
+#breadcrumb {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+#breadcrumb .solo-inner {
+  padding: 2px var(--eln-gutter) 10px !important;
+}
+
+#breadcrumb .breadcrumb-menu li,
+#breadcrumb .breadcrumb-menu li > a,
+#breadcrumb .breadcrumb-menu li > span {
+  color: #64748b !important;
+  font-size: 13px !important;
+  text-decoration: none !important;
+}
+
+#breadcrumb .breadcrumb-menu li .breadcrumb-sep {
+  fill: #94a3b8 !important;
+}
+
+#breadcrumb .breadcrumb-menu li > a:hover {
+  color: #0d9488 !important;
+}
+
+/* Hide all user account names, avatars, and author metadata before login */
+body:not(.user-logged-in) .node__meta,
+body:not(.user-logged-in) .node__author-image,
+body:not(.user-logged-in) .node__author-info,
+body:not(.user-logged-in) .user-profile-compact,
+body:not(.user-logged-in) .field--name-user-picture,
+body:not(.user-logged-in) .username,
+body:not(.user-logged-in) .user-entity,
+body:not(.user-logged-in) a[href^="/user/"]:not([href^="/user/login"]):not([href^="/user/password"]),
+body:not(.user-logged-in) a[href*="/users/"] {
+  display: none !important;
+}
+
+/* Compact inline author bar for logged-in members */
+.user-logged-in .node__meta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 12px !important;
+  margin-bottom: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  color: #475569 !important;
+}
+
+.user-logged-in .node__author-image {
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 28px !important;
+}
+
+.user-logged-in .node__author-image img {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+/* 3. Main Content Surface & High-Tech Typography / Links / Tables */
+#page-wrapper,
+#main-container {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+}
+
+#sidebar-box-main > .region-inner {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px !important;
+  padding: 22px 26px !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Replace dated maroon links with crisp scientific cyan-blue (excluding styled buttons/actions) */
+#sidebar-box-main a:not(.button):not(.eln-action):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn):not([class*="btn"]) {
+  color: #0284c7 !important;
+  text-decoration: none !important;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+#sidebar-box-main a:not(.button):not(.eln-action):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn):not([class*="btn"]):hover {
+  color: #0d9488 !important;
+  text-decoration: underline !important;
+}
+
+/* Preserve crisp high-contrast white text on standalone create/reply buttons (not circular icon bar) */
+#sidebar-box-main a.eln-action--create,
+#sidebar-box-main a.eln-action--reply:not(.eln-action--icon-only) {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+/* Unified Share-inspired circular icon style with distinct color per action & zero hover clipping */
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons,
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons li.eln-action-item {
+  overflow: visible !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons {
+  padding: 3px 2px !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only::before,
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only::after,
+#page-wrapper #sidebar-box-main nav.tabs .eln-action--icon-only::before,
+#page-wrapper #sidebar-box-main nav.tabs .eln-action--icon-only::after {
+  content: none !important;
+  display: none !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only {
+  background-image: none !important;
+  text-decoration: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only:is(:hover, :focus-visible) {
+  background-image: none !important;
+  text-decoration: none !important;
+  outline: none !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12) !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only svg {
+  stroke: currentColor !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+
+/* Individual color themes (same clean Share-style tint + crisp ring + clear hover) */
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--reply {
+  background-color: #ecfeff !important;
+  border: 1px solid #67e8f9 !important;
+  color: #0891b2 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--reply:is(:hover, :focus-visible) {
+  background-color: #cffafe !important;
+  border-color: #06b6d4 !important;
+  color: #0e7490 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--edit {
+  background-color: #f0f9ff !important;
+  border: 1px solid #7dd3fc !important;
+  color: #0284c7 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--edit:is(:hover, :focus-visible) {
+  background-color: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  color: #0369a1 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--delete {
+  background-color: #fef2f2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #dc2626 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--delete:is(:hover, :focus-visible) {
+  background-color: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #b91c1c !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--revisions {
+  background-color: #fffbeb !important;
+  border: 1px solid #fcd34d !important;
+  color: #d97706 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--revisions:is(:hover, :focus-visible) {
+  background-color: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--share {
+  background-color: #f0fdfa !important;
+  border: 1px solid #5eead4 !important;
+  color: #0d9488 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--share:is(:hover, :focus-visible) {
+  background-color: #ccfbf1 !important;
+  border-color: #14b8a6 !important;
+  color: #0f766e !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--pdf {
+  background-color: #f5f3ff !important;
+  border: 1px solid #c4b5fd !important;
+  color: #7c3aed !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--pdf:is(:hover, :focus-visible) {
+  background-color: #ede9fe !important;
+  border-color: #8b5cf6 !important;
+  color: #6d28d9 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--print {
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--print:is(:hover, :focus-visible) {
+  background-color: #e2e8f0 !important;
+  border-color: #64748b !important;
+  color: #1e293b !important;
+}
+
+/* Clean, readable data tables (News, Views, Statistics) */
+#sidebar-box-main table {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: #ffffff !important;
+}
+
+#sidebar-box-main thead th,
+#sidebar-box-main th {
+  background: #f8fafc !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  padding: 12px 16px !important;
+  border-bottom: 1.5px solid #cbd5e1 !important;
+}
+
+#sidebar-box-main thead th a,
+#sidebar-box-main th a {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+#sidebar-box-main tbody td,
+#sidebar-box-main td {
+  padding: 13px 16px !important;
+  color: #334155 !important;
+  font-size: 14.5px !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  background: transparent !important;
+}
+
+#sidebar-box-main tbody tr:hover td {
+  background: #f0fdfa !important;
+}
+
+/* 4. Footer Copyright Bar: Remove "Developed & Designed by Alaa Haddad" */
+#copyright {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+  border-top: 1px solid #1e293b !important;
+}
+
+#copyright #copyright-inner {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 12px var(--eln-gutter) !important;
+}
+
+#copyright .copyright-first {
+  color: #94a3b8 !important;
+  font-size: 13px !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+#copyright .copyright-second {
+  display: none !important;
+}

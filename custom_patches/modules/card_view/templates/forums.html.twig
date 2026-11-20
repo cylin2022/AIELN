@@ -1,0 +1,103 @@
+{#
+/**
+ * @file
+ * Gemini Notebook-style forums wrapper & topics view (All English).
+ */
+#}
+{% if forums_defined %}
+  <div class="forums-card-view gn-notebook-hub" data-gn-view="grid">
+    {% if forums %}
+      <div class="forum-section">
+        {{ forums }}
+      </div>
+    {% endif %}
+
+    {% if topics_cards is not empty %}
+      <div class="forum-topics-section gn-section">
+        <div class="forum-topics-header gn-section-header">
+          <div class="gn-section-title-wrap">
+            <h2 class="gn-section-title card-section-title">
+              Lab Notes &amp; Sources ({{ topics_cards|length }})
+            </h2>
+          </div>
+
+          <div class="gn-topbar-right">
+            <div class="gn-search-box">
+              <span class="gn-search-icon" aria-hidden="true">🔍</span>
+              <input type="search" class="gn-search-input" placeholder="Filter notes..." data-gn-search />
+            </div>
+            <div class="gn-view-toggle" role="group" aria-label="View Mode">
+              <button type="button" class="gn-view-btn is-active" data-gn-set-view="grid" title="Grid view">⊞</button>
+              <button type="button" class="gn-view-btn" data-gn-set-view="list" title="List view">☰</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="gn-recent-grid card-grid-container">
+          {% for topic in topics_cards %}
+            <article class="gn-notebook-card content-card topic-card{% if topic.sticky %} is-sticky{% endif %}{% if topic.moved %} is-moved{% endif %}"
+                     data-gn-item
+                     data-gn-title="{{ topic.title|lower }} {{ topic.author|lower }}"
+                     data-type="forum-topic">
+              <a class="gn-notebook-card-link topic-card-link" href="{{ topic.url }}">
+                <div class="gn-notebook-top">
+                  <span class="gn-notebook-emoji" aria-hidden="true">{{ topic.emoji|default('🧪') }}</span>
+                  <div class="topic-card-status">
+                    {% if topic.sticky %}
+                      <span class="card-sticky-badge">📌 Sticky</span>
+                    {% endif %}
+                    {% if topic.new_replies %}
+                      <span class="card-new-badge">{{ topic.new_replies }} new</span>
+                    {% endif %}
+                    <span class="gn-notebook-dots" aria-hidden="true">⋮</span>
+                  </div>
+                </div>
+
+                <div class="gn-notebook-body card-content">
+                  <h3 class="gn-notebook-title card-title">{{ topic.title }}</h3>
+                  {% if not topic.moved and topic.summary %}
+                    <p class="gn-topic-summary card-summary">{{ topic.summary|slice(0, 90) }}{% if topic.summary|length > 90 %}...{% endif %}</p>
+                  {% endif %}
+                  <div class="gn-notebook-meta card-meta">
+                    <span>{{ topic.formatted_date|default(topic.created) }}</span>
+                    <span>·</span>
+                    <span>{{ topic.author }}</span>
+                    <span>·</span>
+                    <span>{{ topic.comment_count ?? 0 }} replies</span>
+                  </div>
+                </div>
+              </a>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% elseif topics %}
+      <div class="forum-topics-section">
+        <div class="forum-topics-header gn-section-header">
+          <h2 class="gn-section-title">Lab Notes</h2>
+        </div>
+        <div class="topics-wrapper">
+          {{ topics }}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if not forums and topics_cards is empty and not topics %}
+      <div class="forum-empty-message">
+        <div class="empty-icon">📭</div>
+        <p>No lab notes found in this notebook.</p>
+        <p><a href="/node/add/forum" class="gn-add-notebook-btn"><span>＋</span> Create First Note</a></p>
+      </div>
+    {% endif %}
+
+    {% if topics_pager %}
+      <div class="forum-pager">
+        {{ topics_pager }}
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="forum-not-configured">
+    <p>Forums are not configured.</p>
+  </div>
+{% endif %}

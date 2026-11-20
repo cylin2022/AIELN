@@ -1,0 +1,288 @@
+<?php
+
+namespace Drupal\eln_ai_config\Controller;
+
+use Drupal\ai\OperationType\Chat\ChatInput;
+use Drupal\ai\OperationType\Chat\ChatMessage;
+use Drupal\Core\Controller\ControllerBase;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+
+/**
+ * Orchestrates CSV upload -> LLM Python code generation -> Local disposable
+ * Docker Science Sandbox execution -> Statistical summary + Plotly chart + code.
+ */
+class SandboxAnalysisController extends ControllerBase {
+
+  /**
+   * Handles POST /api/eln/sandbox/analyze.
+   */
+  public function analyze(Request $request): JsonResponse {
+    $account = $this->currentUser();
+    if ($account->isAnonymous()) {
+      return new JsonResponse(['ok' => FALSE, 'error' => 'Please log in first.'], 403);
+    }
+
+    $payload = json_decode((string) $request->getContent(), TRUE);
+    if (!is_array($payload)) {
+      return new JsonResponse(['ok' => FALSE, 'error' => 'Invalid JSON request.'], 400);
+    }
+
+    $filename = preg_replace('/[^a-zA-Z0-9._\-\x{4e00}-\x{9fff}]/u', '_', trim((string) ($payload['filename'] ?? 'data.csv')));
+    $csv_content = (string) ($payload['csv_content'] ?? '');
+    $user_prompt = trim((string) ($payload['prompt'] ?? ''));
+
+    if (trim($csv_content) === '') {
+      return new JsonResponse(['ok' => FALSE, 'error' => 'CSV content is empty.'], 400);
+    }
+    if (strlen($csv_content) > 5 * 1024 * 1024) {
+      return new JsonResponse(['ok' => FALSE, 'error' => 'CSV file exceeds the 5MB limit.'], 400);
+    }
+
+    if ($user_prompt === '') {
+      $user_prompt = '請對這份 CSV 實驗數據進行適當的描述性統計與統計檢定（如 t-test / ANOVA / 相關係數或線性迴歸），並繪製一張清楚的白底論文級 Plotly 趨勢圖或比較圖。';
+    }
+
+    // Extract safe CSV schema preview (first 10 non-empty lines).
+    $lines = preg_split('/\r\n|\r|\n/', trim($csv_content));
+    $row_count = max(0, count($lines) - 1);
+    $preview = implode("\n", array_slice($lines, 0, 10));
+
+    // Resolve active LLM provider & model from the AI Assistant config.
+    $assistant = $this->entityTypeManager()->getStorage('ai_assistant')->load('agent');
+    $provider_id = $assistant ? (string) $assistant->get('llm_provider') : 'ollama';
+    $model_id = $assistant ? (string) $assistant->get('llm_model') : 'llama3_1_8b';
+
+    // When using local Ollama, prefer a stronger coding model (gemma4:26b) if loaded/available
+    // for rock-solid Pandas/SciPy/Plotly Python generation.
+    $ollama_direct_model = NULL;
+    if ($provider_id === 'ollama') {
+      $ollama_cfg = $this->config('ai_provider_ollama.settings');
+      $host = rtrim((string) ($ollama_cfg->get('host_name') ?: 'http://192.168.81.6'), '/');
+      $port = (int) ($ollama_cfg->get('port') ?: 11434);
+      $ollama_base = $host . ':' . $port;
+      try {
+        $ps_resp = \Drupal::httpClient()->get($ollama_base . '/api/ps', ['timeout' => 3]);
+        $ps_json = json_decode((string) $ps_resp->getBody(), TRUE);
+        $loaded = array_column($ps_json['models'] ?? [], 'name');
+        foreach (['gemma4:26b', 'gemma4:31b', 'gemma4:latest', 'gemma4:e4b', 'llama3.1:8b'] as $candidate) {
+          if (in_array($candidate, $loaded, TRUE)) {
+            $ollama_direct_model = $candidate;
+            break;
+          }
+        }
+        if (!$ollama_direct_model) {
+          $ollama_direct_model = 'gemma4:26b';
+        }
+      }
+      catch (\Throwable $e) {
+        // Fallback to Drupal AI provider instance below.
+      }
+    }
+
+    $system_instruction = implode("\n", [
+      'You are an expert biomedical data scientist and Python programmer.',
+      'Write a SINGLE, self-contained Python 3 script to analyze `/work/data.csv` inside an offline Docker sandbox.',
+      'Available pre-installed libraries: pandas, numpy, scipy, statsmodels, scikit-learn, plotly.',
+      'STRICT REQUIREMENTS:',
+      '1. Read `/work/data.csv` with pandas (auto-handle UTF-8 BOM or tab/comma separator cleanly, e.g. `pd.read_csv("/work/data.csv", sep=None, engine="python")`).',
+      '2. Perform descriptive statistics and the most appropriate statistical test(s) (e.g., Welch t-test `scipy.stats.ttest_ind(..., equal_var=False)`, Mann-Whitney U, one-way ANOVA `f_oneway`, or Pearson/Spearman correlation & linear regression `linregress`).',
+      '3. Print a concise, clear Traditional Chinese + English statistical report to stdout (including sample size n, mean ± SD, test name, test statistic, exact p-value, and conclusion).',
+      '4. Create ONE publication-quality Plotly figure (`plotly.express` or `plotly.graph_objects`) with `template="plotly_white"`, clear title, axis labels, and legend.',
+      '5. Save the figure JSON to `/work/plotly_spec.json` using:',
+      '   `with open("/work/plotly_spec.json", "w", encoding="utf-8") as f: f.write(fig.to_json())`',
+      '6. ONLY import from `pandas`, `numpy`, `scipy.stats`, `statsmodels.api`, `sklearn`, or standard `plotly.express` and `plotly.graph_objects`. Do NOT invent non-existent subpackages.',
+      '7. Do NOT call `fig.show()` or access the internet. Do NOT wrap output in anything except a single ```python ... ``` code block.',
+    ]);
+
+    $initial_user_msg = "CSV Filename: {$filename}\nTotal data rows: {$row_count}\nFirst 10 lines preview:\n```csv\n{$preview}\n```\n\nUser Analysis Request:\n{$user_prompt}\n\nReturn ONLY the complete Python code inside a ```python ... ``` block.";
+
+    $sandbox_cfg = $this->config('eln_ai_config.sandbox');
+    $sandbox_url = rtrim((string) ($sandbox_cfg->get('endpoint') ?: 'http://172.17.0.1:8787'), '/') . '/execute';
+    $sandbox_token = (string) ($sandbox_cfg->get('token') ?: '');
+
+    $codegen_mode = (string) ($sandbox_cfg->get('codegen_mode') ?: 'local');
+    $remote_endpoint = rtrim((string) ($sandbox_cfg->get('remote_endpoint') ?: ''), '/');
+    $remote_api_key = (string) ($sandbox_cfg->get('remote_api_key') ?: '');
+    $remote_model = (string) ($sandbox_cfg->get('remote_model') ?: 'gemini-1.5-pro');
+
+    $used_engine = ($codegen_mode === 'remote' && $remote_endpoint !== '' && $remote_api_key !== '') ? 'remote' : 'local';
+    $used_model_name = ($used_engine === 'remote') ? $remote_model : ($ollama_direct_model ?: $model_id);
+
+    $messages = [
+      new ChatMessage('system', $system_instruction),
+      new ChatMessage('user', $initial_user_msg),
+    ];
+
+    $code = '';
+    $exec_result = NULL;
+    $attempts = 0;
+
+    try {
+      $provider = $ollama_direct_model ? NULL : \Drupal::service('ai.provider')->createInstance($provider_id);
+
+      for ($attempt = 1; $attempt <= 2; $attempt++) {
+        $attempts = $attempt;
+        $raw_reply = '';
+
+        // Route B: If configured for remote cloud model, attempt OpenAI-compatible API call first.
+        if ($codegen_mode === 'remote' && $remote_endpoint !== '' && $remote_api_key !== '') {
+          try {
+            $url = str_ends_with($remote_endpoint, '/chat/completions') ? $remote_endpoint : ($remote_endpoint . '/chat/completions');
+            $remote_msgs = array_map(fn($m) => ['role' => $m->getRole(), 'content' => $m->getText()], $messages);
+            $resp = \Drupal::httpClient()->post($url, [
+              'headers' => [
+                'Authorization' => 'Bearer ' . $remote_api_key,
+                'Content-Type' => 'application/json',
+              ],
+              'json' => [
+                'model' => $remote_model,
+                'messages' => $remote_msgs,
+                'temperature' => 0.1,
+              ],
+              'timeout' => 50,
+            ]);
+            $data = json_decode((string) $resp->getBody(), TRUE);
+            $raw_reply = (string) ($data['choices'][0]['message']['content'] ?? '');
+            $used_engine = 'remote';
+            $used_model_name = $remote_model;
+          }
+          catch (\Throwable $e) {
+            \Drupal::logger('eln_ai_config')->warning('遠端模型 (@endpoint / @model) 呼叫異常：@err。自動切換至地端 Ollama 執行。', [
+              '@endpoint' => $remote_endpoint,
+              '@model' => $remote_model,
+              '@err' => $e->getMessage(),
+            ]);
+            $used_engine = 'local_fallback';
+            $used_model_name = ($ollama_direct_model ?: $model_id) . ' (fallback)';
+          }
+        }
+
+        // Fallback or Local: Run locally with Ollama
+        if ($raw_reply === '') {
+          if ($ollama_direct_model) {
+            $ollama_msgs = array_map(fn($m) => ['role' => $m->getRole(), 'content' => $m->getText()], $messages);
+            $resp = \Drupal::httpClient()->post($ollama_base . '/api/chat', [
+              'json' => [
+                'model' => $ollama_direct_model,
+                'messages' => $ollama_msgs,
+                'stream' => FALSE,
+                'think' => FALSE,
+                'options' => ['temperature' => 0.1],
+              ],
+              'timeout' => 90,
+            ]);
+            $ollama_data = json_decode((string) $resp->getBody(), TRUE);
+            $raw_reply = (string) ($ollama_data['message']['content'] ?? '');
+            if ($used_engine !== 'local_fallback') {
+              $used_engine = 'local';
+              $used_model_name = $ollama_direct_model;
+            }
+          }
+          else {
+            $chat_input = new ChatInput($messages);
+            $chat_output = $provider->chat($chat_input, $model_id, ['eln_sandbox_codegen']);
+            $raw_reply = (string) $chat_output->getNormalized()->getText();
+            if ($used_engine !== 'local_fallback') {
+              $used_engine = 'local';
+              $used_model_name = $model_id;
+            }
+          }
+        }
+
+        $code = $this->extractPythonCode($raw_reply);
+
+        if ($code === '') {
+          return new JsonResponse([
+            'ok' => FALSE,
+            'error' => 'AI 模型未能產出有效的 Python 分析腳本，請重試或補充欄位說明。',
+          ], 500);
+        }
+
+        $exec_result = $this->callSandboxApi($sandbox_url, $sandbox_token, $code, $csv_content);
+        if (!empty($exec_result['ok'])) {
+          break;
+        }
+
+        // Self-repair retry on first failure.
+        if ($attempt === 1) {
+          $err_trace = (string) ($exec_result['stderr'] ?? $exec_result['error'] ?? 'Unknown error');
+          $messages[] = new ChatMessage('assistant', "```python\n{$code}\n```");
+          $messages[] = new ChatMessage('user', "The script failed in the sandbox with this error:\n```\n{$err_trace}\n```\nPlease fix the bug and return ONLY the corrected complete Python script inside ```python ... ```.");
+        }
+      }
+    }
+    catch (\Throwable $e) {
+      return new JsonResponse([
+        'ok' => FALSE,
+        'error' => '沙盒分析流程發生錯誤：' . $e->getMessage(),
+      ], 500);
+    }
+
+    if (empty($exec_result) || empty($exec_result['ok'])) {
+      return new JsonResponse([
+        'ok' => FALSE,
+        'error' => 'Python 沙盒執行失敗：' . ($exec_result['stderr'] ?? $exec_result['error'] ?? 'Unknown error'),
+        'python_code' => $code,
+        'attempts' => $attempts,
+        'engine_used' => $used_engine,
+        'model_used' => $used_model_name,
+      ], 200);
+    }
+
+    return new JsonResponse([
+      'ok' => TRUE,
+      'filename' => $filename,
+      'row_count' => $row_count,
+      'elapsed_ms' => (int) ($exec_result['elapsed_ms'] ?? 0),
+      'attempts' => $attempts,
+      'engine_used' => $used_engine,
+      'model_used' => $used_model_name,
+      'summary_stdout' => (string) ($exec_result['stdout'] ?? ''),
+      'plotly_spec' => $exec_result['plotly_spec'] ?? NULL,
+      'python_code' => $code,
+      'sandbox_note' => 'Executed in disposable local Docker sandbox (network=none, destroyed immediately after run)',
+    ]);
+  }
+
+  /**
+   * Extracts Python source code from an LLM markdown response.
+   */
+  protected function extractPythonCode(string $raw): string {
+    if (preg_match('/```(?:python|py)?\s*\n(.*?)```/is', $raw, $m)) {
+      return trim($m[1]);
+    }
+    if (str_contains($raw, 'import pandas') || str_contains($raw, 'import numpy')) {
+      return trim($raw);
+    }
+    return '';
+  }
+
+  /**
+   * Calls the local disposable Docker sandbox API over HTTP.
+   */
+  protected function callSandboxApi(string $url, string $token, string $code, string $csv_content): array {
+    $client = \Drupal::httpClient();
+    try {
+      $headers = ['Content-Type' => 'application/json'];
+      if ($token !== '') {
+        $headers['X-ELN-Sandbox-Token'] = $token;
+      }
+      $response = $client->post($url, [
+        'headers' => $headers,
+        'json' => [
+          'code' => $code,
+          'csv_content' => $csv_content,
+          'timeout' => 25,
+        ],
+        'timeout' => 35,
+      ]);
+      $decoded = json_decode((string) $response->getBody(), TRUE);
+      return is_array($decoded) ? $decoded : ['ok' => FALSE, 'error' => 'Invalid sandbox response'];
+    }
+    catch (\Throwable $e) {
+      return ['ok' => FALSE, 'error' => '無法連線至地端科學沙盒服務 (' . $url . ')：' . $e->getMessage()];
+    }
+  }
+
+}

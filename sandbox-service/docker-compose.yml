@@ -1,0 +1,21 @@
+services:
+  eln-sandbox-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: eln-sandbox-api
+    restart: unless-stopped
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:8787:8787"
+      - "172.17.0.1:8787:8787"
+    environment:
+      - SANDBOX_IMAGE=eln-science-sandbox:latest
+      - SANDBOX_TOKEN=${SANDBOX_TOKEN}
+      - SANDBOX_TMP_ROOT=/tmp/eln_sandboxes
+      - SANDBOX_MAX_TIMEOUT=30
+      - SANDBOX_MEMORY=512m
+      - SANDBOX_CPUS=1.0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/eln_sandboxes:/tmp/eln_sandboxes

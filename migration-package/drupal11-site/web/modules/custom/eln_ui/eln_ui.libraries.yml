@@ -10,11 +10,12 @@ forum-form:
     - core/once
 
 forum-actions:
-  version: '2026.11.17.10'
+  version: '2026.11.19.2'
   css:
     theme:
       css/forum-actions.css: {}
   js:
+    js/html2pdf.bundle.min.js: { minified: true }
     js/forum-actions.js: {}
   dependencies:
     - core/drupal

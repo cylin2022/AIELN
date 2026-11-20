@@ -132,3 +132,27 @@ function private_message_enhance_members_validate(&$form, FormStateInterface $fo
     }
   }
 }
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node entities.
+ *
+ * Adds an inline "Send this Post / Album to Lab Members" box at the bottom of
+ * Forum posts and Photo Albums so logged-in users can share the link + note
+ * directly via Private Messages.
+ */
+function private_message_enhance_node_view(array &$build, \Drupal\Core\Entity\EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display, $view_mode): void {
+  if ($view_mode !== 'full' || !in_array($entity->bundle(), ['forum', 'my_album'], TRUE)) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAnonymous() || !$account->hasPermission('use private messaging system')) {
+    return;
+  }
+
+  $build['eln_share_message_form'] = \Drupal::formBuilder()->getForm(
+    '\Drupal\private_message_enhance\Form\ShareNodeMessageForm',
+    $entity
+  );
+  $build['eln_share_message_form']['#weight'] = 95;
+  $build['#cache']['contexts'][] = 'user';
+}

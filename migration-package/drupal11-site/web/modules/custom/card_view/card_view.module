@@ -102,6 +102,8 @@ function card_view_theme_registry_alter(&$theme_registry) {
  */
 function card_view_preprocess_forum_list(&$variables) {
   $account = \Drupal::currentUser();
+  $variables['#cache']['contexts'][] = 'user';
+  $variables['#cache']['contexts'][] = 'user.roles';
   $variables['is_admin'] = ($account->id() == 1 || in_array('administrator', $account->getRoles(), TRUE) || $account->hasPermission('administer site configuration'));
 
   $site_cfg = \Drupal::config('system.site');
@@ -122,7 +124,27 @@ function card_view_preprocess_forum_list(&$variables) {
     return;
   }
 
-  $forums = $variables['forums'];
+  // Strictly filter visible forums by per-user access control.
+  $forums = [];
+  foreach ($variables['forums'] as $tid => $forum) {
+    if ($forum instanceof \Drupal\taxonomy\TermInterface) {
+      if (!$forum->access('view', $account)) {
+        continue;
+      }
+      if (function_exists('forum_access_control_user_can_view_forum_term') && !forum_access_control_user_can_view_forum_term($forum, $account)) {
+        continue;
+      }
+    }
+    $forums[$tid] = $forum;
+  }
+
+  if (empty($forums)) {
+    $variables['forums'] = [];
+    $variables['featured_forums'] = [];
+    $variables['top_forums'] = [];
+    $variables['more_forums'] = [];
+    return;
+  }
   $gradients = [
     'linear-gradient(145deg, #0f172a 0%, #1e3a5f 55%, #0d9488 100%)',
     'linear-gradient(145deg, #1e1b4b 0%, #312e81 55%, #4f46e5 100%)',
@@ -223,11 +245,18 @@ function card_view_forum_emoji(string $icon_key): string {
  * Implements hook_preprocess_forums().
  */
 function card_view_preprocess_forums(&$variables) {
+  $account = \Drupal::currentUser();
+  $variables['#cache']['contexts'][] = 'user';
+  $variables['#cache']['contexts'][] = 'user.roles';
+
   if (!empty($variables['topics_original'])) {
     $variables['topics_cards'] = [];
     $emojis = ['🧬', '🧪', '📄', '🔬', '📅', '📦', '🧠'];
     $i = 0;
     foreach ($variables['topics_original'] as $id => $topic) {
+      if ($topic instanceof \Drupal\node\NodeInterface && !$topic->access('view', $account)) {
+        continue;
+      }
       $created_ts = (int) $topic->getCreatedTime();
       $card = [
         'nid' => $topic->id(),

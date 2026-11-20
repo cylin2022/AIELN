@@ -1,0 +1,684 @@
+<?php
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\node\NodeInterface;
+use Drupal\taxonomy\TermInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\user\UserInterface;
+
+/**
+ * Get all child forum terms of a given parent term (recursively).
+ *
+ * @param int $parent_tid
+ *   The parent term ID.
+ * @param array $all_children
+ *   Accumulated list of child term IDs.
+ *
+ * @return array
+ *   Array of child term IDs.
+ */
+function forum_access_control_get_child_forums($parent_tid, &$all_children = []) {
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  
+  // Find direct children.
+  $children = $term_storage->loadByProperties([
+    'vid' => 'forums',
+    'parent' => $parent_tid,
+  ]);
+  
+  foreach ($children as $child) {
+    $child_tid = $child->id();
+    if (!in_array($child_tid, $all_children)) {
+      $all_children[] = $child_tid;
+      // Recursively get grandchildren.
+      forum_access_control_get_child_forums($child_tid, $all_children);
+    }
+  }
+  
+  return $all_children;
+}
+
+/**
+ * Get all parent forum terms of a given term (up to root).
+ *
+ * @param int $tid
+ *   The term ID.
+ *
+ * @return array
+ *   Array of parent term IDs (closest parent first).
+ */
+function forum_access_control_get_parent_forums($tid) {
+  $parents = [];
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  
+  $term = $term_storage->load($tid);
+  if (!$term) {
+    return $parents;
+  }
+  
+  while ($term && $term->hasField('parent') && !$term->get('parent')->isEmpty()) {
+    $parent_tid = $term->get('parent')->target_id;
+    if ($parent_tid && $parent_tid != 0) {
+      $parents[] = $parent_tid;
+      $term = $term_storage->load($parent_tid);
+    } else {
+      break;
+    }
+  }
+  
+  return $parents;
+}
+
+/**
+ * Add user as member/leader to child forums when added to parent.
+ *
+ * @param int $parent_tid
+ *   The parent forum term ID.
+ * @param int $uid
+ *   The user ID to add.
+ * @param string $field_name
+ *   Either 'field_members' or 'field_project_leader'.
+ */
+function forum_access_control_propagate_to_children($parent_tid, $uid, $field_name) {
+  $child_tids = [];
+  forum_access_control_get_child_forums($parent_tid, $child_tids);
+  
+  if (empty($child_tids)) {
+    return;
+  }
+  
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  
+  foreach ($child_tids as $child_tid) {
+    $term = $term_storage->load($child_tid);
+    if (!$term || !$term->hasField($field_name)) {
+      continue;
+    }
+    
+    // Get current users in this field.
+    $current_users = [];
+    foreach ($term->get($field_name)->getValue() as $item) {
+      $current_users[] = $item['target_id'];
+    }
+    
+    // Add user if not already present.
+    if (!in_array($uid, $current_users)) {
+      $current_users[] = $uid;
+      $term->set($field_name, array_map(function($id) {
+        return ['target_id' => $id];
+      }, $current_users));
+      $term->save();
+    }
+  }
+}
+
+/**
+ * Check if user has permission in any parent forum.
+ *
+ * @param int $tid
+ *   The forum term ID.
+ * @param int $uid
+ *   The user ID.
+ * @param string $field_name
+ *   Either 'field_members' or 'field_project_leader'.
+ *
+ * @return bool
+ *   TRUE if user has permission in any parent.
+ */
+function forum_access_control_check_parent_permission($tid, $uid, $field_name) {
+  $parent_tids = forum_access_control_get_parent_forums($tid);
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  
+  foreach ($parent_tids as $parent_tid) {
+    $parent = $term_storage->load($parent_tid);
+    if (!$parent || !$parent->hasField($field_name)) {
+      continue;
+    }
+    
+    foreach ($parent->get($field_name)->getValue() as $item) {
+      if ($item['target_id'] == $uid) {
+        return TRUE;
+      }
+    }
+  }
+  
+  return FALSE;
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_form.
+ * 
+ * Adds forum category permissions to the user edit form.
+ */
+function forum_access_control_form_user_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // Only show for admins editing other users.
+  $current_user = \Drupal::currentUser();
+  if (!$current_user->hasPermission('administer users')) {
+    return;
+  }
+
+  $user = $form_state->getFormObject()->getEntity();
+  if (!$user || !$user->id()) {
+    return;
+  }
+
+  $uid = $user->id();
+
+  // Load all forum terms.
+  $terms = \Drupal::entityTypeManager()
+    ->getStorage('taxonomy_term')
+    ->loadByProperties(['vid' => 'forums']);
+
+  if (empty($terms)) {
+    return;
+  }
+
+  // Build options and get current values.
+  $forum_options = [];
+  $current_leader = [];
+  $current_member = [];
+
+  foreach ($terms as $term) {
+    $forum_options[$term->id()] = $term->getName();
+
+    // Check if user is leader.
+    if ($term->hasField('field_project_leader') && !$term->get('field_project_leader')->isEmpty()) {
+      foreach ($term->get('field_project_leader')->getValue() as $leader) {
+        if ($leader['target_id'] == $uid) {
+          $current_leader[] = $term->id();
+        }
+      }
+    }
+
+    // Check if user is member.
+    if ($term->hasField('field_members') && !$term->get('field_members')->isEmpty()) {
+      foreach ($term->get('field_members')->getValue() as $member) {
+        if ($member['target_id'] == $uid) {
+          $current_member[] = $term->id();
+        }
+      }
+    }
+  }
+
+  // Sort options alphabetically.
+  asort($forum_options);
+
+  // Add fieldset for forum permissions.
+  $form['forum_permissions'] = [
+    '#type' => 'details',
+    '#title' => t('Forum Category Permissions'),
+    '#open' => TRUE,
+    '#weight' => 50,
+  ];
+
+  $form['forum_permissions']['forum_leader'] = [
+    '#type' => 'checkboxes',
+    '#title' => t('Leader of Forum Categories'),
+    '#description' => t('Select forums where this user is a Project Leader.'),
+    '#options' => $forum_options,
+    '#default_value' => $current_leader,
+    '#prefix' => '<div class="forum-permission-scroll-box">',
+    '#suffix' => '</div>',
+  ];
+
+  $form['forum_permissions']['forum_member'] = [
+    '#type' => 'checkboxes',
+    '#title' => t('Member of Forum Categories'),
+    '#description' => t('Select forums where this user is a Member.'),
+    '#options' => $forum_options,
+    '#default_value' => $current_member,
+    '#prefix' => '<div class="forum-permission-scroll-box">',
+    '#suffix' => '</div>',
+  ];
+
+  // Add inline CSS for scroll boxes.
+  $form['forum_permissions']['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'style',
+      '#value' => '
+        .forum-permission-scroll-box {
+          max-height: 200px;
+          overflow-y: auto;
+          border: 1px solid rgba(255,255,255,0.2);
+          border-radius: 4px;
+          padding: 10px;
+          margin-bottom: 15px;
+        }
+        .forum-permission-scroll-box .form-checkboxes {
+          margin: 0;
+        }
+        .forum-permission-scroll-box .form-type-checkbox {
+          margin: 5px 0;
+        }
+      ',
+    ],
+    'forum_permission_scroll_css',
+  ];
+
+  // Add custom submit handler.
+  $form['actions']['submit']['#submit'][] = 'forum_access_control_user_form_submit';
+}
+
+/**
+ * Custom submit handler for user form to save forum permissions.
+ */
+function forum_access_control_user_form_submit($form, FormStateInterface $form_state) {
+  $user = $form_state->getFormObject()->getEntity();
+  $uid = $user->id();
+
+  $new_leader = array_filter($form_state->getValue('forum_leader', []));
+  $new_member = array_filter($form_state->getValue('forum_member', []));
+
+  // Load all forum terms.
+  $terms = \Drupal::entityTypeManager()
+    ->getStorage('taxonomy_term')
+    ->loadByProperties(['vid' => 'forums']);
+
+  foreach ($terms as $term) {
+    $tid = $term->id();
+    $changed = FALSE;
+
+    // Handle Leader field.
+    if ($term->hasField('field_project_leader')) {
+      $current_leaders = [];
+      foreach ($term->get('field_project_leader')->getValue() as $leader) {
+        $current_leaders[] = $leader['target_id'];
+      }
+
+      $should_be_leader = in_array($tid, $new_leader);
+      $is_leader = in_array($uid, $current_leaders);
+
+      if ($should_be_leader && !$is_leader) {
+        // Add user as leader.
+        $current_leaders[] = $uid;
+        $term->set('field_project_leader', array_map(function($id) { return ['target_id' => $id]; }, $current_leaders));
+        $changed = TRUE;
+        // Propagate to child forums.
+        forum_access_control_propagate_to_children($tid, $uid, 'field_project_leader');
+      }
+      elseif (!$should_be_leader && $is_leader) {
+        // Only remove if not inherited from parent.
+        if (!forum_access_control_check_parent_permission($tid, $uid, 'field_project_leader')) {
+          $current_leaders = array_filter($current_leaders, function($id) use ($uid) { return $id != $uid; });
+          $term->set('field_project_leader', array_map(function($id) { return ['target_id' => $id]; }, $current_leaders));
+          $changed = TRUE;
+        }
+      }
+    }
+
+    // Handle Member field.
+    if ($term->hasField('field_members')) {
+      $current_members = [];
+      foreach ($term->get('field_members')->getValue() as $member) {
+        $current_members[] = $member['target_id'];
+      }
+
+      $should_be_member = in_array($tid, $new_member);
+      $is_member = in_array($uid, $current_members);
+
+      if ($should_be_member && !$is_member) {
+        // Add user as member.
+        $current_members[] = $uid;
+        $term->set('field_members', array_map(function($id) { return ['target_id' => $id]; }, $current_members));
+        $changed = TRUE;
+        // Propagate to child forums.
+        forum_access_control_propagate_to_children($tid, $uid, 'field_members');
+      }
+      elseif (!$should_be_member && $is_member) {
+        // Only remove if not inherited from parent.
+        if (!forum_access_control_check_parent_permission($tid, $uid, 'field_members')) {
+          $current_members = array_filter($current_members, function($id) use ($uid) { return $id != $uid; });
+          $term->set('field_members', array_map(function($id) { return ['target_id' => $id]; }, $current_members));
+          $changed = TRUE;
+        }
+      }
+    }
+
+    if ($changed) {
+      $term->save();
+    }
+  }
+
+  \Drupal::messenger()->addStatus(t('Forum permissions updated for @user. Permissions have been inherited by child forums.', ['@user' => $user->getDisplayName()]));
+}
+
+/**
+ * Helper: Evaluates whether $account is allowed to view a 'forums' term.
+ *
+ * Uses strict least-privilege (default-deny): non-admin users may ONLY access
+ * forums where they are explicitly listed in field_project_leader or
+ * field_members on the forum term itself or one of its ancestor terms.
+ */
+function forum_access_control_user_can_view_forum_term(TermInterface $term, AccountInterface $account): bool {
+  if ($account->isAnonymous()) {
+    return FALSE;
+  }
+  if ($account->id() == 1 || $account->hasPermission('administer taxonomy') || $account->hasPermission('administer nodes')) {
+    return TRUE;
+  }
+
+  $uid = (int) $account->id();
+  $terms_to_check = [$term];
+  $parent_tids = forum_access_control_get_parent_forums((int) $term->id());
+  if (!empty($parent_tids)) {
+    $parents = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadMultiple($parent_tids);
+    foreach ($parents as $p) {
+      $terms_to_check[] = $p;
+    }
+  }
+
+  foreach ($terms_to_check as $t) {
+    if ($t->hasField('field_project_leader') && !$t->get('field_project_leader')->isEmpty()) {
+      foreach ($t->get('field_project_leader')->getValue() as $leader) {
+        if ((int) ($leader['target_id'] ?? 0) === $uid) {
+          return TRUE;
+        }
+      }
+    }
+    if ($t->hasField('field_members') && !$t->get('field_members')->isEmpty()) {
+      foreach ($t->get('field_members')->getValue() as $member) {
+        if ((int) ($member['target_id'] ?? 0) === $uid) {
+          return TRUE;
+        }
+      }
+    }
+  }
+
+  // Default-deny: if user is not explicitly assigned to this forum or an ancestor, deny access.
+  return FALSE;
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ *
+ * Restricts the taxonomy_forums dropdown to only forums the user has access to.
+ */
+function forum_access_control_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $account = \Drupal::currentUser();
+  if ($account->id() == 1 || $account->hasPermission('administer taxonomy') || $account->hasPermission('administer nodes')) {
+    return;
+  }
+  if (!isset($form['taxonomy_forums']['widget']['#options']) || !is_array($form['taxonomy_forums']['widget']['#options'])) {
+    return;
+  }
+
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  foreach ($form['taxonomy_forums']['widget']['#options'] as $key => $label) {
+    if (!is_numeric($key)) {
+      continue;
+    }
+    $term = $term_storage->load((int) $key);
+    if ($term instanceof TermInterface && !forum_access_control_user_can_view_forum_term($term, $account)) {
+      unset($form['taxonomy_forums']['widget']['#options'][$key]);
+    }
+  }
+}
+
+/**
+ * Implements hook_taxonomy_term_access().
+ */
+function forum_access_control_taxonomy_term_access(TermInterface $term, $op, AccountInterface $account) {
+  if ($op !== 'view' || $term->bundle() !== 'forums') {
+    return AccessResult::neutral();
+  }
+
+  if ($account->isAnonymous()) {
+    return AccessResult::forbidden("You must log in to view forums.")->cachePerUser();
+  }
+
+  if ($account->hasPermission('administer taxonomy') || $account->hasPermission('administer nodes') || $account->id() == 1) {
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  if (forum_access_control_user_can_view_forum_term($term, $account)) {
+    return AccessResult::allowed()->cachePerUser()->addCacheableDependency($term);
+  }
+
+  return AccessResult::forbidden("You are not a member of this forum.")
+    ->cachePerUser()
+    ->addCacheableDependency($term);
+}
+
+/**
+ * Implements hook_node_access().
+ */
+function forum_access_control_node_access(NodeInterface $node, $op, AccountInterface $account) {
+  if (!in_array($op, ['view', 'view revision', 'view all revisions', 'revert', 'revert revision'], TRUE) || $node->getType() !== 'forum') {
+    return AccessResult::neutral();
+  }
+
+  if ($account->isAnonymous()) {
+    return AccessResult::forbidden("You must log in to view forum topics.")->cachePerUser();
+  }
+
+  if ($account->hasPermission('administer nodes') || $account->hasPermission('administer taxonomy') || $account->id() == 1) {
+    return AccessResult::neutral()->cachePerPermissions();
+  }
+
+  if (!$node->hasField('taxonomy_forums') || $node->get('taxonomy_forums')->isEmpty()) {
+    return AccessResult::neutral()->addCacheableDependency($node);
+  }
+
+  $tid = $node->get('taxonomy_forums')->target_id;
+  $term = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->load($tid);
+
+  if (!$term) {
+    return AccessResult::neutral()->addCacheableDependency($node);
+  }
+
+  if (forum_access_control_user_can_view_forum_term($term, $account)) {
+    return AccessResult::allowed()
+      ->cachePerUser()
+      ->addCacheableDependency($node)
+      ->addCacheableDependency($term);
+  }
+
+  return AccessResult::forbidden("You are not a member of this forum.")
+    ->cachePerUser()
+    ->addCacheableDependency($node)
+    ->addCacheableDependency($term);
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_access() for comment entities.
+ *
+ * Ensures comments on restricted forum nodes inherit the parent node's access restriction.
+ */
+function forum_access_control_comment_access(\Drupal\comment\CommentInterface $comment, $op, AccountInterface $account) {
+  if ($op === 'delete' && $account->isAuthenticated() && (int) $comment->getOwnerId() === (int) $account->id()) {
+    $commented_entity = $comment->getCommentedEntity();
+    if ($commented_entity instanceof NodeInterface && $commented_entity->access('view', $account)) {
+      return AccessResult::allowed()
+        ->cachePerUser()
+        ->addCacheableDependency($comment)
+        ->addCacheableDependency($commented_entity);
+    }
+  }
+  if ($op !== 'view') {
+    return AccessResult::neutral();
+  }
+  $commented_entity = $comment->getCommentedEntity();
+  if ($commented_entity instanceof NodeInterface && $commented_entity->getType() === 'forum') {
+    if (!$commented_entity->access('view', $account)) {
+      return AccessResult::forbidden("You do not have permission to view comments in this forum.")
+        ->cachePerUser()
+        ->addCacheableDependency($commented_entity);
+    }
+  }
+  return AccessResult::neutral();
+}
+
+
+/**
+ * Implements hook_entity_presave() for taxonomy_term.
+ *
+ * Propagates member/leader permissions to child forums when a forum term is saved.
+ */
+function forum_access_control_taxonomy_term_presave(TermInterface $term) {
+  if ($term->bundle() !== 'forums') {
+    return;
+  }
+
+  // Only process if this is an update (not new).
+  if ($term->isNew()) {
+    return;
+  }
+
+  $original = $term->original;
+  if (!$original) {
+    return;
+  }
+
+  $tid = $term->id();
+
+  // Check for new leaders.
+  if ($term->hasField('field_project_leader')) {
+    $new_leaders = [];
+    foreach ($term->get('field_project_leader')->getValue() as $item) {
+      $new_leaders[] = $item['target_id'];
+    }
+
+    $old_leaders = [];
+    if ($original->hasField('field_project_leader')) {
+      foreach ($original->get('field_project_leader')->getValue() as $item) {
+        $old_leaders[] = $item['target_id'];
+      }
+    }
+
+    // Find newly added leaders.
+    $added_leaders = array_diff($new_leaders, $old_leaders);
+    foreach ($added_leaders as $uid) {
+      forum_access_control_propagate_to_children($tid, $uid, 'field_project_leader');
+    }
+  }
+
+  // Check for new members.
+  if ($term->hasField('field_members')) {
+    $new_members = [];
+    foreach ($term->get('field_members')->getValue() as $item) {
+      $new_members[] = $item['target_id'];
+    }
+
+    $old_members = [];
+    if ($original->hasField('field_members')) {
+      foreach ($original->get('field_members')->getValue() as $item) {
+        $old_members[] = $item['target_id'];
+      }
+    }
+
+    // Find newly added members.
+    $added_members = array_diff($new_members, $old_members);
+    foreach ($added_members as $uid) {
+      forum_access_control_propagate_to_children($tid, $uid, 'field_members');
+    }
+  }
+}
+
+/**
+ * Implements hook_taxonomy_term_insert().
+ *
+ * When a new forum is created, inherit permissions from parent.
+ */
+function forum_access_control_taxonomy_term_insert(TermInterface $term) {
+  if ($term->bundle() !== 'forums') {
+    return;
+  }
+
+  // Get parent term.
+  if (!$term->hasField('parent') || $term->get('parent')->isEmpty()) {
+    return;
+  }
+
+  $parent_tid = $term->get('parent')->target_id;
+  if (!$parent_tid || $parent_tid == 0) {
+    return;
+  }
+
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  $parent = $term_storage->load($parent_tid);
+  if (!$parent) {
+    return;
+  }
+
+  $needs_save = FALSE;
+
+  // Inherit leaders from parent.
+  if ($parent->hasField('field_project_leader') && !$parent->get('field_project_leader')->isEmpty()) {
+    $parent_leaders = [];
+    foreach ($parent->get('field_project_leader')->getValue() as $item) {
+      $parent_leaders[] = ['target_id' => $item['target_id']];
+    }
+    if (!empty($parent_leaders) && $term->hasField('field_project_leader')) {
+      $term->set('field_project_leader', $parent_leaders);
+      $needs_save = TRUE;
+    }
+  }
+
+  // Inherit members from parent.
+  if ($parent->hasField('field_members') && !$parent->get('field_members')->isEmpty()) {
+    $parent_members = [];
+    foreach ($parent->get('field_members')->getValue() as $item) {
+      $parent_members[] = ['target_id' => $item['target_id']];
+    }
+    if (!empty($parent_members) && $term->hasField('field_members')) {
+      $term->set('field_members', $parent_members);
+      $needs_save = TRUE;
+    }
+  }
+
+  // Also inherit from grandparents (all ancestors).
+  $ancestor_tids = forum_access_control_get_parent_forums($parent_tid);
+  foreach ($ancestor_tids as $ancestor_tid) {
+    $ancestor = $term_storage->load($ancestor_tid);
+    if (!$ancestor) {
+      continue;
+    }
+
+    // Inherit leaders from ancestor.
+    if ($ancestor->hasField('field_project_leader') && !$ancestor->get('field_project_leader')->isEmpty()) {
+      $current_leaders = [];
+      foreach ($term->get('field_project_leader')->getValue() as $item) {
+        $current_leaders[] = $item['target_id'];
+      }
+      foreach ($ancestor->get('field_project_leader')->getValue() as $item) {
+        if (!in_array($item['target_id'], $current_leaders)) {
+          $current_leaders[] = $item['target_id'];
+          $needs_save = TRUE;
+        }
+      }
+      $term->set('field_project_leader', array_map(function($id) {
+        return ['target_id' => $id];
+      }, $current_leaders));
+    }
+
+    // Inherit members from ancestor.
+    if ($ancestor->hasField('field_members') && !$ancestor->get('field_members')->isEmpty()) {
+      $current_members = [];
+      foreach ($term->get('field_members')->getValue() as $item) {
+        $current_members[] = $item['target_id'];
+      }
+      foreach ($ancestor->get('field_members')->getValue() as $item) {
+        if (!in_array($item['target_id'], $current_members)) {
+          $current_members[] = $item['target_id'];
+          $needs_save = TRUE;
+        }
+      }
+      $term->set('field_members', array_map(function($id) {
+        return ['target_id' => $id];
+      }, $current_members));
+    }
+  }
+
+  if ($needs_save) {
+    // Use a static flag to prevent recursion.
+    static $in_progress = [];
+    if (!isset($in_progress[$term->id()])) {
+      $in_progress[$term->id()] = TRUE;
+      $term->save();
+      unset($in_progress[$term->id()]);
+    }
+  }
+}
+

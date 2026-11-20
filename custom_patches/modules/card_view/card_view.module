@@ -1,0 +1,341 @@
+<?php
+
+/**
+ * @file
+ * Card View module - provides Gemini Notebook / NotebookLM-style card layouts.
+ */
+
+/**
+ * Implements hook_page_attachments().
+ */
+function card_view_page_attachments(array &$attachments) {
+  $attachments['#attached']['library'][] = 'card_view/card_view';
+}
+
+/**
+ * Implements hook_theme().
+ */
+function card_view_theme() {
+  $path = \Drupal::service('extension.list.module')->getPath('card_view') . '/templates';
+
+  return [
+    'views_view_card_grid' => [
+      'variables' => [
+        'view' => NULL,
+        'rows' => [],
+        'title' => '',
+      ],
+      'template' => 'views-view-card-grid',
+      'path' => $path,
+    ],
+    'views_view_card_row' => [
+      'variables' => [
+        'view' => NULL,
+        'row' => NULL,
+        'nid' => NULL,
+        'title' => '',
+        'url' => '',
+        'image' => '',
+        'date' => '',
+        'author' => '',
+        'comment_count' => 0,
+        'type' => '',
+        'summary' => '',
+      ],
+      'template' => 'views-view-card-row',
+      'path' => $path,
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_registry_alter().
+ */
+function card_view_theme_registry_alter(&$theme_registry) {
+  $module_path = \Drupal::service('extension.list.module')->getPath('card_view');
+  $template_path = $module_path . '/templates';
+  $forum_path = \Drupal::service('extension.list.module')->getPath('forum');
+
+  if (isset($theme_registry['forum_list'])) {
+    $theme_registry['forum_list']['path'] = $template_path;
+    $theme_registry['forum_list']['template'] = 'forum-list';
+    if (!isset($theme_registry['forum_list']['includes'])) {
+      $theme_registry['forum_list']['includes'] = [];
+    }
+    $theme_registry['forum_list']['includes'][] = $forum_path . '/forum.module';
+    $theme_registry['forum_list']['includes'][] = $module_path . '/card_view.module';
+
+    if (!in_array('card_view_preprocess_forum_list', $theme_registry['forum_list']['preprocess functions'])) {
+      $theme_registry['forum_list']['preprocess functions'][] = 'card_view_preprocess_forum_list';
+    }
+    $theme_registry['forum_list']['preprocess functions'] = array_values(array_filter(
+      $theme_registry['forum_list']['preprocess functions'],
+      fn($fn) => $fn !== 'template_preprocess_forum_list'
+    ));
+  }
+
+  if (isset($theme_registry['forums'])) {
+    $theme_registry['forums']['path'] = $template_path;
+    $theme_registry['forums']['template'] = 'forums';
+    if (!isset($theme_registry['forums']['includes'])) {
+      $theme_registry['forums']['includes'] = [];
+    }
+    $theme_registry['forums']['includes'][] = $forum_path . '/forum.module';
+    $theme_registry['forums']['includes'][] = $module_path . '/card_view.module';
+
+    if (!in_array('card_view_preprocess_forums', $theme_registry['forums']['preprocess functions'])) {
+      $theme_registry['forums']['preprocess functions'][] = 'card_view_preprocess_forums';
+    }
+    $theme_registry['forums']['preprocess functions'] = array_values(array_filter(
+      $theme_registry['forums']['preprocess functions'],
+      fn($fn) => $fn !== 'template_preprocess_forums'
+    ));
+  }
+}
+
+/**
+ * Implements hook_preprocess_forum_list().
+ *
+ * Organizes forums into a Gemini Notebook / NotebookLM layout:
+ * - Featured top 5 notebooks as rich visual banner cards.
+ * - All recently active notebooks as clean 5-column pastel cards with 3D icons.
+ */
+function card_view_preprocess_forum_list(&$variables) {
+  $account = \Drupal::currentUser();
+  $variables['#cache']['contexts'][] = 'user';
+  $variables['#cache']['contexts'][] = 'user.roles';
+  $variables['is_admin'] = ($account->id() == 1 || in_array('administrator', $account->getRoles(), TRUE) || $account->hasPermission('administer site configuration'));
+
+  $site_cfg = \Drupal::config('system.site');
+  $lab_cfg = \Drupal::config('eln_ai_config.lab_info');
+  $variables['lab_info'] = [
+    'name' => $site_cfg->get('name') ?: 'AiELN',
+    'slogan' => $site_cfg->get('slogan') ?: 'AI-First Electronic Lab Notebook',
+    'institution' => $lab_cfg->get('institution') ?: '',
+    'pi_name' => $lab_cfg->get('pi_name') ?: '',
+    'brief' => $lab_cfg->get('brief') ?: '',
+    'show_brief' => $lab_cfg->get('show_brief_on_forum') ?? TRUE,
+  ];
+
+  if (empty($variables['forums'])) {
+    $variables['featured_forums'] = [];
+    $variables['top_forums'] = [];
+    $variables['more_forums'] = [];
+    return;
+  }
+
+  // Strictly filter visible forums by per-user access control.
+  $forums = [];
+  foreach ($variables['forums'] as $tid => $forum) {
+    if ($forum instanceof \Drupal\taxonomy\TermInterface) {
+      if (!$forum->access('view', $account)) {
+        continue;
+      }
+      if (function_exists('forum_access_control_user_can_view_forum_term') && !forum_access_control_user_can_view_forum_term($forum, $account)) {
+        continue;
+      }
+    }
+    $forums[$tid] = $forum;
+  }
+
+  if (empty($forums)) {
+    $variables['forums'] = [];
+    $variables['featured_forums'] = [];
+    $variables['top_forums'] = [];
+    $variables['more_forums'] = [];
+    return;
+  }
+  $gradients = [
+    'linear-gradient(145deg, #0f172a 0%, #1e3a5f 55%, #0d9488 100%)',
+    'linear-gradient(145deg, #1e1b4b 0%, #312e81 55%, #4f46e5 100%)',
+    'linear-gradient(145deg, #090d16 0%, #1f2937 60%, #374151 100%)',
+    'linear-gradient(145deg, #27171c 0%, #4c1d24 55%, #7c2d12 100%)',
+    'linear-gradient(145deg, #042f2e 0%, #115e59 55%, #0f766e 100%)',
+  ];
+
+  foreach ($forums as $forum) {
+    $icon_key = card_view_forum_topic_icon($forum->label(), (bool) $forum->is_container);
+    $forum->topic_icon = $icon_key;
+    $forum->notebook_emoji = card_view_forum_emoji($icon_key);
+
+    $last_ts = (!empty($forum->last_post) && !empty($forum->last_post->created))
+      ? (int) $forum->last_post->created
+      : 0;
+    $forum->formatted_date = $last_ts > 0
+      ? date('M j, Y', $last_ts)
+      : date('M j, Y');
+  }
+
+  uasort($forums, function ($a, $b) {
+    $last_time_a = (!empty($a->last_post) && isset($a->last_post->created)) ? (int) $a->last_post->created : 0;
+    $last_time_b = (!empty($b->last_post) && isset($b->last_post->created)) ? (int) $b->last_post->created : 0;
+    if ($last_time_a !== $last_time_b) {
+      return $last_time_b <=> $last_time_a;
+    }
+    $posts_a = (int) ($a->num_posts ?? 0);
+    $posts_b = (int) ($b->num_posts ?? 0);
+    if ($posts_a !== $posts_b) {
+      return $posts_b <=> $posts_a;
+    }
+    return strcasecmp($a->label(), $b->label());
+  });
+
+  $idx = 0;
+  foreach ($forums as $forum) {
+    $forum->cover_gradient = $gradients[$idx % count($gradients)];
+    $idx++;
+  }
+
+  $variables['forums'] = $forums;
+  $variables['featured_forums'] = array_slice($forums, 0, 5, TRUE);
+  $variables['top_forums'] = array_slice($forums, 0, 15, TRUE);
+  $variables['more_forums'] = array_slice($forums, 15, NULL, TRUE);
+}
+
+/**
+ * Selects a semantic category key from a forum's name.
+ */
+function card_view_forum_topic_icon(string $label, bool $is_container = FALSE): string {
+  if ($is_container) {
+    return 'folder';
+  }
+  $label = mb_strtolower($label);
+  $patterns = [
+    'ai' => '/deep learning|machine learning|artificial intelligence|neural|\bai\b|神經網路|模型/u',
+    'aquatic' => '/betl?fish|fish|aquatic|aquaculture|marine|zebrafish|水產|魚/u',
+    'microbiome' => '/microbi|gut|bacter|probiotic|metagenom|微生物|菌/u',
+    'cells' => '/single[ -]?cell|stem cell|regenerat|cell omics|cytometry|細胞|發炎/u',
+    'career' => '/intern|career|job|training|fellowship|student|實習/u',
+    'meeting' => '/lab meeting|journal club|seminar|symposium|meeting|biojapan|大會|會議/u',
+    'notebook' => '/\beln\b|electronic lab|lab(oratory)? notebook|筆記/u',
+    'media' => '/photo|image|imaging|survey|cognition|maker|影像/u',
+    'aging' => '/geront|aging|ageing|elder|senior|gabola|老化/u',
+    'genomics' => '/genom|rna|dna|sequenc|transcript|omics|nanofibril|peptid|基因|多體學|抗菌肽/u',
+    'clinical' => '/clinic|patient|medicine|disease|cancer|oncology|therapy|癌|臨床|醫療/u',
+  ];
+  foreach ($patterns as $icon => $pattern) {
+    if (preg_match($pattern, $label)) {
+      return $icon;
+    }
+  }
+  return 'discussion';
+}
+
+/**
+ * Maps category icon keys to vibrant Gemini Notebook-style 3D emojis.
+ */
+function card_view_forum_emoji(string $icon_key): string {
+  return match ($icon_key) {
+    'genomics' => '🧬',
+    'microbiome' => '🧪',
+    'cells' => '🔬',
+    'ai' => '🧠',
+    'clinical' => '🩺',
+    'meeting' => '📅',
+    'aquatic' => '🐟',
+    'career' => '🎓',
+    'media' => '🖼️',
+    'aging' => '🌱',
+    'folder' => '📦',
+    default => '📄',
+  };
+}
+
+/**
+ * Implements hook_preprocess_forums().
+ */
+function card_view_preprocess_forums(&$variables) {
+  $account = \Drupal::currentUser();
+  $variables['#cache']['contexts'][] = 'user';
+  $variables['#cache']['contexts'][] = 'user.roles';
+
+  if (!empty($variables['topics_original'])) {
+    $variables['topics_cards'] = [];
+    $emojis = ['🧬', '🧪', '📄', '🔬', '📅', '📦', '🧠'];
+    $i = 0;
+    foreach ($variables['topics_original'] as $id => $topic) {
+      if ($topic instanceof \Drupal\node\NodeInterface && !$topic->access('view', $account)) {
+        continue;
+      }
+      $created_ts = (int) $topic->getCreatedTime();
+      $card = [
+        'nid' => $topic->id(),
+        'title' => $topic->getTitle(),
+        'url' => $topic->toUrl()->toString(),
+        'submitted' => $topic->submitted ?? '',
+        'last_reply' => $topic->last_reply ?? '',
+        'comment_count' => $topic->comment_count ?? 0,
+        'new_replies' => $topic->new_replies ?? 0,
+        'new_text' => $topic->new_text ?? '',
+        'new_url' => $topic->new_url ?? '',
+        'sticky' => $topic->isSticky(),
+        'moved' => $topic->moved ?? FALSE,
+        'message' => $topic->message ?? '',
+        'emoji' => $emojis[$i % count($emojis)],
+        'formatted_date' => date('M j, Y', $created_ts),
+      ];
+      $i++;
+
+      if ($topic->hasField('body') && !$topic->get('body')->isEmpty()) {
+        $body = $topic->get('body')->first();
+        $card['summary'] = $body->summary ?: mb_substr(strip_tags($body->value), 0, 120);
+      }
+      else {
+        $card['summary'] = '';
+      }
+
+      $owner = $topic->getOwner();
+      $card['author'] = $owner ? $owner->getDisplayName() : '';
+      $card['author_url'] = $owner ? $owner->toUrl()->toString() : '';
+      $card['created'] = \Drupal::service('date.formatter')->format($created_ts, 'medium');
+
+      $variables['topics_cards'][] = $card;
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_views_view().
+ */
+function card_view_preprocess_views_view(&$variables) {
+  $view = $variables['view'];
+  if (isset($view->style_plugin) && $view->style_plugin->getPluginId() === 'default') {
+    $style_options = $view->style_plugin->options;
+    if (!empty($style_options['row_class']) && strpos($style_options['row_class'], 'card-view') !== FALSE) {
+      $variables['attributes']['class'][] = 'card-grid-view';
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function card_view_preprocess_node(&$variables) {
+  $node = $variables['node'];
+  $view_mode = $variables['view_mode'];
+
+  if ($view_mode === 'teaser' || $view_mode === 'card') {
+    $variables['card_data'] = [
+      'nid' => $node->id(),
+      'title' => $node->getTitle(),
+      'url' => $node->toUrl()->toString(),
+      'date' => \Drupal::service('date.formatter')->format($node->getCreatedTime(), 'medium'),
+      'author' => $node->getOwner() ? $node->getOwner()->getDisplayName() : '',
+      'type' => $node->bundle(),
+      'comment_count' => 0,
+      'image' => '',
+      'summary' => '',
+    ];
+
+    if ($node->hasField('comment') || $node->hasField('comment_forum')) {
+      $comment_field = $node->hasField('comment_forum') ? 'comment_forum' : 'comment';
+      $variables['card_data']['comment_count'] = $node->get($comment_field)->comment_count ?? 0;
+    }
+
+    if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+      $body = $node->get('body')->first();
+      $summary = $body->summary ?: substr(strip_tags($body->value), 0, 150);
+      $variables['card_data']['summary'] = $summary;
+    }
+  }
+}

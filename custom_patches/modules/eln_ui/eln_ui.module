@@ -1,0 +1,133 @@
+<?php
+
+/**
+ * @file
+ * Compact forum authoring across the frontend and administration themes.
+ */
+
+use Drupal\Core\Entity\Display\EntityFormDisplayInterface;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_entity_form_display_alter().
+ */
+function eln_ui_entity_form_display_alter(EntityFormDisplayInterface $form_display, array $context): void {
+  if ($context['entity_type'] !== 'node' || $context['bundle'] !== 'forum') {
+    return;
+  }
+
+  $component = $form_display->getComponent('field_forum_keyword');
+  if ($component && in_array($component['type'], ['entity_reference_autocomplete', 'entity_reference_autocomplete_tags'], TRUE)) {
+    // Use Drupal's native multi-value autocomplete. This changes only the
+    // runtime widget, retaining term references, validation and autocreation.
+    $component['type'] = 'entity_reference_autocomplete_tags';
+    $component['settings']['placeholder'] = 'microbiota, RNA-seq';
+    $form_display->setComponent('field_forum_keyword', $component);
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function eln_ui_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node->bundle() !== 'forum') {
+    return;
+  }
+
+  if (isset($form['field_timestam_forum']['widget'][0])) {
+    $form['field_timestam_forum']['widget'][0]['#title'] = t('Record Time');
+  }
+
+  if (isset($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = $node->isNew() ? t('Publish') : t('Save');
+  }
+  if (isset($form['actions']['preview'])) {
+    $form['actions']['preview']['#value'] = t('Preview');
+  }
+
+  $form['#attributes']['class'][] = 'eln-forum-form';
+  $form['#attached']['library'][] = 'eln_ui/forum-form';
+  if (isset($form['field_forum_keyword']['widget']['target_id'])) {
+    $form['field_forum_keyword']['widget']['target_id']['#title'] = t('Keywords (Optional)');
+    $form['field_forum_keyword']['widget']['target_id']['#description'] = t('Separate multiple keywords with commas.');
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function eln_ui_page_attachments(array &$attachments): void {
+  $route = \Drupal::routeMatch();
+  $node = $route->getParameter('node') ?? $route->getParameter('entity');
+  $route_name = (string) $route->getRouteName();
+  if (in_array($route_name, ['forum.index', 'forum.page', 'entity.comment.edit_form', 'entity.comment.delete_form', 'comment.reply'], TRUE) || ($node instanceof \Drupal\node\NodeInterface && in_array($node->bundle(), ['forum', 'my_album'], TRUE))) {
+    $attachments['#attached']['library'][] = 'eln_ui/forum-actions';
+    $attachments['#cache']['contexts'][] = 'route';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for html.html.twig.
+ */
+function eln_ui_preprocess_html(array &$variables): void {
+  $route = \Drupal::routeMatch();
+  $entity = $route->getParameter('entity');
+  if ($route->getRouteName() === 'comment.reply' && $entity instanceof \Drupal\node\NodeInterface && $entity->bundle() === 'forum') {
+    $variables['attributes']['class'][] = 'eln-forum-reply-page';
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for comment_form.
+ */
+function eln_ui_form_comment_form_alter(array &$form, FormStateInterface $form_state): void {
+  $comment = $form_state->getFormObject()->getEntity();
+  $node = $comment->getCommentedEntity();
+  if (!$node instanceof \Drupal\node\NodeInterface || $node->bundle() !== 'forum') {
+    return;
+  }
+  $form['#process'][] = 'eln_ui_forum_reply_process';
+  $form['#attributes']['class'][] = 'eln-forum-reply-form';
+  $form['#attached']['library'][] = 'eln_ui/forum-actions';
+  if (isset($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = $comment->isNew() ? t('Post reply') : t('Save reply');
+  }
+  if (isset($form['actions']['preview'])) {
+    $form['actions']['preview']['#value'] = t('Preview reply');
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_confirm_form.
+ */
+function eln_ui_form_node_confirm_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node->bundle() !== 'forum' || !str_contains($form_id, 'delete')) {
+    return;
+  }
+  $form['#attributes']['class'][] = 'eln-forum-delete-confirm';
+  $form['#attached']['library'][] = 'eln_ui/forum-actions';
+  // Keep core's confirmation, CSRF validation and deletion handlers untouched.
+  if (isset($form['actions']['submit'])) {
+    $form['actions']['submit']['#value'] = t('Delete');
+    $form['actions']['submit']['#attributes']['class'][] = 'eln-danger-confirm';
+  }
+  if (isset($form['actions']['cancel']['#title'])) {
+    $form['actions']['cancel']['#title'] = t('Cancel');
+  }
+}
+
+/**
+ * Applies reply action names after the active theme has altered the form.
+ */
+function eln_ui_forum_reply_process(array &$element, FormStateInterface $form_state, array &$complete_form): array {
+  $comment = $form_state->getFormObject()->getEntity();
+  if (isset($element['actions']['submit'])) {
+    $element['actions']['submit']['#value'] = $comment->isNew() ? t('Post reply') : t('Save reply');
+  }
+  if (isset($element['actions']['preview'])) {
+    $element['actions']['preview']['#value'] = t('Preview reply');
+  }
+  return $element;
+}

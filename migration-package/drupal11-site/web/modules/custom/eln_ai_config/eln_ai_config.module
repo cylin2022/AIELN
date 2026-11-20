@@ -5,9 +5,13 @@
  * Hooks for the AiELN AI Model Settings & Quick Setup module.
  */
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\file\Entity\File;
 use Drupal\user\Entity\User;
 
@@ -218,5 +222,144 @@ function eln_ai_config_preprocess_ai_deepchat(array &$variables): void {
   }
   catch (\Throwable $exception) {
     // The assistant remains usable even if its informational label cannot load.
+  }
+}
+
+/**
+ * Implements hook_entity_access().
+ *
+ * Prevents any user account or user avatar entity from being viewed before login.
+ */
+function eln_ai_config_entity_access(EntityInterface $entity, $operation, AccountInterface $account): AccessResultInterface {
+  if ($entity->getEntityTypeId() === 'user' && $operation === 'view' && $account->isAnonymous()) {
+    return AccessResult::forbidden('User accounts are hidden before login.')
+      ->addCacheContexts(['user.roles:authenticated']);
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_preprocess_node().
+ *
+ * Strips all author/account metadata and avatars for anonymous visitors.
+ */
+function eln_ai_config_preprocess_node(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (\Drupal::currentUser()->isAnonymous()) {
+    $variables['display_submitted'] = FALSE;
+    $variables['author_picture'] = [];
+    $variables['author_name'] = '';
+    $variables['submitted'] = '';
+    unset($variables['elements']['uid'], $variables['content']['uid']);
+  }
+}
+
+/**
+ * Implements hook_preprocess_username().
+ *
+ * Ensures no username string or profile link is rendered for anonymous visitors.
+ */
+function eln_ai_config_preprocess_username(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (\Drupal::currentUser()->isAnonymous()) {
+    $variables['name'] = '';
+    $variables['extra'] = '';
+    $variables['link_path'] = FALSE;
+  }
+}
+
+/**
+ * Implements hook_preprocess_comment().
+ */
+function eln_ai_config_preprocess_comment(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (\Drupal::currentUser()->isAnonymous()) {
+    $variables['author'] = '';
+    $variables['user_picture'] = [];
+    $variables['submitted'] = '';
+  }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ *
+ * Redirects users directly to /forum (Recent Notebooks / Posts) upon login
+ * instead of the User Profile page (/user/{uid}).
+ */
+function eln_ai_config_form_user_login_form_alter(array &$form, FormStateInterface $form_state): void {
+  $form['#submit'][] = 'eln_ai_config_user_login_redirect_submit';
+}
+
+/**
+ * Submit handler: redirect logged-in users to /recent-posts unless a destination is set.
+ */
+function eln_ai_config_user_login_redirect_submit(array &$form, FormStateInterface $form_state): void {
+  $request = \Drupal::request();
+  if (!$request->query->has('destination')) {
+    $form_state->setRedirect('eln_ai_config.recent_posts');
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node entities.
+ *
+ * Adds the inline multi-photo upload widget on my_album pages for users with
+ * update access to that album.
+ */
+function eln_ai_config_node_view(array &$build, EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display, $view_mode): void {
+  if ($view_mode !== 'full' || $entity->bundle() !== 'my_album') {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated() && $entity->access('update', $account)) {
+    $build['eln_album_quick_upload'] = \Drupal::formBuilder()->getForm(
+      '\Drupal\eln_ai_config\Form\AlbumQuickUploadForm',
+      $entity
+    );
+    $build['eln_album_quick_upload']['#weight'] = 85;
+    $build['#cache']['contexts'][] = 'user';
+  }
+}
+
+/**
+ * Implements hook_preprocess_views_view().
+ *
+ * Adds a "+ Create New Album" toolbar at the top of the Album listing pages.
+ */
+function eln_ai_config_preprocess_views_view(array &$variables): void {
+  $view = $variables['view'] ?? NULL;
+  if (!$view || !in_array($view->id(), ['all_albums', 'my_photo_galleries'], TRUE)) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAnonymous() || !$account->hasPermission('create my_album content')) {
+    return;
+  }
+
+  $is_my = ($view->id() === 'my_photo_galleries');
+  $variables['header']['eln_album_toolbar'] = [
+    '#type' => 'inline_template',
+    '#template' => '
+      <div class="eln-album-toolbar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="/album_all" style="padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none !important;{{ not is_my ? "background:#0f172a;color:#ffffff !important;" : "background:#ffffff;border:1px solid #cbd5e1;color:#334155 !important;" }}">All Albums</a>
+          <a href="/my_albums" style="padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none !important;{{ is_my ? "background:#0f172a;color:#ffffff !important;" : "background:#ffffff;border:1px solid #cbd5e1;color:#334155 !important;" }}">My Albums</a>
+        </div>
+        <a href="/node/add/my_album" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#0d9488,#0284c7);color:#ffffff !important;font-size:13.5px;font-weight:600;text-decoration:none !important;box-shadow:0 2px 8px rgba(13,148,136,0.22);">+ Create New Album &amp; Upload Photos</a>
+      </div>
+    ',
+    '#context' => [
+      'is_my' => $is_my,
+    ],
+  ];
+}
+
+/**
+ * Implements hook_mail().
+ */
+function eln_ai_config_mail($key, &$message, $params): void {
+  if ($key === 'test_mail') {
+    $message['subject'] = $params['subject'] ?? 'AiELN SMTP Test Email';
+    $message['body'][] = $params['body'] ?? 'This is a test email from your AiELN Gmail/SMTP notification server.';
   }
 }

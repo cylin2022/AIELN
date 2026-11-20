@@ -102,6 +102,16 @@
   height: auto;
 }
 
+#sidebar-box-main figure.image_resized {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#sidebar-box-main figure.image_resized img {
+  width: 100%;
+  height: auto;
+}
+
 #page-wrapper iframe {
   max-width: 100%;
 }
@@ -714,8 +724,13 @@
 
 /* 2. Page Title & Breadcrumb: Replace heavy pitch-black bars with airy high-tech header */
 #page-title,
+.page-wrapper div.page-title.lone,
 #page-title .solo-inner {
+  --r-bg: #f8fafc !important;
+  --r-tx: #0f172a !important;
+  --r-h1: #0f172a !important;
   background: #f8fafc !important;
+  background-color: #f8fafc !important;
   color: #0f172a !important;
   border: none !important;
 }
@@ -734,9 +749,23 @@
 }
 
 #breadcrumb,
-#breadcrumb .solo-inner {
+.breadcrumb,
+#breadcrumb .solo-inner,
+#breadcrumb .breadcrumb-nav,
+#breadcrumb .breadcrumb-menu,
+#breadcrumb .breadcrumb-menu li,
+#breadcrumb .breadcrumb-menu li > a,
+#breadcrumb .breadcrumb-menu li > span {
+  --r-bg: #f8fafc !important;
+  --r-tx: #64748b !important;
+  --r-bg-lk: transparent !important;
+  --r-bg-lk-h: transparent !important;
   background: #f8fafc !important;
+  background-color: #f8fafc !important;
   color: #64748b !important;
+}
+
+#breadcrumb {
   border-bottom: 1px solid #e2e8f0 !important;
 }
 
@@ -752,8 +781,53 @@
   text-decoration: none !important;
 }
 
+#breadcrumb .breadcrumb-menu li .breadcrumb-sep {
+  fill: #94a3b8 !important;
+}
+
 #breadcrumb .breadcrumb-menu li > a:hover {
   color: #0d9488 !important;
+}
+
+/* Hide all user account names, avatars, and author metadata before login */
+body:not(.user-logged-in) .node__meta,
+body:not(.user-logged-in) .node__author-image,
+body:not(.user-logged-in) .node__author-info,
+body:not(.user-logged-in) .user-profile-compact,
+body:not(.user-logged-in) .field--name-user-picture,
+body:not(.user-logged-in) .username,
+body:not(.user-logged-in) .user-entity,
+body:not(.user-logged-in) a[href^="/user/"]:not([href^="/user/login"]):not([href^="/user/password"]),
+body:not(.user-logged-in) a[href*="/users/"] {
+  display: none !important;
+}
+
+/* Compact inline author bar for logged-in members */
+.user-logged-in .node__meta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 6px 12px !important;
+  margin-bottom: 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  color: #475569 !important;
+}
+
+.user-logged-in .node__author-image {
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 28px !important;
+}
+
+.user-logged-in .node__author-image img {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
 }
 
 /* 3. Main Content Surface & High-Tech Typography / Links / Tables */
@@ -772,17 +846,142 @@
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
 }
 
-/* Replace dated maroon links with crisp scientific cyan-blue */
-#sidebar-box-main a:not(.button):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn) {
+/* Replace dated maroon links with crisp scientific cyan-blue (excluding styled buttons/actions) */
+#sidebar-box-main a:not(.button):not(.eln-action):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn):not([class*="btn"]) {
   color: #0284c7 !important;
   text-decoration: none !important;
   font-weight: 500;
   transition: color 0.15s ease;
 }
 
-#sidebar-box-main a:not(.button):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn):hover {
+#sidebar-box-main a:not(.button):not(.eln-action):not(.gn-add-notebook-btn):not(.gn-featured-card-link):not(.gn-notebook-card-link):not(.eln-qs-btn):not([class*="btn"]):hover {
   color: #0d9488 !important;
   text-decoration: underline !important;
+}
+
+/* Preserve crisp high-contrast white text on standalone create/reply buttons (not circular icon bar) */
+#sidebar-box-main a.eln-action--create,
+#sidebar-box-main a.eln-action--reply:not(.eln-action--icon-only) {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+/* Unified Share-inspired circular icon style with distinct color per action & zero hover clipping */
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons,
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons li.eln-action-item {
+  overflow: visible !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons {
+  padding: 3px 2px !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only::before,
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only::after,
+#page-wrapper #sidebar-box-main nav.tabs .eln-action--icon-only::before,
+#page-wrapper #sidebar-box-main nav.tabs .eln-action--icon-only::after {
+  content: none !important;
+  display: none !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only {
+  background-image: none !important;
+  text-decoration: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only:is(:hover, :focus-visible) {
+  background-image: none !important;
+  text-decoration: none !important;
+  outline: none !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12) !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--icon-only svg {
+  stroke: currentColor !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+
+/* Individual color themes (same clean Share-style tint + crisp ring + clear hover) */
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--reply {
+  background-color: #ecfeff !important;
+  border: 1px solid #67e8f9 !important;
+  color: #0891b2 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--reply:is(:hover, :focus-visible) {
+  background-color: #cffafe !important;
+  border-color: #06b6d4 !important;
+  color: #0e7490 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--edit {
+  background-color: #f0f9ff !important;
+  border: 1px solid #7dd3fc !important;
+  color: #0284c7 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--edit:is(:hover, :focus-visible) {
+  background-color: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  color: #0369a1 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--delete {
+  background-color: #fef2f2 !important;
+  border: 1px solid #fca5a5 !important;
+  color: #dc2626 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--delete:is(:hover, :focus-visible) {
+  background-color: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #b91c1c !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--revisions {
+  background-color: #fffbeb !important;
+  border: 1px solid #fcd34d !important;
+  color: #d97706 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--revisions:is(:hover, :focus-visible) {
+  background-color: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #b45309 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--share {
+  background-color: #f0fdfa !important;
+  border: 1px solid #5eead4 !important;
+  color: #0d9488 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--share:is(:hover, :focus-visible) {
+  background-color: #ccfbf1 !important;
+  border-color: #14b8a6 !important;
+  color: #0f766e !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--pdf {
+  background-color: #f5f3ff !important;
+  border: 1px solid #c4b5fd !important;
+  color: #7c3aed !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--pdf:is(:hover, :focus-visible) {
+  background-color: #ede9fe !important;
+  border-color: #8b5cf6 !important;
+  color: #6d28d9 !important;
+}
+
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--print {
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+#page-wrapper #sidebar-box-main ul.eln-inline-action-icons .eln-action--print:is(:hover, :focus-visible) {
+  background-color: #e2e8f0 !important;
+  border-color: #64748b !important;
+  color: #1e293b !important;
 }
 
 /* Clean, readable data tables (News, Views, Statistics) */

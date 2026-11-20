@@ -345,8 +345,11 @@ function forum_access_control_user_form_submit($form, FormStateInterface $form_s
 }
 
 /**
- * Helper: Evaluates whether $account is allowed to view a 'forums' term
- * (checking multi-value leader/member fields and parent term restrictions).
+ * Helper: Evaluates whether $account is allowed to view a 'forums' term.
+ *
+ * Uses strict least-privilege (default-deny): non-admin users may ONLY access
+ * forums where they are explicitly listed in field_project_leader or
+ * field_members on the forum term itself or one of its ancestor terms.
  */
 function forum_access_control_user_can_view_forum_term(TermInterface $term, AccountInterface $account): bool {
   if ($account->isAnonymous()) {
@@ -366,23 +369,15 @@ function forum_access_control_user_can_view_forum_term(TermInterface $term, Acco
     }
   }
 
-  $any_restricted = FALSE;
   foreach ($terms_to_check as $t) {
-    $has_leader = $t->hasField('field_project_leader') && !$t->get('field_project_leader')->isEmpty();
-    $has_members = $t->hasField('field_members') && !$t->get('field_members')->isEmpty();
-    if (!$has_leader && !$has_members) {
-      continue;
-    }
-    $any_restricted = TRUE;
-
-    if ($has_leader) {
+    if ($t->hasField('field_project_leader') && !$t->get('field_project_leader')->isEmpty()) {
       foreach ($t->get('field_project_leader')->getValue() as $leader) {
         if ((int) ($leader['target_id'] ?? 0) === $uid) {
           return TRUE;
         }
       }
     }
-    if ($has_members) {
+    if ($t->hasField('field_members') && !$t->get('field_members')->isEmpty()) {
       foreach ($t->get('field_members')->getValue() as $member) {
         if ((int) ($member['target_id'] ?? 0) === $uid) {
           return TRUE;
@@ -391,7 +386,34 @@ function forum_access_control_user_can_view_forum_term(TermInterface $term, Acco
     }
   }
 
-  return !$any_restricted;
+  // Default-deny: if user is not explicitly assigned to this forum or an ancestor, deny access.
+  return FALSE;
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ *
+ * Restricts the taxonomy_forums dropdown to only forums the user has access to.
+ */
+function forum_access_control_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $account = \Drupal::currentUser();
+  if ($account->id() == 1 || $account->hasPermission('administer taxonomy') || $account->hasPermission('administer nodes')) {
+    return;
+  }
+  if (!isset($form['taxonomy_forums']['widget']['#options']) || !is_array($form['taxonomy_forums']['widget']['#options'])) {
+    return;
+  }
+
+  $term_storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  foreach ($form['taxonomy_forums']['widget']['#options'] as $key => $label) {
+    if (!is_numeric($key)) {
+      continue;
+    }
+    $term = $term_storage->load((int) $key);
+    if ($term instanceof TermInterface && !forum_access_control_user_can_view_forum_term($term, $account)) {
+      unset($form['taxonomy_forums']['widget']['#options'][$key]);
+    }
+  }
 }
 
 /**
@@ -423,7 +445,7 @@ function forum_access_control_taxonomy_term_access(TermInterface $term, $op, Acc
  * Implements hook_node_access().
  */
 function forum_access_control_node_access(NodeInterface $node, $op, AccountInterface $account) {
-  if ($op !== 'view' || $node->getType() !== 'forum') {
+  if (!in_array($op, ['view', 'view revision', 'view all revisions', 'revert', 'revert revision'], TRUE) || $node->getType() !== 'forum') {
     return AccessResult::neutral();
   }
 
@@ -465,6 +487,15 @@ function forum_access_control_node_access(NodeInterface $node, $op, AccountInter
  * Ensures comments on restricted forum nodes inherit the parent node's access restriction.
  */
 function forum_access_control_comment_access(\Drupal\comment\CommentInterface $comment, $op, AccountInterface $account) {
+  if ($op === 'delete' && $account->isAuthenticated() && (int) $comment->getOwnerId() === (int) $account->id()) {
+    $commented_entity = $comment->getCommentedEntity();
+    if ($commented_entity instanceof NodeInterface && $commented_entity->access('view', $account)) {
+      return AccessResult::allowed()
+        ->cachePerUser()
+        ->addCacheableDependency($comment)
+        ->addCacheableDependency($commented_entity);
+    }
+  }
   if ($op !== 'view') {
     return AccessResult::neutral();
   }

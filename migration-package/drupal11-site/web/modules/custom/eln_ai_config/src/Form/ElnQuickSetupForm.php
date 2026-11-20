@@ -86,7 +86,7 @@ final class ElnQuickSetupForm extends FormBase {
           </div>
           <nav class="eln-qs-nav" aria-label="Quick Setup Sections">
             <a href="#section-lab" class="eln-qs-nav-pill" data-qs-tab="lab">🏛️ 1. ' . $this->t('實驗室基本資訊 (Lab Info)') . '</a>
-            <a href="#section-llm" class="eln-qs-nav-pill" data-qs-tab="llm">🤖 2. ' . $this->t('AI 模型設定 (LLM & Model)') . '</a>
+            <a href="#section-llm" class="eln-qs-nav-pill" data-qs-tab="llm">🤖 2. ' . $this->t('AI 混合分流設定 (Hybrid Models)') . '</a>
             <a href="#section-users" class="eln-qs-nav-pill" data-qs-tab="users">👥 3. ' . $this->t('建立成員與權限 (Users & Privilege)') . '</a>
             <a href="#section-content" class="eln-qs-nav-pill" data-qs-tab="content">📝 4. ' . $this->t('內容建立與管理 (Content & Notebooks)') . '</a>
             <a href="#section-backup" class="eln-qs-nav-pill" data-qs-tab="backup">💾 5. ' . $this->t('全系統備份/還原/遷移 (Backup & Transfer)') . '</a>
@@ -211,32 +211,53 @@ final class ElnQuickSetupForm extends FormBase {
       // Keep fallback list if offline.
     }
 
+    $sandbox_config = $this->configFactory()->get('eln_ai_config.sandbox');
+    $codegen_mode = (string) ($sandbox_config->get('codegen_mode') ?: 'local');
+    $remote_preset = (string) ($sandbox_config->get('remote_preset') ?: 'gemini');
+    $remote_endpoint = (string) ($sandbox_config->get('remote_endpoint') ?: 'https://generativelanguage.googleapis.com/v1beta/openai');
+    $remote_api_key = (string) ($sandbox_config->get('remote_api_key') ?: '');
+    $remote_model = (string) ($sandbox_config->get('remote_model') ?: 'gemini-1.5-pro');
+
     $form['section_llm'] = [
       '#type' => 'details',
-      '#title' => '🤖 2. ' . $this->t('LLM Provider & Model Selection（AI 供應商與模型快速設定）'),
+      '#title' => '🤖 2. ' . $this->t('Hybrid AI Architecture & Traffic Routing（AI 模型分流與混合架構設定）'),
       '#open' => ($active_section === 'llm' || $active_section === 'all'),
       '#attributes' => ['id' => 'section-llm', 'class' => ['eln-qs-card']],
     ];
 
+    $sandbox_badge = ($codegen_mode === 'remote')
+      ? '<span style="color:#0284c7;font-weight:700;">🌐 遠端雲端模型 (' . htmlspecialchars($remote_preset) . ' / ' . htmlspecialchars($remote_model) . ')</span> → 🐳 地端 Docker 沙盒隔離執行'
+      : '<span style="color:#0f766e;font-weight:700;">🔒 地端離線模型 (Ollama)</span> → 🐳 地端 Docker 沙盒隔離執行';
+
     $form['section_llm']['status_bar'] = [
       '#markup' => sprintf(
-        '<div class="eln-qs-status-banner">
-          <span>🟢 <strong>%s：</strong> <code>%s</code></span>
-          <span>🧠 <strong>%s：</strong> <code>%s</code></span>
-          <span>🌐 <strong>Ollama Endpoint：</strong> <code>%s:%d</code></span>
-          <span>🔍 <strong>RAG Embedding：</strong> <code>%s</code></span>
-          <a href="%s" class="eln-qs-inline-link">⚙️ %s →</a>
+        '<div class="eln-qs-status-banner" style="display:flex;flex-direction:column;gap:8px;padding:14px 18px;">
+          <div>
+            🔒 <strong>分流 A（日常助理與筆記本 RAG 檢索）：</strong>
+            <span>地端模型 <code>%s / %s</code> (Embedding: <code>%s</code>)</span>
+            <span style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:12px;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:600;">100%% 內網保密</span>
+          </div>
+          <div>
+            📊 <strong>分流 B（科學數據與 CSV 沙盒分析）：</strong>
+            <span>%s</span>
+          </div>
         </div>',
-        $this->t('目前供應商'),
         htmlspecialchars($current_provider),
-        $this->t('目前對話模型'),
         htmlspecialchars($current_model),
-        htmlspecialchars($ollama_host),
-        $ollama_port,
         htmlspecialchars($current_embed),
-        Url::fromRoute('eln_ai_config.settings')->toString(),
-        $this->t('進階 AI 金鑰與多雲供應商設定')
+        $sandbox_badge
       ),
+    ];
+
+    // -------------------------------------------------------------------------
+    // Route A: General Chatbot & RAG (Local)
+    // -------------------------------------------------------------------------
+    $form['section_llm']['route_a_header'] = [
+      '#markup' => '
+        <h3 style="margin:22px 0 6px;font-size:16px;color:#0f172a;display:flex;align-items:center;gap:8px;">
+          <span>🔒 分流 A：日常對話、筆記本檢索與 RAG 向量搜尋（地端安全保密）</span>
+        </h3>
+        <p style="font-size:13px;color:#64748b;margin:0 0 14px;">此路徑負責小星日常問答、實驗筆記本檢索與 RAG 語意搜尋。預設維持使用地端或區域 Ollama 模型，敏感實驗資料 100% 留在內網。</p>',
     ];
 
     $form['section_llm']['grid'] = [
@@ -310,19 +331,157 @@ final class ElnQuickSetupForm extends FormBase {
       '#type' => 'actions',
       'save_llm' => [
         '#type' => 'submit',
-        '#value' => '💾 ' . $this->t('儲存並套用 LLM 模型設定'),
+        '#value' => '💾 ' . $this->t('儲存分流 A (對話與檢索) 設定'),
         '#submit' => ['::submitLlmSettings'],
         '#limit_validation_errors' => [['llm_provider'], ['llm_model'], ['ollama_host'], ['ollama_port'], ['embedding_model'], ['llm_temperature'], ['system_prompt']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
       ],
       'test_llm' => [
         '#type' => 'submit',
-        '#value' => '🔌 ' . $this->t('立即測試 LLM 對話連線'),
+        '#value' => '🔌 ' . $this->t('立即測試地端 LLM 對話連線'),
         '#submit' => ['::submitTestLlmConnection'],
         '#limit_validation_errors' => [['llm_provider'], ['llm_model'], ['ollama_host'], ['ollama_port']],
         '#attributes' => ['class' => ['eln-qs-btn-secondary']],
       ],
     ];
+
+    $llm_test_result = $form_state->get('llm_test_result');
+    if (is_array($llm_test_result)) {
+      $form['section_llm']['#open'] = TRUE;
+      $is_ok = !empty($llm_test_result['ok']);
+      $bg = $is_ok ? '#f0fdfa' : '#fef2f2';
+      $bd = $is_ok ? '#14b8a6' : '#ef4444';
+      $tx = $is_ok ? '#0f766e' : '#b91c1c';
+      $form['section_llm']['test_result'] = [
+        '#type' => 'inline_template',
+        '#template' => '
+          <div style="margin:12px 0 20px;padding:12px 16px;border-radius:10px;background:{{ bg }};border:1.5px solid {{ bd }};color:{{ tx }};font-size:14px;font-weight:600;line-height:1.5;">
+            {{ message }}
+          </div>
+        ',
+        '#context' => [
+          'bg' => $bg,
+          'bd' => $bd,
+          'tx' => $tx,
+          'message' => $llm_test_result['message'],
+        ],
+      ];
+    }
+
+    // -------------------------------------------------------------------------
+    // Route B: Science Data & CSV Sandbox Codegen (Hybrid Routing)
+    // -------------------------------------------------------------------------
+    $form['section_llm']['route_b_header'] = [
+      '#markup' => '
+        <div style="margin-top:28px;padding-top:20px;border-top:1.5px dashed #cbd5e1;"></div>
+        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;display:flex;align-items:center;gap:8px;">
+          <span>📊 分流 B：科學數據與 CSV 沙盒分析（混合分流設定）</span>
+        </h3>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:13.5px;line-height:1.65;color:#166534;">
+          <strong>💡 混合架構 (Hybrid Architecture) 運作原理：</strong><br>
+          • <strong>遠端雲端模型代碼生成（推薦）</strong>：將 CSV 欄位特徵交由高階大模型（如 Google Gemini 1.5 Pro 或 OpenAI GPT-4o）生成精確的 Pandas / SciPy / Plotly 分析腳本，代碼一次成功率達 98%+，免去地端小模型重複除錯與超時問題。<br>
+          • <strong>地端沙盒安全隔離執行</strong>：模型產生的 Python 腳本<strong>一律傳回地端 Docker 微容器 (<code>--network=none</code> 斷網隔離環境) 內執行</strong>，產出圖表後立即銷毀容器，遠端模型完全無法存取實驗室主機、檔案系統與資料庫。<br>
+          • <strong>自動斷線回退 (Failover)</strong>：若遠端 API 金鑰額度用罄或連線逾時，系統自動安全切換至地端 Ollama 執行，確保實驗作業不中斷。
+        </div>',
+    ];
+
+    $form['section_llm']['grid_b'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['eln-qs-grid-2']],
+    ];
+
+    $form['section_llm']['grid_b']['sandbox_codegen_mode'] = [
+      '#type' => 'select',
+      '#title' => $this->t('沙盒代碼生成模式 (Sandbox Codegen Mode)'),
+      '#options' => [
+        'remote' => '🌐 遠端雲端大模型 (Remote Cloud Model - 推薦，精準統計檢定與 Plotly)',
+        'local' => '🔒 地端離線模型 (Local Offline Ollama - 純內網無外網環境)',
+      ],
+      '#default_value' => $codegen_mode,
+      '#description' => $this->t('切換為「遠端」時，僅傳送去識別化欄位結構以生成 Python 腳本，實際運算與圖表產出一律在地端隔離沙盒進行。'),
+    ];
+
+    $form['section_llm']['grid_b']['sandbox_remote_preset'] = [
+      '#type' => 'select',
+      '#title' => $this->t('雲端服務快速預設 (Cloud Provider Preset)'),
+      '#options' => [
+        'gemini' => 'Google Gemini (推薦: gemini-1.5-pro / gemini-2.0-flash)',
+        'openai' => 'OpenAI (GPT-4o / GPT-4o-mini)',
+        'groq' => 'Groq (超高速推論: Llama 3.3 70B)',
+        'deepseek' => 'DeepSeek (DeepSeek-V3 / deepseek-chat)',
+        'custom' => '自訂 OpenAI 相容服務 (vLLM / LiteLLM / 院所自建 GPU Gateway)',
+      ],
+      '#default_value' => $remote_preset,
+      '#description' => $this->t('選擇服務後將自動填入建議的端點與模型名稱。'),
+    ];
+
+    $form['section_llm']['grid_b']['sandbox_remote_endpoint'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('遠端 API 基礎端點 (Remote Base URL)'),
+      '#default_value' => $remote_endpoint,
+      '#description' => $this->t('相容 OpenAI /chat/completions 格式之 Base URL。例如：<code>https://generativelanguage.googleapis.com/v1beta/openai</code> 或 <code>https://api.openai.com/v1</code>'),
+    ];
+
+    $form['section_llm']['grid_b']['sandbox_remote_api_key'] = [
+      '#type' => 'password',
+      '#title' => $this->t('遠端 API 金鑰 (Remote API Key / Bearer Token)'),
+      '#default_value' => $remote_api_key,
+      '#description' => ($remote_api_key !== '') ? $this->t('● 已儲存有效 API 金鑰（如無需變更請留空）。') : $this->t('請貼上 Google AI Studio、OpenAI 或 Groq 發行之 API Key。'),
+    ];
+
+    $form['section_llm']['grid_b']['sandbox_remote_model'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('遠端模型名稱 (Remote Model ID)'),
+      '#default_value' => $remote_model,
+      '#description' => $this->t('例如：gemini-1.5-pro、gpt-4o、llama-3.3-70b-versatile、deepseek-chat'),
+    ];
+
+    $form['section_llm']['grid_b']['sandbox_local_endpoint'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('地端 Docker 沙盒執行端點 (Local Sandbox Daemon URL)'),
+      '#default_value' => $sandbox_config->get('endpoint') ?: 'http://172.17.0.1:8787',
+      '#disabled' => TRUE,
+      '#description' => $this->t('地端 MicroVM 沙盒常駐服務位址（由系統自動管理，具備 --network=none 斷網隔離保證）。'),
+    ];
+
+    $form['section_llm']['route_b_actions'] = [
+      '#type' => 'actions',
+      'save_sandbox_hybrid' => [
+        '#type' => 'submit',
+        '#value' => '💾 ' . $this->t('儲存分流 B (沙盒混合分流) 設定'),
+        '#submit' => ['::submitSandboxHybridSettings'],
+        '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
+      ],
+      'test_remote_llm' => [
+        '#type' => 'submit',
+        '#value' => '⚡ ' . $this->t('立即測試遠端模型連線 (Test Remote Codegen API)'),
+        '#submit' => ['::submitTestRemoteConnection'],
+        '#attributes' => ['class' => ['eln-qs-btn-secondary']],
+      ],
+    ];
+
+    $remote_test_result = $form_state->get('remote_test_result');
+    if (is_array($remote_test_result)) {
+      $form['section_llm']['#open'] = TRUE;
+      $is_ok = !empty($remote_test_result['ok']);
+      $bg = $is_ok ? '#f0fdfa' : '#fef2f2';
+      $bd = $is_ok ? '#14b8a6' : '#ef4444';
+      $tx = $is_ok ? '#0f766e' : '#b91c1c';
+      $form['section_llm']['remote_test_result_box'] = [
+        '#type' => 'inline_template',
+        '#template' => '
+          <div style="margin-top:14px;padding:12px 16px;border-radius:10px;background:{{ bg }};border:1.5px solid {{ bd }};color:{{ tx }};font-size:14px;font-weight:600;line-height:1.5;">
+            {{ message }}
+          </div>
+        ',
+        '#context' => [
+          'bg' => $bg,
+          'bd' => $bd,
+          'tx' => $tx,
+          'message' => $remote_test_result['message'],
+        ],
+      ];
+    }
 
     // =========================================================================
     // SECTION 3: Create User with Proper Privilege
@@ -765,6 +924,122 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre>
       ],
     ];
 
+    // =========================================================================
+    // SECTION 6: Email / Gmail SMTP Notification Server
+    // =========================================================================
+    $mail_cfg = $this->config('eln_ai_config.mail');
+    $pm_cfg = $this->config('private_message.settings');
+    $has_saved_pass = !empty($mail_cfg->get('password'));
+
+    $form['section_mail'] = [
+      '#type' => 'details',
+      '#title' => '📧 6. ' . $this->t('Email / Gmail SMTP Notification Server（寄信與通知伺服器設定）'),
+      '#open' => ($active_section === 'mail' || $active_section === 'all'),
+      '#attributes' => ['id' => 'section-mail', 'class' => ['eln-qs-card']],
+    ];
+
+    $form['section_mail']['gmail_guide'] = [
+      '#markup' => '
+        <div class="eln-qs-subbox" style="background:#f0fdfa;border:1px solid #99f6e4;margin-bottom:16px;">
+          <p style="margin:0 0 6px;font-weight:700;color:#0f766e;">📌 ' . $this->t('建議為本實驗室 ELN 申請一個專用 Gmail 帳號來寄送通知（貼文分享、站內訊息、密碼重設）') . '</p>
+          <ol style="margin:0;padding-left:20px;font-size:13.5px;color:#334155;line-height:1.6;">
+            <li>' . $this->t('登入該專用 Gmail 的 Google 帳戶 → <strong>安全性 (Security)</strong> → 開啟 <strong>兩步驟驗證 (2-Step Verification)</strong>。') . '</li>
+            <li>' . $this->t('進入 <strong>應用程式密碼 (App passwords)</strong>，輸入名稱如 <code>AiELN</code>，取得一組 16 碼密碼（不含空格）。') . '</li>
+            <li>' . $this->t('將 Gmail 帳號與 16 碼應用程式密碼填入下方欄位（預設已套用 Gmail <code>smtp.gmail.com:587</code> STARTTLS），儲存後點「寄送測試信」即可驗證。') . '</li>
+          </ol>
+        </div>
+      ',
+    ];
+
+    $form['section_mail']['smtp_enabled'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('啟用 Gmail / SMTP 寄信伺服器 (Enable SMTP Mailer)'),
+      '#default_value' => (bool) ($mail_cfg->get('enabled') ?? FALSE),
+    ];
+
+    $form['section_mail']['pm_email_notify'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('開啟「站內訊息 / 貼文分享」同步寄送 Email 通知 (Enable Private Message Email Notifications)'),
+      '#default_value' => (bool) ($pm_cfg->get('enable_notifications') ?? FALSE),
+    ];
+
+    $form['section_mail']['grid'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['eln-qs-grid-2']],
+    ];
+
+    $form['section_mail']['grid']['smtp_host'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('SMTP 伺服器位址 (SMTP Host)'),
+      '#default_value' => $mail_cfg->get('host') ?: 'smtp.gmail.com',
+      '#placeholder' => 'smtp.gmail.com',
+    ];
+
+    $form['section_mail']['grid']['smtp_port'] = [
+      '#type' => 'number',
+      '#title' => $this->t('SMTP 連接埠 (Port)'),
+      '#default_value' => (int) ($mail_cfg->get('port') ?: 587),
+    ];
+
+    $form['section_mail']['grid']['smtp_encryption'] = [
+      '#type' => 'select',
+      '#title' => $this->t('加密協定 (Encryption)'),
+      '#options' => [
+        'tls' => 'TLS / STARTTLS (Port 587 — Gmail 推薦)',
+        'ssl' => 'SSL (Port 465)',
+      ],
+      '#default_value' => $mail_cfg->get('encryption') ?: 'tls',
+    ];
+
+    $form['section_mail']['grid']['smtp_from_name'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('寄件者顯示名稱 (From Name)'),
+      '#default_value' => $mail_cfg->get('from_name') ?: 'AiELN Lab Notification',
+    ];
+
+    $form['section_mail']['grid']['smtp_username'] = [
+      '#type' => 'email',
+      '#title' => $this->t('專用 Gmail / SMTP 帳號 (Sender Email)'),
+      '#default_value' => $mail_cfg->get('username') ?: '',
+      '#placeholder' => 'yourlab.aieln@gmail.com',
+    ];
+
+    $form['section_mail']['grid']['smtp_password'] = [
+      '#type' => 'password',
+      '#title' => $this->t('Google 應用程式密碼 / SMTP 密碼 (App Password)'),
+      '#description' => $has_saved_pass
+        ? $this->t('✅ 目前已儲存密碼；若不變更密碼請保持空白即可。')
+        : $this->t('請輸入 16 碼 Google 應用程式密碼（不含空格）。'),
+    ];
+
+    $form['section_mail']['test_box'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['eln-qs-subbox']],
+      'smtp_test_to' => [
+        '#type' => 'email',
+        '#title' => $this->t('測試收件者信箱 (Test Recipient Email)'),
+        '#default_value' => $this->currentUser()->getEmail() ?: '',
+        '#placeholder' => 'your.email@example.com',
+      ],
+      'actions' => [
+        '#type' => 'actions',
+        'save_mail' => [
+          '#type' => 'submit',
+          '#value' => '💾 ' . $this->t('儲存寄信伺服器設定'),
+          '#submit' => ['::submitSaveMailSettings'],
+          '#limit_validation_errors' => [['smtp_enabled'], ['pm_email_notify'], ['smtp_host'], ['smtp_port'], ['smtp_encryption'], ['smtp_from_name'], ['smtp_username'], ['smtp_password']],
+          '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
+        ],
+        'send_test_mail' => [
+          '#type' => 'submit',
+          '#value' => '✉️ ' . $this->t('寄送測試信驗證'),
+          '#submit' => ['::submitSendTestEmail'],
+          '#limit_validation_errors' => [['smtp_test_to']],
+          '#attributes' => ['class' => ['eln-qs-btn-secondary']],
+        ],
+      ],
+    ];
+
     return $form;
   }
 
@@ -882,17 +1157,127 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre>
       $output = $provider->chat($input, $model_id, ['eln_quick_setup_test']);
       $reply = trim($output->getNormalized()->getText());
       $ms = round((microtime(TRUE) - $t0) * 1000);
-      $this->messenger()->addStatus($this->t('✅ LLM 連線測試成功！(@provider / @model，延遲 @ms ms) 模型回覆：「@reply」', [
+      $msg = (string) $this->t('✅ LLM 連線測試成功！(@provider / @model，延遲 @ms ms) 模型回覆：「@reply」', [
         '@provider' => $provider_id,
         '@model' => $model_id,
         '@ms' => $ms,
         '@reply' => $reply,
-      ]));
+      ]);
+      $form_state->set('llm_test_result', ['ok' => TRUE, 'message' => $msg]);
+      $form_state->setRebuild(TRUE);
+      $this->messenger()->addStatus($msg);
     }
     catch (\Throwable $e) {
-      $this->messenger()->addError($this->t('❌ LLM 連線測試失敗：@err', [
+      $msg = (string) $this->t('❌ LLM 連線測試失敗：@err', [
         '@err' => $e->getMessage(),
-      ]));
+      ]);
+      $form_state->set('llm_test_result', ['ok' => FALSE, 'message' => $msg]);
+      $form_state->setRebuild(TRUE);
+      $this->messenger()->addError($msg);
+    }
+  }
+
+  /**
+   * Section 2 Submit: Save Route B Sandbox Hybrid Settings.
+   */
+  public function submitSandboxHybridSettings(array &$form, FormStateInterface $form_state): void {
+    if (!$this->currentUser()->hasPermission('administer ai providers') && !$this->currentUser()->hasPermission('administer site configuration')) {
+      $this->messenger()->addError($this->t('您沒有變更 AI 模型設定的權限。'));
+      return;
+    }
+
+    $mode = trim((string) $form_state->getValue('sandbox_codegen_mode')) ?: 'local';
+    $preset = trim((string) $form_state->getValue('sandbox_remote_preset')) ?: 'gemini';
+    $endpoint = rtrim(trim((string) $form_state->getValue('sandbox_remote_endpoint')), '/');
+    $api_key = trim((string) $form_state->getValue('sandbox_remote_api_key'));
+    $model = trim((string) $form_state->getValue('sandbox_remote_model')) ?: 'gemini-1.5-pro';
+
+    $cfg = $this->configFactory()->getEditable('eln_ai_config.sandbox');
+    $cfg->set('codegen_mode', $mode)
+      ->set('remote_preset', $preset)
+      ->set('remote_endpoint', $endpoint)
+      ->set('remote_model', $model);
+
+    if ($api_key !== '') {
+      $cfg->set('remote_api_key', $api_key);
+    }
+    $cfg->save();
+
+    $mode_label = ($mode === 'remote') ? $this->t('遠端雲端模型 (Remote)') : $this->t('地端離線模型 (Local)');
+    $this->messenger()->addStatus($this->t('已成功儲存科學沙盒混合架構分流設定！目前沙盒代碼生成模式：@mode (@model)', [
+      '@mode' => $mode_label,
+      '@model' => ($mode === 'remote') ? $model : 'Ollama',
+    ]));
+  }
+
+  /**
+   * Section 2 Test: Test remote LLM connection for Route B.
+   */
+  public function submitTestRemoteConnection(array &$form, FormStateInterface $form_state): void {
+    $sandbox_cfg = $this->configFactory()->get('eln_ai_config.sandbox');
+    $endpoint = rtrim(trim((string) $form_state->getValue('sandbox_remote_endpoint')), '/');
+    $api_key = trim((string) $form_state->getValue('sandbox_remote_api_key'));
+    $model = trim((string) $form_state->getValue('sandbox_remote_model')) ?: 'gemini-1.5-pro';
+
+    if ($api_key === '') {
+      $api_key = (string) ($sandbox_cfg->get('remote_api_key') ?: '');
+    }
+
+    if ($endpoint === '') {
+      $msg = (string) $this->t('❌ 請先填寫遠端 API 端點網址 (Remote Base URL)。');
+      $form_state->set('remote_test_result', ['ok' => FALSE, 'message' => $msg]);
+      $form_state->setRebuild(TRUE);
+      $this->messenger()->addError($msg);
+      return;
+    }
+
+    if ($api_key === '') {
+      $msg = (string) $this->t('❌ 請先填寫遠端 API 金鑰 (Remote API Key)。');
+      $form_state->set('remote_test_result', ['ok' => FALSE, 'message' => $msg]);
+      $form_state->setRebuild(TRUE);
+      $this->messenger()->addError($msg);
+      return;
+    }
+
+    $url = str_ends_with($endpoint, '/chat/completions') ? $endpoint : ($endpoint . '/chat/completions');
+
+    try {
+      $t0 = microtime(TRUE);
+      $client = \Drupal::httpClient();
+      $response = $client->post($url, [
+        'headers' => [
+          'Authorization' => 'Bearer ' . $api_key,
+          'Content-Type' => 'application/json',
+        ],
+        'json' => [
+          'model' => $model,
+          'messages' => [
+            ['role' => 'user', 'content' => '請用繁體中文回覆「AiELN 遠端模型連線成功」八個字。'],
+          ],
+          'max_tokens' => 60,
+          'temperature' => 0.1,
+        ],
+        'timeout' => 15,
+      ]);
+      $data = json_decode((string) $response->getBody(), TRUE);
+      $reply = trim((string) ($data['choices'][0]['message']['content'] ?? 'OK'));
+      $ms = round((microtime(TRUE) - $t0) * 1000);
+      $msg = (string) $this->t('✅ 遠端大模型連線成功！(@model，延遲 @ms ms) 模型回覆：「@reply」', [
+        '@model' => $model,
+        '@ms' => $ms,
+        '@reply' => $reply,
+      ]);
+      $form_state->set('remote_test_result', ['ok' => TRUE, 'message' => $msg]);
+      $form_state->setRebuild(TRUE);
+      $this->messenger()->addStatus($msg);
+    }
+    catch (\Throwable $e) {
+      $msg = (string) $this->t('❌ 遠端模型連線測試失敗：@err', [
+        '@err' => $e->getMessage(),
+      ]);
+      $form_state->set('remote_test_result', ['ok' => FALSE, 'message' => $msg]);
+      $form_state->setRebuild(TRUE);
+      $this->messenger()->addError($msg);
     }
   }
 
@@ -1141,6 +1526,92 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre>
     }
     else {
       $this->messenger()->addError($this->t('還原失敗：@out', ['@out' => implode("\n", $output)]));
+    }
+  }
+
+  /**
+   * Section 6 Submit: Save Gmail / SMTP Mail Server Settings.
+   */
+  public function submitSaveMailSettings(array &$form, FormStateInterface $form_state): void {
+    if (!$this->currentUser()->hasPermission('administer site configuration')) {
+      $this->messenger()->addError($this->t('您沒有修改寄信伺服器設定的權限。'));
+      return;
+    }
+
+    $enabled = (bool) $form_state->getValue('smtp_enabled');
+    $pm_notify = (bool) $form_state->getValue('pm_email_notify');
+    $host = trim((string) $form_state->getValue('smtp_host')) ?: 'smtp.gmail.com';
+    $port = (int) ($form_state->getValue('smtp_port') ?: 587);
+    $encryption = (string) ($form_state->getValue('smtp_encryption') ?: 'tls');
+    $from_name = trim((string) $form_state->getValue('smtp_from_name')) ?: 'AiELN Lab Notification';
+    $username = trim((string) $form_state->getValue('smtp_username'));
+    $new_pass = preg_replace('/\s+/', '', (string) $form_state->getValue('smtp_password'));
+
+    $mail_cfg = $this->configFactory()->getEditable('eln_ai_config.mail');
+    $mail_cfg
+      ->set('enabled', $enabled)
+      ->set('host', $host)
+      ->set('port', $port)
+      ->set('encryption', $encryption)
+      ->set('from_name', $from_name)
+      ->set('username', $username);
+    if ($new_pass !== '') {
+      $mail_cfg->set('password', $new_pass);
+    }
+    $mail_cfg->save();
+
+    $this->configFactory()->getEditable('system.mail')
+      ->set('interface.default', $enabled ? 'eln_smtp_mail' : 'php_mail')
+      ->save();
+
+    if ($enabled && $username !== '') {
+      $this->configFactory()->getEditable('system.site')
+        ->set('mail', $username)
+        ->save();
+    }
+
+    $this->configFactory()->getEditable('private_message.settings')
+      ->set('enable_notifications', $enabled && $pm_notify)
+      ->set('notify_by_default', $enabled && $pm_notify)
+      ->save();
+
+    $this->messenger()->addStatus($this->t('✅ 已儲存 Gmail / SMTP 寄信伺服器設定（狀態：@state）。', [
+      '@state' => $enabled ? $this->t('已啟用') : $this->t('已停用'),
+    ]));
+  }
+
+  /**
+   * Section 6 Submit: Send a Live Test Email via configured Gmail / SMTP.
+   */
+  public function submitSendTestEmail(array &$form, FormStateInterface $form_state): void {
+    if (!$this->currentUser()->hasPermission('administer site configuration')) {
+      return;
+    }
+
+    $to = trim((string) $form_state->getValue('smtp_test_to'));
+    if ($to === '') {
+      $this->messenger()->addError($this->t('請先輸入測試收件者 Email。'));
+      return;
+    }
+
+    $mail_cfg = $this->config('eln_ai_config.mail');
+    if (!$mail_cfg->get('enabled') || empty($mail_cfg->get('username')) || empty($mail_cfg->get('password'))) {
+      $this->messenger()->addError($this->t('請先勾選「啟用 Gmail / SMTP 寄信伺服器」、填入 Gmail 帳號與應用程式密碼並點擊「儲存寄信伺服器設定」。'));
+      return;
+    }
+
+    /** @var \Drupal\Core\Mail\MailManagerInterface $mail_manager */
+    $mail_manager = \Drupal::service('plugin.manager.mail');
+    $result = $mail_manager->mail('eln_ai_config', 'test_mail', $to, 'en', [
+      'subject' => 'AiELN Gmail/SMTP Test Notification',
+      'body' => "Hello!\n\nThis test email confirms that your AiELN Gmail/SMTP notification server is working properly.\n\nSent at: " . date('Y-m-d H:i:s'),
+    ], NULL, TRUE);
+
+    if (!empty($result['result'])) {
+      $this->messenger()->addStatus($this->t('✅ 測試信已成功寄送至 @to！請檢查收件匣。', ['@to' => $to]));
+    }
+    else {
+      $this->messenger()->addError($this->t('❌ 測試信寄送失敗。請確認 Gmail 帳號、16 碼應用程式密碼（非一般登入密碼）與伺服器網路連線（Port 587/465）。詳細錯誤可至 /admin/reports/dblog 檢視。'));
     }
   }
 

@@ -8,6 +8,7 @@
   'use strict';
 
   const navIcons = {
+    recent: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M5 3 2 6m20 0-3-3"/>',
     forum: '<path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a8 8 0 1 1 18 0Z"/><path d="M8 9h8M8 13h5"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h2m3 0h2m3 0h1M7 18h2m3 0h2"/>',
     messages: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -24,6 +25,7 @@
   };
 
   function navigationIcon(path) {
+    if (/recent-posts/.test(path)) return 'recent';
     if (/forum/.test(path)) return 'forum';
     if (/calendar/.test(path)) return 'calendar';
     if (/messages/.test(path)) return 'messages';
@@ -185,6 +187,13 @@
               <div>
                 <strong>5. Backup / Restore / Transfer</strong>
                 <small>Full database &amp; config snapshot</small>
+              </div>
+            </a>
+            <a href="/admin/eln-quick-setup?section=mail#section-mail" class="eln-qs-menu-item" role="menuitem">
+              <span class="eln-qs-item-icon">📧</span>
+              <div>
+                <strong>6. Email / Gmail SMTP</strong>
+                <small>Lab Gmail notification server</small>
               </div>
             </a>
           </div>

@@ -21,14 +21,37 @@ function solo_subtheme_theme_suggestions_block_alter(&$suggestions, $variables) 
  */
 function solo_subtheme_preprocess_menu(&$variables) {
   if (in_array($variables['menu_name'], ['main', 'menu-secondary-menu'], TRUE)) {
-    foreach ($variables['items'] as &$item) {
+    $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+    $is_logged_in = \Drupal::currentUser()->isAuthenticated();
+
+    // Public lab-info paths intended ONLY for external visitors before login.
+    $public_visitor_paths = ['/news', '/research', '/members', '/contactus', '/contact'];
+
+    foreach ($variables['items'] as $key => &$item) {
       // Remove legacy visual separators now that navigation uses spaced links.
       $item['title'] = preg_replace('/^\s*\|\s*/u', '', (string) $item['title']);
+
+      if ($variables['menu_name'] === 'main' && isset($item['url'])) {
+        $path = strtolower(rtrim($item['url']->toString(), '/'));
+        $is_public_link = in_array($path, $public_visitor_paths, TRUE);
+        if ($is_logged_in && $is_public_link) {
+          // Logged-in ELN users see internal ELN workspace tools only.
+          unset($variables['items'][$key]);
+          continue;
+        }
+        if (!$is_logged_in && !$is_public_link) {
+          // External visitors before login see public lab-info links only.
+          unset($variables['items'][$key]);
+          continue;
+        }
+      }
+
       // Merge the title attribute for the tooltip without overwriting existing attributes.
       $attributes = $item['url']->getOption('attributes') ?: [];
       $attributes['title'] = $item['title'];
       $attributes['aria-label'] = $item['title'];
       $item['url']->setOption('attributes', $attributes);
     }
+    unset($item);
   }
 }

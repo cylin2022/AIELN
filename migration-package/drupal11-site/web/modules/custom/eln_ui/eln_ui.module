@@ -36,21 +36,21 @@ function eln_ui_form_node_form_alter(array &$form, FormStateInterface $form_stat
   }
 
   if (isset($form['field_timestam_forum']['widget'][0])) {
-    $form['field_timestam_forum']['widget'][0]['#title'] = t('紀錄時間');
+    $form['field_timestam_forum']['widget'][0]['#title'] = t('Record Time');
   }
 
   if (isset($form['actions']['submit'])) {
-    $form['actions']['submit']['#value'] = $node->isNew() ? t('儲存貼文') : t('儲存變更');
+    $form['actions']['submit']['#value'] = $node->isNew() ? t('Publish') : t('Save');
   }
   if (isset($form['actions']['preview'])) {
-    $form['actions']['preview']['#value'] = t('預覽貼文');
+    $form['actions']['preview']['#value'] = t('Preview');
   }
 
   $form['#attributes']['class'][] = 'eln-forum-form';
   $form['#attached']['library'][] = 'eln_ui/forum-form';
   if (isset($form['field_forum_keyword']['widget']['target_id'])) {
-    $form['field_forum_keyword']['widget']['target_id']['#title'] = t('關鍵字（選填）');
-    $form['field_forum_keyword']['widget']['target_id']['#description'] = t('以逗號分隔多個關鍵字，輸入時可選擇既有建議。');
+    $form['field_forum_keyword']['widget']['target_id']['#title'] = t('Keywords (Optional)');
+    $form['field_forum_keyword']['widget']['target_id']['#description'] = t('Separate multiple keywords with commas.');
   }
 }
 
@@ -60,7 +60,8 @@ function eln_ui_form_node_form_alter(array &$form, FormStateInterface $form_stat
 function eln_ui_page_attachments(array &$attachments): void {
   $route = \Drupal::routeMatch();
   $node = $route->getParameter('node') ?? $route->getParameter('entity');
-  if (in_array($route->getRouteName(), ['forum.index', 'forum.page'], TRUE) || ($node instanceof \Drupal\node\NodeInterface && $node->bundle() === 'forum')) {
+  $route_name = (string) $route->getRouteName();
+  if (in_array($route_name, ['forum.index', 'forum.page', 'entity.comment.edit_form', 'entity.comment.delete_form', 'comment.reply'], TRUE) || ($node instanceof \Drupal\node\NodeInterface && in_array($node->bundle(), ['forum', 'my_album'], TRUE))) {
     $attachments['#attached']['library'][] = 'eln_ui/forum-actions';
     $attachments['#cache']['contexts'][] = 'route';
   }
@@ -109,11 +110,11 @@ function eln_ui_form_node_confirm_form_alter(array &$form, FormStateInterface $f
   $form['#attached']['library'][] = 'eln_ui/forum-actions';
   // Keep core's confirmation, CSRF validation and deletion handlers untouched.
   if (isset($form['actions']['submit'])) {
-    $form['actions']['submit']['#value'] = t('確認刪除貼文');
+    $form['actions']['submit']['#value'] = t('Delete');
     $form['actions']['submit']['#attributes']['class'][] = 'eln-danger-confirm';
   }
   if (isset($form['actions']['cancel']['#title'])) {
-    $form['actions']['cancel']['#title'] = t('取消，保留貼文');
+    $form['actions']['cancel']['#title'] = t('Cancel');
   }
 }
 

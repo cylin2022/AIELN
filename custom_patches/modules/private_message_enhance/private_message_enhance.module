@@ -1,0 +1,158 @@
+<?php
+
+/**
+ * @file
+ * Hook implementations for Private Message Enhance module.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\private_message\Entity\PrivateMessageThread;
+
+/**
+ * Implements hook_form_alter().
+ *
+ * Alters the private message form to use a multi-select user list.
+ */
+function private_message_enhance_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // Target the private message create form
+  if ($form_id === 'private_message_add_form') {
+    // Only alter if there's no existing thread (i.e., creating a new message)
+    $thread = $form_state->get('thread');
+    if ($thread) {
+      // This is an existing thread, don't alter
+      return;
+    }
+    
+    // Load all active users to create a select list
+    $users = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties([
+      'status' => 1,
+    ]);
+    
+    $current_user = \Drupal::currentUser();
+    $options = [];
+    
+    foreach ($users as $user) {
+      // Exclude anonymous and current user
+      if ($user->id() > 0 && $user->id() != $current_user->id()) {
+        // Check if user can use private messages
+        if ($user->hasPermission('use private messaging system')) {
+          $options[$user->id()] = $user->getDisplayName();
+        }
+      }
+    }
+    
+    // Sort alphabetically
+    asort($options);
+    
+    // Get default value from URL parameter if present
+    $default_values = [];
+    $recipient_id = \Drupal::request()->query->get('recipient');
+    if ($recipient_id && isset($options[$recipient_id])) {
+      $default_values[] = $recipient_id;
+    }
+    
+    // Replace the entire members field with checkboxes
+    $form['members'] = [
+      '#type' => 'checkboxes',
+      '#title' => t('To'),
+      '#options' => $options,
+      '#default_value' => $default_values,
+      '#required' => TRUE,
+      '#description' => t('Select one or more recipients.'),
+      '#prefix' => '<div class="pm-recipients-wrapper"><div class="pm-recipients-header"><span class="header-title">' . t('To') . ' <span class="form-required">*</span></span><span class="selected-count" id="pm-selected-count">0 selected</span></div><div class="pm-recipients-content">',
+      '#suffix' => '</div></div>',
+      '#weight' => -10,
+    ];
+    
+    // Remove the default validateMembers handler and use our own
+    // We need to find and replace the ::validateMembers callback
+    if (isset($form['#validate'])) {
+      $form['#validate'] = array_filter($form['#validate'], function($callback) {
+        return !is_array($callback) || $callback[1] !== 'validateMembers';
+      });
+    }
+    
+    // Add our custom validation and submit handlers
+    array_unshift($form['#validate'], 'private_message_enhance_members_validate');
+    
+    // Attach CSS and JS libraries
+    $form['#attached']['library'][] = 'private_message_enhance/form';
+  }
+}
+
+/**
+ * Validation handler for private message members field.
+ */
+function private_message_enhance_members_validate(&$form, FormStateInterface $form_state) {
+  $members = $form_state->getValue('members');
+  
+  if (!empty($members) && is_array($members)) {
+    // Filter out unchecked options (value = 0)
+    $selected_uids = array_filter($members);
+    
+    if (empty($selected_uids)) {
+      $form_state->setErrorByName('members', t('Please select at least one recipient.'));
+      return;
+    }
+    
+    // Load the user entities and set them on the pmt_entity
+    $user_storage = \Drupal::entityTypeManager()->getStorage('user');
+    $user_entities = $user_storage->loadMultiple(array_values($selected_uids));
+    
+    // Get or create the pmt_entity (PrivateMessageThread entity)
+    $pmt_entity = $form_state->get('pmt_entity');
+    if (!$pmt_entity) {
+      $pmt_entity = PrivateMessageThread::create();
+      $form_state->set('pmt_entity', $pmt_entity);
+    }
+    
+    // Set the members on the entity
+    $pmt_entity->set('members', $user_entities);
+    
+    // Validate members have correct permissions
+    $current_user = \Drupal::currentUser();
+    foreach ($user_entities as $user) {
+      if (!$user->hasPermission('use private messaging system')) {
+        $form_state->setErrorByName('members', t('User @name does not have permission to use private messages.', ['@name' => $user->getDisplayName()]));
+        return;
+      }
+      if (!$user->isActive()) {
+        $form_state->setErrorByName('members', t('User @name is not active.', ['@name' => $user->getDisplayName()]));
+        return;
+      }
+    }
+    
+    // Check not sending to self only
+    if (count($user_entities) === 1) {
+      $only_user = reset($user_entities);
+      if ($only_user->id() == $current_user->id()) {
+        $form_state->setErrorByName('members', t('You cannot send a message to yourself only.'));
+        return;
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node entities.
+ *
+ * Adds an inline "Send this Post / Album to Lab Members" box at the bottom of
+ * Forum posts and Photo Albums so logged-in users can share the link + note
+ * directly via Private Messages.
+ */
+function private_message_enhance_node_view(array &$build, \Drupal\Core\Entity\EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display, $view_mode): void {
+  if ($view_mode !== 'full' || !in_array($entity->bundle(), ['forum', 'my_album'], TRUE)) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAnonymous() || !$account->hasPermission('use private messaging system')) {
+    return;
+  }
+
+  $build['eln_share_message_form'] = \Drupal::formBuilder()->getForm(
+    '\Drupal\private_message_enhance\Form\ShareNodeMessageForm',
+    $entity
+  );
+  $build['eln_share_message_form']['#weight'] = 95;
+  $build['#cache']['contexts'][] = 'user';
+}

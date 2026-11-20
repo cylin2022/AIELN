@@ -43,10 +43,11 @@ class SandboxAnalysisController extends ControllerBase {
       $user_prompt = '請對這份 CSV 實驗數據進行適當的描述性統計與統計檢定（如 t-test / ANOVA / 相關係數或線性迴歸），並繪製一張清楚的白底論文級 Plotly 趨勢圖或比較圖。';
     }
 
-    // Extract safe CSV schema preview (first 10 non-empty lines).
-    $lines = preg_split('/\r\n|\r|\n/', trim($csv_content));
-    $row_count = max(0, count($lines) - 1);
-    $preview = implode("\n", array_slice($lines, 0, 10));
+    // Extract safe CSV schema metadata WITHOUT revealing any raw data values or rows.
+    // Guarantees zero sensitive data leakage: only column names and statistical data types are transmitted.
+    $schema_info = $this->extractSafeSchemaMetadata($csv_content);
+    $row_count = $schema_info['total_rows'];
+    $schema_text = $schema_info['schema_text'];
 
     // Resolve active LLM provider & model from the AI Assistant config.
     $assistant = $this->entityTypeManager()->getStorage('ai_assistant')->load('agent');
@@ -95,7 +96,19 @@ class SandboxAnalysisController extends ControllerBase {
       '7. Do NOT call `fig.show()` or access the internet. Do NOT wrap output in anything except a single ```python ... ``` code block.',
     ]);
 
-    $initial_user_msg = "CSV Filename: {$filename}\nTotal data rows: {$row_count}\nFirst 10 lines preview:\n```csv\n{$preview}\n```\n\nUser Analysis Request:\n{$user_prompt}\n\nReturn ONLY the complete Python code inside a ```python ... ``` block.";
+    $initial_user_msg = implode("\n", [
+      "CSV Filename: {$filename}",
+      "Total Data Rows: {$row_count}",
+      "Total Columns: " . count($schema_info['columns']),
+      "CSV Schema (Data Types & Column Structure ONLY - ZERO raw data values exposed for absolute privacy):",
+      $schema_text,
+      "",
+      "User Analysis Request:",
+      $user_prompt,
+      "",
+      "IMPORTANT PRIVACY NOTE: The actual raw data rows are kept strictly local. Your Python script will be executed inside an offline local Docker sandbox reading `/work/data.csv`. Generate Python code based on the column schema above.",
+      "Return ONLY the complete Python code inside a ```python ... ``` block.",
+    ]);
 
     $sandbox_cfg = $this->config('eln_ai_config.sandbox');
     $sandbox_url = rtrim((string) ($sandbox_cfg->get('endpoint') ?: 'http://172.17.0.1:8787'), '/') . '/execute';
@@ -256,6 +269,90 @@ class SandboxAnalysisController extends ControllerBase {
       return trim($raw);
     }
     return '';
+  }
+
+  /**
+   * Extracts clean schema metadata WITHOUT exposing raw data values or rows.
+   * Guarantees 0 bytes of sensitive experimental data leaves the local host.
+   */
+  protected function extractSafeSchemaMetadata(string $csv_content): array {
+    $lines = preg_split('/\r\n|\r|\n/', trim($csv_content));
+    if (empty($lines)) {
+      return ['columns' => [], 'total_rows' => 0, 'schema_text' => 'Empty CSV'];
+    }
+
+    $header_line = array_shift($lines);
+    $total_rows = max(0, count($lines));
+
+    $delimiter = str_contains($header_line, "\t") ? "\t" : (str_contains($header_line, ';') ? ';' : ',');
+    $headers = str_getcsv($header_line, $delimiter);
+
+    $column_types = [];
+    foreach ($headers as $idx => $col_name) {
+      $col_name = trim((string) $col_name, " \t\n\r\0\x0B\"'");
+      if ($col_name === '') {
+        $col_name = 'col_' . ($idx + 1);
+      }
+      $column_types[$col_name] = [
+        'name' => $col_name,
+        'is_numeric' => TRUE,
+        'is_integer' => TRUE,
+        'is_date' => FALSE,
+      ];
+    }
+
+    // Scan up to 50 rows LOCALLY to infer high-level statistical data types only.
+    // Zero raw cell values are retained or exposed.
+    $scan_count = 0;
+    $distinct_strings = [];
+    foreach ($lines as $line) {
+      if (trim($line) === '') continue;
+      $row = str_getcsv($line, $delimiter);
+      $scan_count++;
+      foreach ($headers as $idx => $col_name) {
+        $val = trim((string) ($row[$idx] ?? ''));
+        if ($val === '' || $val === 'NA' || $val === 'NaN' || $val === 'null' || $val === 'None') {
+          continue;
+        }
+        if (!is_numeric($val)) {
+          $column_types[$col_name]['is_numeric'] = FALSE;
+          $column_types[$col_name]['is_integer'] = FALSE;
+          if (strtotime($val) !== FALSE && preg_match('/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/', $val)) {
+            $column_types[$col_name]['is_date'] = TRUE;
+          }
+          else {
+            $distinct_strings[$col_name][$val] = TRUE;
+          }
+        }
+        elseif (!ctype_digit(ltrim($val, '-+'))) {
+          $column_types[$col_name]['is_integer'] = FALSE;
+        }
+      }
+      if ($scan_count >= 50) break;
+    }
+
+    $schema_lines = [];
+    foreach ($column_types as $col => $info) {
+      if ($info['is_numeric']) {
+        $type_desc = $info['is_integer'] ? 'numeric (integer)' : 'numeric (float/continuous measurement)';
+      }
+      elseif ($info['is_date']) {
+        $type_desc = 'datetime / timestamp';
+      }
+      else {
+        $cat_count = count($distinct_strings[$col] ?? []);
+        $type_desc = ($cat_count > 0 && $cat_count <= 12)
+          ? "categorical / group factor ({$cat_count} distinct levels)"
+          : 'text / categorical identifier';
+      }
+      $schema_lines[] = "- Column `{$col}`: {$type_desc}";
+    }
+
+    return [
+      'columns' => array_keys($column_types),
+      'total_rows' => $total_rows,
+      'schema_text' => implode("\n", $schema_lines),
+    ];
   }
 
   /**

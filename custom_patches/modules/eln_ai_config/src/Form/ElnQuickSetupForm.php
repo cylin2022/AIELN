@@ -374,15 +374,24 @@ final class ElnQuickSetupForm extends FormBase {
     $form['section_llm']['route_b_header'] = [
       '#markup' => '
         <div style="margin-top:28px;padding-top:20px;border-top:1.5px dashed #cbd5e1;"></div>
-        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;display:flex;align-items:center;gap:8px;">
+        <div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:12px;padding:16px 20px;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+            <span style="font-size:22px;">🛡️</span>
+            <h4 style="margin:0;font-size:16px;color:#15803d;font-weight:700;">實驗室核心安全準則：重要實驗數據 100% 絕不外流 (Zero Raw-Data Egress)</h4>
+          </div>
+          <p style="margin:0 0 10px;font-size:13.5px;line-height:1.6;color:#14532d;">
+            AiELN 混合架構落實嚴格的「資料不出境」防護，兼具頂級 AI 推理能力與最高實驗室機密性：
+          </p>
+          <ul style="margin:0;padding-left:22px;font-size:13px;line-height:1.75;color:#166534;">
+            <li><strong>🔒 零數據外流保證（0 Bytes Raw Data Egress）：</strong> 即便啟用遠端雲端模型，系統<strong>完全不傳送任何 CSV 原始數值與資料列</strong>，僅傳遞去識別化欄位定義（如 <code>dosage: numeric</code>, <code>group: categorical</code>），真實實驗數據 0 bytes 外流。</li>
+            <li><strong>🐳 物理斷網沙盒隔離執行（--network=none）：</strong> 模型生成的 Python 腳本<strong>一律傳回地端 Docker 微容器內執行</strong>。沙盒在 Linux 核心層級完全拔除網路介面，讀取本機數據計算並產出圖表後，容器與暫存空間立即銷毀。</li>
+            <li><strong>🔒 特級機密全地端模式：</strong> 若為特級機密或完全禁止對外的隔離內網，可將下方模式切換為「🔒 地端離線模型」，所有運算與代碼生成 100% 留在內網伺服器。</li>
+            <li><strong>🔄 自動斷線回退 (Failover)：</strong> 若遠端 API 金鑰額度用罄或連線逾時，系統自動安全切換至地端 Ollama 執行，確保實驗作業不中斷。</li>
+          </ul>
+        </div>
+        <h3 style="margin:0 0 12px;font-size:16px;color:#0f172a;display:flex;align-items:center;gap:8px;">
           <span>📊 分流 B：科學數據與 CSV 沙盒分析（混合分流設定）</span>
-        </h3>
-        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:13.5px;line-height:1.65;color:#166534;">
-          <strong>💡 混合架構 (Hybrid Architecture) 運作原理：</strong><br>
-          • <strong>遠端雲端模型代碼生成（推薦）</strong>：將 CSV 欄位特徵交由高階大模型（如 Google Gemini 1.5 Pro 或 OpenAI GPT-4o）生成精確的 Pandas / SciPy / Plotly 分析腳本，代碼一次成功率達 98%+，免去地端小模型重複除錯與超時問題。<br>
-          • <strong>地端沙盒安全隔離執行</strong>：模型產生的 Python 腳本<strong>一律傳回地端 Docker 微容器 (<code>--network=none</code> 斷網隔離環境) 內執行</strong>，產出圖表後立即銷毀容器，遠端模型完全無法存取實驗室主機、檔案系統與資料庫。<br>
-          • <strong>自動斷線回退 (Failover)</strong>：若遠端 API 金鑰額度用罄或連線逾時，系統自動安全切換至地端 Ollama 執行，確保實驗作業不中斷。
-        </div>',
+        </h3>',
     ];
 
     $form['section_llm']['grid_b'] = [

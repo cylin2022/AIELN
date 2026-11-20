@@ -785,7 +785,7 @@
                 if (json.python_code) {
                   sections.push(`**🐍 可重現 Python 分析腳本（Pandas / SciPy / Plotly）：**\n\`\`\`python\n${json.python_code}\n\`\`\``);
                 }
-                sections.push(`*✅ 已於地端斷網隔離容器執行完畢並自動銷毀沙盒；可直接點上方「📥 插入編輯器」將統計結果、白底高解析圖表與程式碼一併寫入 ELN 筆記。*`);
+                sections.push(`*🛡️ 零數據外流保證：真實實驗數據 100% 留存在地端 Docker 斷網容器（--network=none）中讀取與運算，未傳送任何數值至外部網路；可直接點上方「📥 插入編輯器」將統計結果、白底圖表與程式碼一併寫入 ELN 筆記。*`);
 
                 if (deepChat && typeof deepChat.addMessage === 'function') {
                   deepChat.addMessage({

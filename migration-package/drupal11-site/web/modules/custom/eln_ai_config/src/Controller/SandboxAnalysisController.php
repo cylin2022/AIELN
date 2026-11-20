@@ -83,17 +83,18 @@ class SandboxAnalysisController extends ControllerBase {
 
     $system_instruction = implode("\n", [
       'You are an expert biomedical data scientist and Python programmer.',
-      'Write a SINGLE, self-contained Python 3 script to analyze `/work/data.csv` inside an offline Docker sandbox.',
+      'Write a SINGLE, clean, idiomatic, self-contained Python 3 script to analyze `/work/data.csv` inside an offline Docker sandbox.',
       'Available pre-installed libraries: pandas, numpy, scipy, statsmodels, scikit-learn, plotly.',
       'STRICT REQUIREMENTS:',
-      '1. Read `/work/data.csv` with pandas (auto-handle UTF-8 BOM or tab/comma separator cleanly, e.g. `pd.read_csv("/work/data.csv", sep=None, engine="python")`).',
-      '2. Perform descriptive statistics and the most appropriate statistical test(s) (e.g., Welch t-test `scipy.stats.ttest_ind(..., equal_var=False)`, Mann-Whitney U, one-way ANOVA `f_oneway`, or Pearson/Spearman correlation & linear regression `linregress`).',
-      '3. Print a concise, clear Traditional Chinese + English statistical report to stdout (including sample size n, mean ± SD, test name, test statistic, exact p-value, and conclusion).',
-      '4. Create ONE publication-quality Plotly figure (`plotly.express` or `plotly.graph_objects`) with `template="plotly_white"`, clear title, axis labels, and legend.',
-      '5. Save the figure JSON to `/work/plotly_spec.json` using:',
+      '1. Read `/work/data.csv` with pandas (auto-handle UTF-8 BOM or tab/comma separator cleanly, e.g. `pd.read_csv("/work/data.csv", sep=None, engine="python")`). Strip whitespace from column names (`df.columns = df.columns.str.strip()`).',
+      '2. Clean numeric columns robustly with `pd.to_numeric(..., errors="coerce")` (e.g. handling `>128`, `<0.5`, `ND`, or blank cells gracefully) before computing statistics or plotting.',
+      '3. Perform descriptive statistics and the most appropriate statistical test(s) (e.g., Welch t-test `scipy.stats.ttest_ind(..., equal_var=False)`, Mann-Whitney U, one-way ANOVA `f_oneway`, or Pearson/Spearman correlation & linear regression `linregress`).',
+      '4. Print a concise, clear Traditional Chinese + English statistical report to stdout (including sample size n, mean ± SD, test name, test statistic, exact p-value, and conclusion).',
+      '5. Create ONE publication-quality Plotly figure (`plotly.express` or `plotly.graph_objects`) with `template="plotly_white"`, clear title, axis labels, and legend.',
+      '6. Save the figure JSON to `/work/plotly_spec.json` using:',
       '   `with open("/work/plotly_spec.json", "w", encoding="utf-8") as f: f.write(fig.to_json())`',
-      '6. ONLY import from `pandas`, `numpy`, `scipy.stats`, `statsmodels.api`, `sklearn`, or standard `plotly.express` and `plotly.graph_objects`. Do NOT invent non-existent subpackages.',
-      '7. Do NOT call `fig.show()` or access the internet. Do NOT wrap output in anything except a single ```python ... ``` code block.',
+      '7. ONLY import from `pandas`, `numpy`, `scipy.stats`, `statsmodels.api`, `sklearn`, or standard `plotly.express` and `plotly.graph_objects`. Do NOT invent non-existent subpackages.',
+      '8. Keep syntax simple and standard: NEVER use the walrus operator `:=`, and do NOT call `fig.show()` or access the internet. Return ONLY a single ```python ... ``` code block.',
     ]);
 
     $initial_user_msg = implode("\n", [
@@ -134,7 +135,7 @@ class SandboxAnalysisController extends ControllerBase {
     try {
       $provider = $ollama_direct_model ? NULL : \Drupal::service('ai.provider')->createInstance($provider_id);
 
-      for ($attempt = 1; $attempt <= 2; $attempt++) {
+      for ($attempt = 1; $attempt <= 3; $attempt++) {
         $attempts = $attempt;
         $raw_reply = '';
 
@@ -213,15 +214,22 @@ class SandboxAnalysisController extends ControllerBase {
         }
 
         $exec_result = $this->callSandboxApi($sandbox_url, $sandbox_token, $code, $csv_content);
-        if (!empty($exec_result['ok'])) {
+        if (!empty($exec_result['ok']) && !empty($exec_result['plotly_spec'])) {
+          break;
+        }
+        if (!empty($exec_result['ok']) && $attempt === 3) {
+          // Accept stdout-only result on final attempt if figure was not written.
           break;
         }
 
-        // Self-repair retry on first failure.
-        if ($attempt === 1) {
-          $err_trace = (string) ($exec_result['stderr'] ?? $exec_result['error'] ?? 'Unknown error');
+        // Self-repair retry on failure (up to 2 repair rounds).
+        if ($attempt < 3) {
+          $err_trace = (string) ($exec_result['stderr'] ?? $exec_result['error'] ?? '');
+          if ($err_trace === '' && empty($exec_result['plotly_spec'])) {
+            $err_trace = 'The script exited 0 but did not write a valid Plotly JSON file to /work/plotly_spec.json.';
+          }
           $messages[] = new ChatMessage('assistant', "```python\n{$code}\n```");
-          $messages[] = new ChatMessage('user', "The script failed in the sandbox with this error:\n```\n{$err_trace}\n```\nPlease fix the bug and return ONLY the corrected complete Python script inside ```python ... ```.");
+          $messages[] = new ChatMessage('user', "The script failed in the sandbox with this error:\n```\n{$err_trace}\n```\nPlease fix the bug using clean, standard Python 3 syntax (do NOT use `:=` walrus operator) and ensure `/work/plotly_spec.json` is written. Return ONLY the corrected complete Python script inside ```python ... ```.");
         }
       }
     }

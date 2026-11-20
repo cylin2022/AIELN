@@ -6,6 +6,7 @@ Spawns a disposable, network-isolated, resource-limited Docker container
 and destroys the container & temp workspace immediately afterward.
 """
 
+import ast
 import json
 import os
 import shutil
@@ -24,7 +25,31 @@ CPU_LIMIT = os.environ.get("SANDBOX_CPUS", "1.0")
 os.makedirs(HOST_TMP_ROOT, exist_ok=True)
 
 
+def _clean_stderr(raw: str) -> str:
+    lines = []
+    for line in (raw or "").splitlines():
+        if "Your kernel does not support swap limit capabilities" in line:
+            continue
+        lines.append(line)
+    return "\n".join(lines).strip()
+
+
 def run_in_disposable_sandbox(code: str, csv_content: str, timeout: int = 25) -> dict:
+    # Fast local AST syntax validation before spawning Docker container.
+    try:
+        ast.parse(code)
+    except SyntaxError as exc:
+        err_line = (exc.text or "").strip()
+        return {
+            "ok": False,
+            "exit_code": 2,
+            "timed_out": False,
+            "elapsed_ms": 1,
+            "stdout": "",
+            "stderr": f"SyntaxError at line {exc.lineno}: {exc.msg}\nOffending line: {err_line}",
+            "plotly_spec": None,
+        }
+
     run_id = uuid.uuid4().hex[:16]
     work_dir = os.path.join(HOST_TMP_ROOT, f"sbx_{run_id}")
     container_name = f"eln-sbx-{run_id}"
@@ -71,7 +96,7 @@ def run_in_disposable_sandbox(code: str, csv_content: str, timeout: int = 25) ->
             )
             exit_code = proc.returncode
             stdout = (proc.stdout or "")[:20000]
-            stderr = (proc.stderr or "")[:8000]
+            stderr = _clean_stderr((proc.stderr or "")[:8000])
             timed_out = False
         except subprocess.TimeoutExpired:
             subprocess.run(["docker", "rm", "-f", container_name], capture_output=True)

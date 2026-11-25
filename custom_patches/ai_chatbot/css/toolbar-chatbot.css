@@ -300,6 +300,21 @@ body.ai-chatbot-docked .sidebar-header {
   display: none !important;
 }
 
+/* Collapsible CSV Science Sandbox Panel (only shown when user clicks CSV chip) */
+.ai-eln-csv-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #111c2d;
+  border-bottom: 1px solid rgba(45, 212, 191, 0.28);
+  flex-shrink: 0;
+}
+
+.ai-eln-csv-panel.hidden {
+  display: none !important;
+}
+
 .ai-eln-context-text {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -544,19 +559,4 @@ body.ai-chatbot-docked .sidebar-header {
   .chatbot-resize-handle {
     display: none;
   }
-}
-.sidebar-header--title {
-  min-width: 0;
-}
-
-.sidebar-header--model {
-  display: block;
-  max-width: 210px;
-  overflow: hidden;
-  color: #9fb2c5;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

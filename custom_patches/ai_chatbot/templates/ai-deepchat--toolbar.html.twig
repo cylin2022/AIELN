@@ -37,9 +37,25 @@
     <button type="button" class="ai-eln-chip" data-eln-action="analyze-page" title="{{ 'Analyze current experiment and suggest improvements'|t }}">
       🔬 {{ '分析實驗'|t }}
     </button>
+    <button type="button" class="ai-eln-chip ai-eln-chip--csv" data-eln-action="toggle-csv-sandbox" title="{{ 'Upload CSV for isolated Docker Python statistical test & Plotly chart'|t }}">
+      📊 {{ 'CSV 沙盒分析'|t }}
+    </button>
     <button type="button" class="ai-eln-chip ai-eln-chip--insert" data-eln-action="insert-last" title="{{ 'Insert the latest AI response into the ELN editor'|t }}">
       📥 {{ '插入編輯器'|t }}
     </button>
+  </div>
+
+  <div class="ai-eln-csv-panel hidden" data-eln-csv-panel>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#99f6e4;font-weight:600;">
+      <span>🐳 地端隔離 Docker 科學沙盒（Pandas · SciPy · Plotly）</span>
+      <button type="button" data-eln-csv-close style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;" aria-label="Close">×</button>
+    </div>
+    <input type="file" accept=".csv,.tsv,.txt" data-eln-csv-file style="font-size:12px;color:#e2e8f0;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:5px 8px;" />
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="text" data-eln-csv-prompt placeholder="輸入分析需求（例如：比較兩組 t-test 並畫盒鬚圖；留空自動分析）" style="flex:1;font-size:12.5px;color:#f8fafc;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px 10px;" />
+      <button type="button" data-eln-csv-run style="flex:0 0 auto;background:linear-gradient(135deg,#0d9488,#0284c7);color:#ffffff;border:none;border-radius:6px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;">🚀 執行</button>
+    </div>
+    <div data-eln-csv-status style="font-size:12px;color:#94a3b8;display:none;"></div>
   </div>
 
   <div class="ai-eln-context-banner hidden" data-eln-context-banner>

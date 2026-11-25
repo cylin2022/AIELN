@@ -12,6 +12,7 @@ use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
 use Drupal\file\Entity\File;
 use Drupal\user\Entity\User;
 
@@ -185,6 +186,7 @@ function eln_ai_config_page_attachments(array &$attachments): void {
       'uid' => $uid,
       'name' => $account->getDisplayName(),
       'isAdmin' => $is_admin,
+      'canManageUpdates' => \Drupal\eln_ai_config\Form\ElnSystemUpdatesForm::canManageUpdates($account),
       'avatarUrl' => $avatar_url,
       'editAvatarUrl' => "/user/{$uid}/edit#edit-user-picture-wrapper",
     ];
@@ -322,36 +324,41 @@ function eln_ai_config_node_view(array &$build, EntityInterface $entity, \Drupal
 }
 
 /**
- * Implements hook_preprocess_views_view().
- *
- * Adds a "+ Create New Album" toolbar at the top of the Album listing pages.
+ * Implements hook_theme().
  */
-function eln_ai_config_preprocess_views_view(array &$variables): void {
-  $view = $variables['view'] ?? NULL;
-  if (!$view || !in_array($view->id(), ['all_albums', 'my_photo_galleries'], TRUE)) {
-    return;
-  }
-  $account = \Drupal::currentUser();
-  if ($account->isAnonymous() || !$account->hasPermission('create my_album content')) {
-    return;
-  }
-
-  $is_my = ($view->id() === 'my_photo_galleries');
-  $variables['header']['eln_album_toolbar'] = [
-    '#type' => 'inline_template',
-    '#template' => '
-      <div class="eln-album-toolbar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <a href="/album_all" style="padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none !important;{{ not is_my ? "background:#0f172a;color:#ffffff !important;" : "background:#ffffff;border:1px solid #cbd5e1;color:#334155 !important;" }}">All Albums</a>
-          <a href="/my_albums" style="padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none !important;{{ is_my ? "background:#0f172a;color:#ffffff !important;" : "background:#ffffff;border:1px solid #cbd5e1;color:#334155 !important;" }}">My Albums</a>
-        </div>
-        <a href="/node/add/my_album" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#0d9488,#0284c7);color:#ffffff !important;font-size:13.5px;font-weight:600;text-decoration:none !important;box-shadow:0 2px 8px rgba(13,148,136,0.22);">+ Create New Album &amp; Upload Photos</a>
-      </div>
-    ',
-    '#context' => [
-      'is_my' => $is_my,
+function eln_ai_config_theme(): array {
+  return [
+    'eln_album_browser' => [
+      'variables' => array_fill_keys(['albums', 'q', 'order', 'mine', 'all_url', 'mine_url', 'list_url', 'clear_url', 'add_url', 'can_add', 'logged_in'], NULL),
+      'template' => 'eln-album-browser',
     ],
   ];
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function eln_ai_config_preprocess_html(array &$variables): void {
+  $route = (string) \Drupal::routeMatch()->getRouteName();
+  if (str_starts_with($route, 'view.all_albums.') || str_starts_with($route, 'view.my_photo_galleries.')) {
+    $variables['attributes']['class'][] = 'eln-albums-page';
+  }
+}
+
+/**
+ * Implements hook_views_pre_view().
+ */
+function eln_ai_config_views_pre_view(\Drupal\views\ViewExecutable $view, $display_id, array &$args): void {
+  \Drupal\eln_ai_config\Ui\AlbumBrowser::prepare($view);
+}
+
+/**
+ * Implements hook_views_query_alter().
+ */
+function eln_ai_config_views_query_alter(\Drupal\views\ViewExecutable $view, \Drupal\views\Plugin\views\query\QueryPluginBase $query): void {
+  if ($query instanceof \Drupal\views\Plugin\views\query\Sql) {
+    \Drupal\eln_ai_config\Ui\AlbumBrowser::alterQuery($view, $query);
+  }
 }
 
 /**
@@ -362,4 +369,84 @@ function eln_ai_config_mail($key, &$message, $params): void {
     $message['subject'] = $params['subject'] ?? 'AiELN SMTP Test Email';
     $message['body'][] = $params['body'] ?? 'This is a test email from your AiELN Gmail/SMTP notification server.';
   }
+}
+
+/**
+ * Implements hook_node_access().
+ *
+ * Published inventory records are private unless read access is assigned.
+ */
+function eln_ai_config_node_access(\Drupal\node\NodeInterface $node, $operation, AccountInterface $account): AccessResultInterface {
+  if ($operation === 'view' && in_array($node->bundle(), ['property', 'supplies'], TRUE)) {
+    if (!\Drupal\eln_ai_config\Access\InventoryAccess::canView($account, $node->bundle())) {
+      return AccessResult::forbidden('Inventory read permission is required.')
+        ->addCacheContexts(['user.permissions', 'user.roles:authenticated']);
+    }
+  }
+  return AccessResult::neutral();
+}
+
+/**
+ * Implements hook_query_node_access_alter().
+ *
+ * Filter inventory from access-checked queries, including Views and search.
+ */
+function eln_ai_config_query_node_access_alter(\Drupal\Core\Database\Query\AlterableInterface $query): void {
+  $account = $query->getMetaData('account') ?? \Drupal::currentUser();
+  $denied = [];
+  foreach (['property', 'supplies'] as $bundle) {
+    if (!\Drupal\eln_ai_config\Access\InventoryAccess::canView($account, $bundle)) {
+      $denied[] = $bundle;
+    }
+  }
+  if (!$denied || !$query instanceof \Drupal\Core\Database\Query\SelectInterface) {
+    return;
+  }
+  foreach ($query->getTables() as $alias => $table) {
+    if (!is_string($table['table'])) {
+      continue;
+    }
+    if (in_array($table['table'], ['node', 'node_field_data'], TRUE)) {
+      $query->condition($alias . '.type', $denied, 'NOT IN');
+    }
+    elseif (in_array($table['table'], ['node_revision', 'node_field_revision'], TRUE)) {
+      $excluded = \Drupal::database()->select('node', 'inventory_denied')->fields('inventory_denied', ['nid'])->condition('type', $denied, 'IN');
+      $query->condition($alias . '.nid', $excluded, 'NOT IN');
+    }
+  }
+}
+
+/**
+ * Implements hook_entity_type_alter().
+ *
+ * Node Views must not reuse a reader's cached inventory results for other users.
+ */
+function eln_ai_config_entity_type_alter(array &$entity_types): void {
+  if (isset($entity_types['node'])) {
+    $entity_types['node']->set('list_cache_contexts', array_values(array_unique(array_merge(
+      $entity_types['node']->getListCacheContexts(),
+      ['user.permissions', 'user.roles:authenticated']
+    ))));
+  }
+}
+
+/**
+ * Implements hook_entity_operation().
+ *
+ * Adds a direct "Delete / Cancel" operation link on /admin/people for user accounts
+ * so administrators can delete accounts directly without hunting inside Edit.
+ */
+function eln_ai_config_entity_operation(EntityInterface $entity): array {
+  $operations = [];
+  if ($entity->getEntityTypeId() === 'user' && (int) $entity->id() > 1) {
+    $account = \Drupal::currentUser();
+    if ((int) $entity->id() !== (int) $account->id() && $entity->access('delete', $account)) {
+      $operations['cancel'] = [
+        'title' => t('Delete / Cancel'),
+        'weight' => 90,
+        'url' => Url::fromRoute('entity.user.cancel_form', ['user' => $entity->id()]),
+      ];
+    }
+  }
+  return $operations;
 }

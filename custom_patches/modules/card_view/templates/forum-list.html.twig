@@ -1,0 +1,64 @@
+{# Permission-filtered notebooks, each rendered once. #}
+{% if forums is not empty %}
+<div class="gn-notebook-hub forum-list-cards" data-gn-view="grid">
+  <div class="gn-topbar{% if compact_index %} gn-topbar--index{% endif %}">
+    <div class="gn-topbar-left">
+    {% if compact_index %}<h1 class="gn-toolbar-title">{{ 'Notebooks'|t }}</h1>{% endif %}
+    <div class="gn-tabs" role="group" aria-label="{{ 'Notebook filters'|t }}">
+      <button type="button" class="gn-tab is-active" data-gn-filter="all" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>{{ 'All'|t }}</button>
+      <button type="button" class="gn-tab" data-gn-filter="recent" aria-pressed="false" title="{{ 'Show the 15 most recently active notebooks, by last activity'|t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ 'Recently active'|t }}</button>
+      <button type="button" class="gn-tab" data-gn-filter="category" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l2 3h9v13H3Z"/></svg>{{ 'Categories'|t }}</button>
+    </div>
+    </div>
+    <div class="gn-topbar-right">
+      <div class="gn-search-box"><span class="gn-search-icon" aria-hidden="true">🔍</span><input type="search" class="gn-search-input" placeholder="{{ 'Search notebooks…'|t }}" aria-label="{{ 'Search notebooks'|t }}" data-gn-search /></div>
+      <div class="gn-view-toggle" role="group" aria-label="{{ 'View mode'|t }}">
+        <button type="button" class="gn-view-btn is-active" data-gn-set-view="grid" title="{{ 'Card view'|t }}" aria-label="{{ 'Card view'|t }}" aria-pressed="true">⊞</button>
+        <button type="button" class="gn-view-btn" data-gn-set-view="list" title="{{ 'List view'|t }}" aria-label="{{ 'List view'|t }}" aria-pressed="false">☰</button>
+      </div>
+      {% if compact_index and can_add_post %}<a class="gn-new-post" href="{{ add_post_url }}" title="{{ 'New post'|t }}" aria-label="{{ 'New post'|t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ 'New'|t }}</span></a>{% endif %}
+    </div>
+  </div>
+  {% if lab_info.show_brief and lab_info.brief %}
+    <div class="gn-lab-brief-banner"><div class="gn-lab-brief-content">
+      <span class="gn-lab-brief-tag">🏛️ {{ lab_info.name }}{% if lab_info.institution %} · {{ lab_info.institution }}{% endif %}{% if lab_info.pi_name %} · {{ 'PI'|t }}: {{ lab_info.pi_name }}{% endif %}</span>
+      <p class="gn-lab-brief-text">{{ lab_info.brief }}</p>
+    </div></div>
+  {% endif %}
+  <div class="gn-recent-grid card-grid-container">
+    {% for child_id, forum in forums %}
+          <article class="gn-notebook-card content-card forum-card{% if forum.is_container %} forum-container{% endif %}"
+                   data-gn-item
+                   data-gn-recent="{{ forum.is_recent ? '1' : '0' }}"
+                   data-gn-title="{{ forum.label|lower }}"
+                   data-gn-kind="{{ forum.is_container ? 'category' : 'notebook' }}"
+                   data-type="forum"
+                   data-forum-icon="{{ forum.topic_icon|default('discussion') }}">
+            <a href="{{ forum.link }}" class="gn-notebook-card-link">
+              <div class="gn-notebook-top">
+                <span class="gn-notebook-emoji" aria-hidden="true">{{ forum.notebook_emoji|default('🧬') }}</span>
+                <span class="gn-notebook-dots" title="{{ 'Open notebook'|t }}" aria-hidden="true">⋮</span>
+              </div>
+
+              <div class="gn-notebook-body card-content">
+                <h3 class="gn-notebook-title card-title">{{ forum.label }}</h3>
+                <div class="gn-notebook-meta card-meta">
+                  <span>{{ forum.formatted_date }}</span>
+                  <span>·</span>
+                  {% if forum.is_container %}
+                    <span>{{ 'Collection'|t }}</span>
+                  {% else %}
+                    {% set source_count = forum.num_topics ?? 0 %}<span>{% trans %}1 source{% plural source_count %}@count sources{% endtrans %}</span>
+                    {% if (forum.num_posts ?? 0) > 0 %}
+                      {% set note_count = forum.num_posts ?? 0 %}<span>({% trans %}1 note{% plural note_count %}@count notes{% endtrans %})</span>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          </article>
+    {% endfor %}
+  </div>
+  <p class="gn-filter-empty" role="status" hidden>{{ 'No notebooks match the filter.'|t }}</p>
+</div>
+{% endif %}

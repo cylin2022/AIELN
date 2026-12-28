@@ -21,7 +21,7 @@ use Drupal\user\Entity\User;
  */
 function eln_ai_config_get_preset_avatars(): array {
   return [
-    'preset-alien-star.png' => 'Little Star',
+    'preset-alien-star.png' => 'Stella',
     'preset-alien-cosmic.png' => 'Cosmic Alien',
     'preset-alien-commander.png' => 'Commander Alien',
     'preset-robot-cyborg.png' => 'Cyber Bot Alpha',
@@ -190,6 +190,19 @@ function eln_ai_config_page_attachments(array &$attachments): void {
       'avatarUrl' => $avatar_url,
       'editAvatarUrl' => "/user/{$uid}/edit#edit-user-picture-wrapper",
     ];
+
+    $idle_minutes = \Drupal\eln_ai_config\EventSubscriber\IdleAutoLogoutSubscriber::getTimeoutMinutes();
+    if ($idle_minutes > 0) {
+      $attachments['#attached']['library'][] = 'eln_ai_config/idle_autologout';
+      $attachments['#attached']['drupalSettings']['elnIdleLogout'] = [
+        'timeoutSeconds' => $idle_minutes * 60,
+        'warningSeconds' => 60,
+        'csrfToken' => \Drupal::csrfToken()->get(\Drupal\eln_ai_config\Controller\SessionActivityController::CSRF_VALUE),
+        'pingUrl' => Url::fromRoute('eln_ai_config.session_ping')->toString(),
+        'logoutUrl' => Url::fromRoute('eln_ai_config.session_autologout')->toString(),
+        'loginUrl' => Url::fromRoute('user.login', [], ['query' => ['autologout' => '1']])->toString(),
+      ];
+    }
   }
 }
 
@@ -289,6 +302,18 @@ function eln_ai_config_preprocess_comment(array &$variables): void {
  * instead of the User Profile page (/user/{uid}).
  */
 function eln_ai_config_form_user_login_form_alter(array &$form, FormStateInterface $form_state): void {
+  $form['#cache']['contexts'][] = 'url.query_args:autologout';
+  if (\Drupal::request()->query->get('autologout') === '1' && !\Drupal::request()->isMethod('POST')) {
+    $mins = \Drupal\eln_ai_config\EventSubscriber\IdleAutoLogoutSubscriber::getTimeoutMinutes() ?: 10;
+    $form['autologout_notice'] = [
+      '#weight' => -100,
+      '#type' => 'inline_template',
+      '#template' => '<div class="messages messages--warning" role="status" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13.5px;font-weight:600;">🔒 {{ msg }}</div>',
+      '#context' => [
+        'msg' => t('For laboratory data security, you were automatically logged out after @min minutes of inactivity. Please sign in again.', ['@min' => $mins]),
+      ],
+    ];
+  }
   $form['#submit'][] = 'eln_ai_config_user_login_redirect_submit';
 }
 
@@ -297,6 +322,9 @@ function eln_ai_config_form_user_login_form_alter(array &$form, FormStateInterfa
  */
 function eln_ai_config_user_login_redirect_submit(array &$form, FormStateInterface $form_state): void {
   $request = \Drupal::request();
+  if ($request->hasSession()) {
+    $request->getSession()->set(\Drupal\eln_ai_config\EventSubscriber\IdleAutoLogoutSubscriber::SESSION_KEY, \Drupal::time()->getRequestTime());
+  }
   if (!$request->query->has('destination')) {
     $form_state->setRedirect('eln_ai_config.recent_posts');
   }
@@ -449,4 +477,35 @@ function eln_ai_config_entity_operation(EntityInterface $entity): array {
     }
   }
   return $operations;
+}
+
+/**
+ * Implements hook_language_switch_links_alter().
+ *
+ * For signed-in users the switcher saves the choice as the account's preferred
+ * language (see LanguagePreferenceController); anonymous visitors keep the
+ * plain URL-prefix links.
+ */
+function eln_ai_config_language_switch_links_alter(array &$links, $type, Url $url): void {
+  if ($type !== \Drupal\Core\Language\LanguageInterface::TYPE_INTERFACE || \Drupal::currentUser()->isAnonymous()) {
+    return;
+  }
+  $to = \Drupal::request()->getRequestUri();
+  foreach ($links as $langcode => &$link) {
+    $link['url'] = Url::fromRoute('eln_ai_config.set_language', ['langcode' => $langcode], ['query' => ['to' => $to]]);
+    unset($link['query']);
+  }
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for user entities.
+ *
+ * Removes the Private Message "Block" link from compact avatar thumbnails
+ * inside nodes and comments so it cannot wrap/overlap reply text or expose
+ * accidental blocking actions in notebook discussions.
+ */
+function eln_ai_config_user_view_alter(array &$build, EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display): void {
+  if (($build['#view_mode'] ?? '') === 'compact') {
+    unset($build['block_user']);
+  }
 }

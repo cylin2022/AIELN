@@ -1,0 +1,91 @@
+private_message_enhance.api_bootstrap:
+  path: '/api/eln/messages/bootstrap'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::bootstrap'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_thread:
+  path: '/api/eln/messages/thread/{thread_id}'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::getThread'
+  methods: [GET]
+  requirements:
+    thread_id: '\d+'
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_send:
+  path: '/api/eln/messages/send'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::sendMessage'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_delete_message:
+  path: '/api/eln/messages/message/{message_id}/delete'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::deleteMessage'
+  methods: [POST]
+  requirements:
+    message_id: '\d+'
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_delete_thread:
+  path: '/api/eln/messages/thread/{thread_id}/delete'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::deleteThread'
+  methods: [POST]
+  requirements:
+    thread_id: '\d+'
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_waterball_send:
+  path: '/api/eln/messages/waterball/send'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::sendWaterball'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_waterball_dismiss:
+  path: '/api/eln/messages/waterball/{id}/dismiss'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::dismissWaterball'
+  methods: [POST]
+  requirements:
+    id: '\d+'
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'
+
+private_message_enhance.api_poll:
+  path: '/api/eln/messages/poll'
+  defaults:
+    _controller: '\Drupal\private_message_enhance\Controller\MessageApiController::poll'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'use private messaging system'
+  options:
+    no_cache: 'TRUE'

@@ -15,6 +15,15 @@ parameters:
       font-size: 14px;
     }
 
+    .ai-welcome-avatar {
+      width: 24px;
+      height: 24px;
+      vertical-align: -5px;
+      object-fit: contain;
+      display: inline-block;
+      margin: 0 3px;
+    }
+
     .input-button-container.outer-button-container {
       position: absolute;
       bottom: 0;

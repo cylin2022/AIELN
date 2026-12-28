@@ -1,0 +1,1788 @@
+# eln_ai_config interface translations (zh-hant).
+# Generated/merged by i18n/i18n_tool.py; English is the source string.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid " (managed automatically)"
+msgstr "（系統自動管理）"
+
+msgid "0 = stable and precise; higher values vary more"
+msgstr "0 = 穩定精確，越高越有變化"
+
+msgid "1 member"
+msgid_plural "@count members"
+msgstr[0] "@count 位成員"
+
+msgid "1 new"
+msgid_plural "@count new"
+msgstr[0] "@count 則新回應"
+
+msgid "1 note"
+msgid_plural "@count notes"
+msgstr[0] "@count 則紀錄"
+
+msgid "1 notebook"
+msgid_plural "@count notebooks"
+msgstr[0] "@count 本筆記本"
+
+msgid "1 photo"
+msgid_plural "@count photos"
+msgstr[0] "@count 張"
+
+msgid "1 record"
+msgid_plural "@count records"
+msgstr[0] "@count 筆紀錄"
+
+msgid "1 reply"
+msgid_plural "@count replies"
+msgstr[0] "@count 則回應"
+
+msgid "1 row"
+msgid_plural "@count rows"
+msgstr[0] "@count 筆數據"
+
+msgid "1 source"
+msgid_plural "@count sources"
+msgstr[0] "@count 筆資料"
+
+msgid "16 characters, no spaces"
+msgstr "16 碼，不含空格"
+
+msgid "; added to notebooks: @list"
+msgstr "，並加入筆記本：@list"
+
+msgid "@action: @title"
+msgstr "@action：@title"
+
+msgid "@model (deep reasoning)"
+msgstr "@model（深度推理）"
+
+msgid "@model (default)"
+msgstr "@model（預設）"
+
+msgid "@model (fast, recommended)"
+msgstr "@model（快速，推薦）"
+
+msgid "@model (multilingual)"
+msgstr "@model（多語系）"
+
+msgid "@ms ms"
+msgstr "@ms 毫秒"
+
+msgid "@provider (local / LAN)"
+msgstr "@provider（地端 / 內網）"
+
+msgid "@records · @notebooks"
+msgstr "@records · @notebooks"
+
+msgid "A model writes the code; the analysis runs in a local sandbox."
+msgstr "模型產生程式，本機沙盒執行分析。"
+
+msgid "A pre-update backup is already running. Please try again later."
+msgstr "已有更新前備份正在執行，請稍後再試。"
+
+msgid "AI models"
+msgstr "AI 模型"
+
+msgid "AI provider, model & RAG settings"
+msgstr "AI 供應商、模型與 RAG 設定"
+
+msgid "AI reply copied"
+msgstr "已複製 AI 回覆內容"
+
+msgid "AI reply inserted into the ELN editor"
+msgstr "已將 AI 回覆插入至 ELN 編輯器"
+
+msgid "AI reply inserted into the form field"
+msgstr "已將 AI 回覆插入至表單欄位"
+
+msgid "AI window position and size reset"
+msgstr "已重設 AI 視窗位置與大小"
+
+msgid "API endpoint"
+msgstr "API 端點"
+
+msgid "API key"
+msgstr "API 金鑰"
+
+msgid "About text formats"
+msgstr "文字格式說明"
+
+msgid "Active"
+msgstr "啟用"
+
+msgid "Add album"
+msgstr "新增相簿"
+
+msgid "Add asset"
+msgstr "新增資產"
+
+msgid "Add member"
+msgstr "新增成員"
+
+msgid "Add member accounts, assign roles and give notebook access."
+msgstr "新增成員帳號、指派角色，並可直接開放筆記本。"
+
+msgid "Add supply"
+msgstr "新增耗材"
+
+msgid "Adjust levels and order"
+msgstr "調整層級與排序"
+
+msgid "Administrator"
+msgstr "系統管理員"
+
+msgid "Advanced SMTP settings"
+msgstr "進階 SMTP 設定"
+
+msgid "Advanced settings and AI tools (optional)"
+msgstr "進階設定與 AI 工具（選填）"
+
+msgid "Advanced: AI assistant system prompt"
+msgstr "進階：AI 助手系統提示詞"
+
+msgid "Advanced: host, search and prompt"
+msgstr "進階：主機、搜尋與提示詞"
+
+msgid "AiELN Quick Setup & Management Center"
+msgstr "AiELN 快速設定與管理中心"
+
+msgid "AiELN system updates"
+msgstr "AiELN 系統更新"
+
+msgid "Album"
+msgstr "相簿"
+
+msgid "Album browser"
+msgstr "相簿瀏覽"
+
+msgid "Album scope"
+msgstr "相簿範圍"
+
+msgid "Albums"
+msgstr "相簿"
+
+msgid "All"
+msgstr "全部"
+
+msgid "All members"
+msgstr "全部成員"
+
+msgid "All settings, accounts and backups"
+msgstr "全部設定、帳號與備份"
+
+msgid "Analyse experiment"
+msgstr "分析實驗"
+
+msgid "Analyse the ELN experiment I have open: point out missing experimental details and potential issues, and suggest next steps."
+msgstr "請分析我目前開啟的 ELN 實驗內容，檢查是否有可以補充的實驗細節、潛在注意事項，並提供下一步建議。"
+
+msgid "Analysis settings saved: @mode / @model."
+msgstr "已儲存分析設定：@mode / @model。"
+
+msgid "App password"
+msgstr "應用程式密碼"
+
+msgid "Ask AI"
+msgstr "詢問 AI"
+
+msgid "Ask a question or describe what you need for your lab records..."
+msgstr "請輸入您的問題或實驗紀錄需求..."
+
+msgid "Ask the AI to explain or analyse the selection"
+msgstr "請 AI 解釋或分析選取的內容"
+
+msgid "Ask the AI to polish or translate this record"
+msgstr "請 AI 潤飾這段實驗紀錄或翻譯"
+
+msgid "Ask the AI to summarise the selected content"
+msgstr "請 AI 摘要選取的實驗內容"
+
+msgid "Asset and supply categories"
+msgstr "資產與耗材分類"
+
+msgid "Asset search"
+msgstr "資產查詢"
+
+msgid "Assets"
+msgstr "資產"
+
+msgid "Assets & supplies"
+msgstr "資產與耗材"
+
+msgid "Assets & supplies: manage"
+msgstr "資產與耗材：管理"
+
+msgid "Assets & supplies: view only"
+msgstr "資產與耗材：僅查詢"
+
+msgid "Author"
+msgstr "作者"
+
+msgid "Author, publishing status, revisions and AI writing help. Skip this for ordinary posts."
+msgstr "作者、儲存狀態、修訂紀錄與 AI 文字輔助。一般發文可直接略過。"
+
+msgid "Avatar"
+msgstr "頭像"
+
+msgid "Back up and choose updates"
+msgstr "備份並選擇套件更新"
+
+msgid "Back up database"
+msgstr "備份資料庫"
+
+msgid "Back up the database regularly; restore it or move to a new server when needed."
+msgstr "定期備份資料庫，需要時可還原或搬到新主機。"
+
+msgid "Backing up the database and code; you can choose updates when it finishes…"
+msgstr "正在備份資料庫與程式，完成後可選擇更新套件…"
+
+msgid "Backup & restore"
+msgstr "備份與還原"
+
+msgid "Backup complete: @file (@size MB) <a href=\"@url\">Download backup</a>"
+msgstr "備份完成：@file（@size MB） <a href=\"@url\">下載備份</a>"
+
+msgid "Backup failed: @out"
+msgstr "備份建立失敗：@out"
+
+msgid "Backup files"
+msgstr "備份檔案"
+
+msgid "Basic details"
+msgstr "基本資料"
+
+msgid "Before installing, run “Back up and choose updates” on the System updates page. Backups older than two hours must be redone."
+msgstr "請先至「系統更新」完成「備份並選擇套件更新」，再開始安裝。備份超過兩小時需重新建立。"
+
+msgid "Better statistics and plots (recommended)"
+msgstr "統計與繪圖品質較好（推薦）"
+
+msgid "Blocked"
+msgstr "停用"
+
+msgid "Browse notebooks"
+msgstr "瀏覽筆記本"
+
+msgid "CRISPR gene-editing project"
+msgstr "CRISPR 基因編輯專案"
+
+msgid "CSV sandbox analysis"
+msgstr "CSV 沙盒分析"
+
+msgid "CSV sandbox analysis and chart complete!"
+msgstr "CSV 沙盒統計分析與圖表已完成！"
+
+msgid "Call the cloud model with the endpoint and key entered"
+msgstr "用目前填寫的端點與金鑰呼叫雲端模型"
+
+msgid "Can only search and view records"
+msgstr "僅可查詢與檢視紀錄"
+
+msgid "Card view"
+msgstr "卡片顯示"
+
+msgid "Categories"
+msgstr "分類"
+
+msgid "Chat and notebook search"
+msgstr "對話與筆記本搜尋"
+
+msgid "Chat model"
+msgstr "對話模型"
+
+msgid "Chat settings saved: @provider / @model."
+msgstr "已儲存對話設定：@provider / @model。"
+
+msgid "Check complete: version information retrieved for @count item(s). See the results below."
+msgstr "檢查完成：已取得 @count 個項目的版本資訊，請查看下方結果。"
+
+msgid "Check for updates"
+msgstr "檢查更新"
+
+msgid "Check for updates and version info"
+msgstr "檢查更新與版本資訊"
+
+msgid "Check versions and updates"
+msgstr "檢查版本與更新"
+
+msgid "Checking for system updates"
+msgstr "正在檢查系統更新"
+
+msgid "Checks for new versions of core, modules and themes; checking does not install anything."
+msgstr "檢查核心、模組與佈景主題的新版本；檢查不會安裝更新。"
+
+msgid "Choose a CSV or TSV file first"
+msgstr "請先選擇一個 CSV 或 TSV 檔案"
+
+msgid "Choose a backup file"
+msgstr "選擇備份檔"
+
+msgid "Choose the models used for questions and notebook search."
+msgstr "設定問答與筆記本搜尋使用的模型。"
+
+msgid "Choose the notebooks this member can join; also tick Project Leader to let them manage a notebook. Access to a parent notebook applies to its sub-notebooks."
+msgstr "選擇可加入的筆記本；需要管理該筆記本時再勾選計畫主持人。上層筆記本的權限會套用到其下的子筆記本。"
+
+msgid "Clear search"
+msgstr "清除搜尋"
+
+msgid "Click to start voice input"
+msgstr "點擊開始語音輸入"
+
+msgid "Click to start voice input (@lang)"
+msgstr "點擊開始語音輸入（@lang）"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Cloud model"
+msgstr "雲端模型"
+
+msgid "Cloud model (remote)"
+msgstr "遠端雲端模型 (Remote)"
+
+msgid "Cloud service"
+msgstr "雲端服務"
+
+msgid "Code and file backup complete."
+msgstr "程式與檔案備份已完成。"
+
+msgid "Collection"
+msgstr "合集"
+
+msgid "Complete the database backup first; the update has not started."
+msgstr "請先完成資料庫備份，更新尚未開始。"
+
+msgid "Configuration exported: @file <a href=\"@url\">Download configuration</a>"
+msgstr "設定已匯出：@file <a href=\"@url\">下載設定</a>"
+
+msgid "Configure chat search and data analysis separately."
+msgstr "分別設定對話搜尋與數據分析。"
+
+msgid "Contact"
+msgstr "聯絡方式"
+
+msgid "Contact email"
+msgstr "聯絡信箱"
+
+msgid "Content editor"
+msgstr "內容編輯"
+
+msgid "Converting the chart and inserting it into the editor..."
+msgstr "正在將圖表轉換並插入編輯器..."
+
+msgid "Could not be confirmed; please check again"
+msgstr "尚無法確認，請重新檢查"
+
+msgid "Could not connect to the local science sandbox service (@url): @err"
+msgstr "無法連線至地端科學沙盒服務 (@url)：@err"
+
+msgid "Could not create the private backup directory; the update has not started."
+msgstr "無法建立私有備份目錄，更新尚未開始。"
+
+msgid "Create & manage notebooks and records"
+msgstr "建立與管理筆記本和紀錄"
+
+msgid "Create an album and upload photos"
+msgstr "建立相簿並上傳照片"
+
+msgid "Create an app password"
+msgstr "建立應用程式密碼"
+
+msgid "Create backup"
+msgstr "建立備份"
+
+msgid "Create member"
+msgstr "建立成員"
+
+msgid "Create notebook"
+msgstr "建立筆記本"
+
+msgid "Create notebooks, write lab records, or manage existing content."
+msgstr "建立筆記本、撰寫實驗紀錄，或管理既有內容。"
+
+msgid "Create the first note"
+msgstr "建立第一筆紀錄"
+
+msgid "Create users with the right permissions"
+msgstr "建立使用者並設定權限"
+
+msgid "Created"
+msgstr "建立時間"
+
+msgid "Creating pre-update backup"
+msgstr "建立更新前備份"
+
+msgid "Creativity (temperature)"
+msgstr "創意程度 (Temperature)"
+
+msgid "Custodian"
+msgstr "保管人"
+
+msgid "Custom (OpenAI-compatible)"
+msgstr "自訂（OpenAI 相容）"
+
+msgid "Data analysis (CSV)"
+msgstr "數據分析 (CSV)"
+
+msgid "Database and code backups are complete. Choose the packages to update."
+msgstr "資料庫與程式備份已完成，請選擇要更新的套件。"
+
+msgid "Database backup complete."
+msgstr "資料庫備份已完成。"
+
+msgid "Delete"
+msgstr "刪除"
+
+msgid "Delete / Cancel"
+msgstr "刪除 / 取消帳號"
+
+msgid "Delete / cancel account"
+msgstr "刪除 / 取消帳號"
+
+msgid "Delete album"
+msgstr "刪除相簿"
+
+msgid "Delete album: @title"
+msgstr "刪除相簿：@title"
+
+msgid "Delete reply"
+msgstr "刪除回覆"
+
+msgid "Describe the analysis (e.g. compare two groups with a t-test and draw a box plot; leave blank for automatic analysis)"
+msgstr "輸入分析需求（例如：比較兩組 t-test 並畫盒鬚圖；留空自動分析）"
+
+msgid "Description"
+msgstr "簡介"
+
+msgid "Dictate the title (needs browser support and microphone permission)"
+msgstr "語音輸入標題（需瀏覽器支援並允許麥克風）"
+
+msgid "Disabled"
+msgstr "停用"
+
+msgid "Download"
+msgstr "下載"
+
+msgid "Download PDF"
+msgstr "下載 PDF"
+
+msgid "Draft"
+msgstr "草稿"
+
+msgid "Edit"
+msgstr "編輯"
+
+msgid "Edit album"
+msgstr "編輯相簿"
+
+msgid "Edit album: @title"
+msgstr "編輯相簿：@title"
+
+msgid "Edit reply"
+msgstr "編輯回覆"
+
+msgid "Email notifications"
+msgstr "Email 通知"
+
+msgid "Email on private messages / post shares"
+msgstr "站內訊息 / 貼文分享時寄 Email"
+
+msgid "Email settings saved (@state)."
+msgstr "已儲存寄信設定（@state）。"
+
+msgid "Enable sending email"
+msgstr "啟用 Email 寄信"
+
+msgid "Enable sending, fill in the account and app password, and save the settings first."
+msgstr "請先啟用寄信、填妥帳號與應用程式密碼，並儲存設定。"
+
+msgid "Enabled"
+msgstr "已啟用"
+
+msgid "Encryption"
+msgstr "加密方式"
+
+msgid "Enter a name for the new notebook."
+msgstr "請輸入新筆記本名稱。"
+
+msgid "Enter a test recipient email first."
+msgstr "請先輸入測試收件者 Email。"
+
+msgid "Enter a username, an email address and an initial password."
+msgstr "請填寫完整的「登入帳號」、「電子郵件」與「初始登入密碼」。"
+
+msgid "Enter it below and test"
+msgstr "填入下方並測試"
+
+msgid "Every item with version data is up to date."
+msgstr "目前已取得資料的項目均為最新版本。"
+
+msgid "Everyone"
+msgstr "公開"
+
+msgid "Explain / analyse"
+msgstr "解釋/分析"
+
+msgid "Explain and analyse the following selected ELN experiment content or data in detail:"
+msgstr "請幫我詳細解釋並分析以下選取的 ELN 實驗內容或數據："
+
+msgid "Export system configuration"
+msgstr "匯出系統設定"
+
+msgid "Fetching version information; results will appear when done…"
+msgstr "正在取得版本資訊，完成後會顯示檢查結果…"
+
+msgid "File"
+msgstr "檔案"
+
+msgid "Fills in the endpoint and model automatically"
+msgstr "選擇後自動帶入端點與模型"
+
+msgid "Filter by name"
+msgstr "輸入名稱篩選"
+
+msgid "Filter notes…"
+msgstr "篩選紀錄…"
+
+msgid "Filter, publish, edit, delete"
+msgstr "篩選、發布、編輯、刪除"
+
+msgid "Full database & configuration snapshot"
+msgstr "完整資料庫與設定快照"
+
+msgid "Full name"
+msgstr "姓名"
+
+msgid "Full update report"
+msgstr "完整更新報告"
+
+msgid "Generated Python script"
+msgstr "產生的 Python 腳本"
+
+msgid "Generating the analysis script and starting the isolated local Docker sandbox (Pandas / SciPy / Plotly)..."
+msgstr "正在生成分析腳本並啟動地端隔離 Docker 沙盒（Pandas / SciPy / Plotly）..."
+
+msgid "Gmail account"
+msgstr "Gmail 帳號"
+
+msgid "Google Account → Security"
+msgstr "Google 帳戶 → 安全性"
+
+msgid "Guide RNA design and transfection efficiency"
+msgstr "導向 RNA 設計與轉染效率"
+
+msgid "Hi! I’m Stella"
+msgstr "嗨！我是小星"
+
+msgid "Hold Ctrl / ⌘ to select several"
+msgstr "按住 Ctrl / ⌘ 可多選"
+
+msgid "How do I get a Gmail app password?"
+msgstr "如何取得 Gmail 應用程式密碼？"
+
+msgid "Hybrid routing: code generated remotely, run in the offline local Docker sandbox"
+msgstr "混合分流：遠端代碼生成 ➔ 地端 Docker 斷網沙盒執行"
+
+msgid "I understand the current data will be overwritten"
+msgstr "我了解目前的資料會被覆蓋"
+
+msgid "In cloud mode only column names and types are sent; raw data stay on this machine. Code runs in a container with no network, and the local model is used if the cloud connection fails."
+msgstr "雲端模式僅傳送欄位名稱與型別；原始數據留在本機。程式於斷網容器中執行，雲端連線失敗時改用地端模型。"
+
+msgid "Initial password"
+msgstr "初始密碼"
+
+msgid "Insert into editor"
+msgstr "插入編輯器"
+
+msgid "Installation and backups"
+msgstr "安裝流程與備份"
+
+msgid "Installed version"
+msgstr "目前版本"
+
+msgid "Institution / department"
+msgstr "所屬機構 / 系所"
+
+msgid "Isolated local Docker science sandbox (Pandas · SciPy · Plotly)"
+msgstr "地端隔離 Docker 科學沙盒（Pandas · SciPy · Plotly）"
+
+msgid "Item"
+msgstr "項目"
+
+msgid "Items that need attention"
+msgstr "需要處理的項目"
+
+msgid "I’m your AiELN little alien lab assistant! Drag this window anywhere, select experiment text on the page to ask me about it, or insert my replies straight into the editor."
+msgstr "我是您的 AiELN 小外星人實驗室助手！您可以任意拖曳此視窗、選取頁面上的實驗文字向我提問，或將我的回覆直接插入編輯器。"
+
+msgid "LINK INCLUDED"
+msgstr "已附連結"
+
+msgid "Lab Gmail notification server"
+msgstr "實驗室 Gmail 通知伺服器"
+
+msgid "Lab Member"
+msgstr "實驗室成員"
+
+msgid "Lab details shown on the home page and given to the AI assistant as background."
+msgstr "首頁資訊與 AI 助手的實驗室背景。"
+
+msgid "Lab info"
+msgstr "實驗室資訊"
+
+msgid "Lab information saved."
+msgstr "已儲存實驗室資訊。"
+
+msgid "Lab introduction"
+msgstr "實驗室簡介"
+
+msgid "Lab members"
+msgstr "實驗室成員"
+
+msgid "Lab name"
+msgstr "實驗室名稱"
+
+msgid "Lab notebooks"
+msgstr "實驗筆記本"
+
+msgid "Lab notes"
+msgstr "實驗紀錄"
+
+msgid "Lab notes & sources"
+msgstr "實驗紀錄與資料"
+
+msgid "Language: @lang"
+msgstr "語言：@lang"
+
+msgid "Last backup @d"
+msgstr "上次備份 @d"
+
+msgid "Last checked: @time"
+msgstr "上次檢查：@time"
+
+msgid "Last updated"
+msgstr "最後更新"
+
+msgid "Link this page"
+msgstr "連結本頁內容"
+
+msgid "List view"
+msgstr "清單顯示"
+
+msgid "Loading Transformers.js..."
+msgstr "正在載入 Transformers.js…"
+
+msgid "Local model"
+msgstr "地端模型"
+
+msgid "Local model (offline)"
+msgstr "地端離線模型 (Local)"
+
+msgid "Local sandbox analysis report"
+msgstr "地端科學沙盒分析報告"
+
+msgid "Location"
+msgstr "位置"
+
+msgid "Manage all content"
+msgstr "管理全部內容"
+
+msgid "Manage notebook members and posts"
+msgstr "管理筆記本成員與貼文"
+
+msgid "Member"
+msgstr "成員"
+
+msgid "Member “@name” created. Roles: @roles @nb"
+msgstr "已建立成員「@name」。角色：@roles @nb"
+
+msgid "Members & permissions"
+msgstr "成員與權限"
+
+msgid "Microphone access denied: !err"
+msgstr "麥克風存取遭拒：!err"
+
+msgid "Mine"
+msgstr "我的"
+
+msgid "Ming Wang"
+msgstr "王小明"
+
+msgid "Model"
+msgstr "模型"
+
+msgid "Model name"
+msgstr "模型名稱"
+
+msgid "Move to a new server (command reference)"
+msgstr "搬移到新主機（指令參考）"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Name A–Z"
+msgstr "名稱 A–Z"
+
+msgid "Name Z–A"
+msgstr "名稱 Z–A"
+
+msgid "Name it AiELN to get a 16-character password"
+msgstr "名稱填 AiELN，取得 16 碼密碼"
+
+msgid "Never connects out; suited to confidential projects"
+msgstr "完全不連外，適合機密專案"
+
+msgid "New"
+msgstr "新增"
+
+msgid "New lab record"
+msgstr "新增實驗紀錄"
+
+msgid "New notebook"
+msgstr "新增筆記本"
+
+msgid "New post"
+msgstr "新增貼文"
+
+msgid "New server: load and start"
+msgstr "新主機：載入並啟動"
+
+msgid "No AI reply to insert yet"
+msgstr "尚無可插入的 AI 回覆內容"
+
+msgid "No activity yet"
+msgstr "尚無活動"
+
+msgid "No albums yet"
+msgstr "尚無相簿"
+
+msgid "No assets yet"
+msgstr "尚無資產"
+
+msgid "No backup yet"
+msgstr "尚未備份"
+
+msgid "No backups yet; click “Back up database” first."
+msgstr "尚無備份，請先按「備份資料庫」。"
+
+msgid "No cover yet"
+msgstr "尚無封面"
+
+msgid "No database backup is available yet."
+msgstr "還沒有可用的資料庫備份。"
+
+msgid "No editor is open on this page; the AI reply was copied to the clipboard"
+msgstr "目前頁面無開啟編輯器，已自動複製 AI 回覆至剪貼簿"
+
+msgid "No lab notes in this notebook yet."
+msgstr "這本筆記本還沒有實驗紀錄。"
+
+msgid "No lab records yet"
+msgstr "目前尚無實驗紀錄"
+
+msgid "No longer supported"
+msgstr "已停止支援"
+
+msgid "No matching albums"
+msgstr "找不到符合的相簿"
+
+msgid "No matching records"
+msgstr "找不到符合的紀錄"
+
+msgid "No members yet"
+msgstr "尚無成員"
+
+msgid "No notebooks match the filter."
+msgstr "找不到符合條件的筆記本。"
+
+msgid "No other lab members currently have access to this @type."
+msgstr "目前沒有其他實驗室成員具備此 @type 的檢視權限。"
+
+msgid "No photos yet"
+msgstr "尚無照片"
+
+msgid "No raw data left this machine: the data were read and processed only inside the offline local Docker container (--network=none). Click “📥 Insert into editor” above to add the statistics, chart and code to your ELN note."
+msgstr "零數據外流保證：真實實驗數據只在地端 Docker 斷網容器（--network=none）中讀取與運算，未傳送任何數值至外部網路；可點上方「📥 插入編輯器」將統計結果、圖表與程式碼寫入 ELN 筆記。"
+
+msgid "No speech detected"
+msgstr "未偵測到語音"
+
+msgid "No supplies yet"
+msgstr "尚無耗材"
+
+msgid "No update data yet. Click “Check for updates”."
+msgstr "尚無更新資料，請按「檢查更新」。"
+
+msgid "Not checked yet"
+msgstr "尚未完成檢查"
+
+msgid "Not enabled"
+msgstr "未啟用"
+
+msgid "Not set"
+msgstr "未設定"
+
+msgid "Note (Optional)"
+msgstr "附註訊息（選填）"
+
+msgid "Note (optional)"
+msgstr "備註（選填）"
+
+msgid "Notebook access"
+msgstr "筆記本權限"
+
+msgid "Notebook access (optional)"
+msgstr "開放筆記本（選填）"
+
+msgid "Notebook access saved."
+msgstr "已儲存筆記本權限。"
+
+msgid "Notebook filters"
+msgstr "筆記本篩選"
+
+msgid "Notebook structure"
+msgstr "筆記本架構"
+
+msgid "Notebook “@name” created."
+msgstr "已建立筆記本「@name」。"
+
+msgid "Notebooks"
+msgstr "實驗筆記本"
+
+msgid "Notebooks & content"
+msgstr "筆記本與內容"
+
+msgid "Notebooks are not set up yet."
+msgstr "尚未設定任何筆記本。"
+
+msgid "Notebooks available"
+msgstr "可加入的筆記本"
+
+msgid "Official Drupal update guide"
+msgstr "Drupal 官方更新步驟"
+
+msgid "Old server: export"
+msgstr "舊主機：匯出"
+
+msgid "Ollama host"
+msgstr "Ollama 主機"
+
+msgid "Only me"
+msgstr "僅自己"
+
+msgid "Open album: @title"
+msgstr "開啟相簿：@title"
+
+msgid "Open notebook"
+msgstr "開啟筆記本"
+
+msgid "Open the Stella AI assistant"
+msgstr "開啟小星 AI 實驗室助手"
+
+msgid "Open the management center"
+msgstr "開啟管理中心"
+
+msgid "Operations"
+msgstr "操作"
+
+msgid "Our lab uses AiELN, an AI-first electronic lab notebook that combines large language models (LLMs) with retrieval-augmented search to manage experimental data, project notebooks and literature in one place."
+msgstr "本實驗室採用 AiELN 智慧電子實驗紀錄系統，結合大型語言模型 (LLM) 與 RAG 向量檢索技術，集中管理實驗數據、專題筆記本與研究文獻。"
+
+msgid "PI"
+msgstr "主持人"
+
+msgid "Page linking is off"
+msgstr "已關閉自動連結本頁內容"
+
+msgid "Parent category"
+msgstr "放在哪個分類下"
+
+msgid "Paste a Gemini / OpenAI / Groq API key"
+msgstr "貼上 Gemini / OpenAI / Groq 的 API Key"
+
+msgid "Permissions"
+msgstr "權限設定"
+
+msgid "Pinned"
+msgstr "置頂"
+
+msgid "Polish / translate"
+msgstr "潤飾/翻譯"
+
+msgid "Polish the following ELN record text into professional academic writing, and suggest a translation where helpful:"
+msgstr "請幫我將以下 ELN 實驗紀錄文字進行專業學術潤飾（並提供中英文對照建議）："
+
+msgid "Port"
+msgstr "連接埠"
+
+msgid "Post"
+msgstr "實驗紀錄"
+
+msgid "Postdoctoral researcher"
+msgstr "博士後研究員"
+
+msgid "Pre-update backups"
+msgstr "更新前備份"
+
+msgid "Principal investigator (PI)"
+msgstr "主持人 (PI)"
+
+msgid "Print"
+msgstr "列印"
+
+msgid "Project Leader"
+msgstr "計畫主持人"
+
+msgid "Project Leader of @forum"
+msgstr "@forum 的計畫主持人"
+
+msgid "Provider"
+msgstr "供應商"
+
+msgid "Publish announcements, events and albums"
+msgstr "發布公告、活動與相簿"
+
+msgid "Published"
+msgstr "已發布"
+
+msgid "Python sandbox execution failed: @err"
+msgstr "Python 沙盒執行失敗：@err"
+
+msgid "Quantity"
+msgstr "數量"
+
+msgid "Quick Setup"
+msgstr "快速設定"
+
+msgid "Quick Setup & Management Center"
+msgstr "快速設定與管理中心"
+
+msgid "Quote the selected text and ask the AI"
+msgstr "引用選取文字並向 AI 提問"
+
+msgid "Read the ELN page (or editor draft) I have open and give me a structured summary of the key points, key experimental conditions and conclusions."
+msgstr "請讀取我目前開啟的 ELN 頁面（或編輯器草稿）內容，為我整理出結構化的重點摘要、關鍵實驗條件與結論。"
+
+msgid "Recently active"
+msgstr "最近活躍"
+
+msgid "Recently added members"
+msgstr "最近加入的成員"
+
+msgid "Recently updated"
+msgstr "最近更新"
+
+msgid "Recipient"
+msgstr "收件者"
+
+msgid "Recipients (click to select)"
+msgstr "收件成員（點選可複選）"
+
+msgid "Recommended version"
+msgstr "建議版本"
+
+msgid "Record steps, data and charts"
+msgstr "撰寫步驟、數據與圖表"
+
+msgid "Release revoked"
+msgstr "版本已撤回"
+
+msgid "Reply to comment"
+msgstr "回覆此留言"
+
+msgid "Reply to post"
+msgstr "回覆貼文"
+
+msgid "Reproducible Python analysis script (Pandas / SciPy / Plotly)"
+msgstr "可重現 Python 分析腳本（Pandas / SciPy / Plotly）"
+
+msgid "Research focus and introduction"
+msgstr "研究方向與簡介"
+
+msgid "Restore database"
+msgstr "還原資料庫"
+
+msgid "Restore failed: @out"
+msgstr "還原失敗：@out"
+
+msgid "Roles"
+msgstr "角色"
+
+msgid "Roles (select any)"
+msgstr "角色（可複選）"
+
+msgid "Run"
+msgstr "執行"
+
+msgid "Run appropriate descriptive statistics and statistical tests on this CSV of experimental data (e.g. t-test / ANOVA / correlation or linear regression), and draw one clear, publication-quality Plotly trend or comparison chart on a white background."
+msgstr "請對這份 CSV 實驗數據進行適當的描述性統計與統計檢定（如 t-test / ANOVA / 相關係數或線性迴歸），並繪製一張清楚的白底論文級 Plotly 趨勢圖或比較圖。"
+
+msgid "Running..."
+msgstr "運算中..."
+
+msgid "SMTP host"
+msgstr "SMTP 主機"
+
+msgid "Sandbox analysis error"
+msgstr "沙盒分析發生錯誤"
+
+msgid "Sandbox analysis failed"
+msgstr "沙盒分析失敗"
+
+msgid "Sandbox analysis finished (@ms ms); the container has been destroyed."
+msgstr "沙盒分析完成（@ms 毫秒），容器已銷毀。"
+
+msgid "Sandbox service:"
+msgstr "沙盒服務："
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Save analysis settings"
+msgstr "儲存分析設定"
+
+msgid "Save chat settings"
+msgstr "儲存對話設定"
+
+msgid "Save how analysis code is generated and the cloud settings"
+msgstr "儲存分析程式的產生方式與雲端設定"
+
+msgid "Save provider, model and host settings"
+msgstr "儲存供應商、模型與主機設定"
+
+msgid "Save, then click “Send test email”"
+msgstr "儲存後按「寄測試信」"
+
+msgid "Search"
+msgstr "搜尋"
+
+msgid "Search album names"
+msgstr "搜尋相簿名稱"
+
+msgid "Search albums"
+msgstr "搜尋相簿"
+
+msgid "Search albums…"
+msgstr "搜尋相簿…"
+
+msgid "Search asset names"
+msgstr "搜尋資產名稱"
+
+msgid "Search embedding model"
+msgstr "搜尋向量模型"
+
+msgid "Search notebooks"
+msgstr "搜尋筆記本"
+
+msgid "Search notebooks…"
+msgstr "搜尋筆記本…"
+
+msgid "Search supply names"
+msgstr "搜尋耗材名稱"
+
+msgid "Search the asset list and view asset records; does not include adding, editing or deleting."
+msgstr "允許查詢資產清單與檢視資產紀錄；不包含新增、修改或刪除。"
+
+msgid "Search the supply list and view supply records; does not include adding, editing or deleting."
+msgstr "允許查詢耗材清單與檢視耗材紀錄；不包含新增、修改或刪除。"
+
+msgid "Search, add, edit and delete"
+msgstr "查詢、新增、修改與刪除"
+
+msgid "Security update"
+msgstr "安全性更新"
+
+msgid "See all research projects"
+msgstr "查看所有研究專題"
+
+msgid "Selected text quoted; type your question in the AI window"
+msgstr "已引用選取文字，請在 AI 視窗輸入問題"
+
+msgid "Selected text:"
+msgstr "已選取文字："
+
+msgid "Send one sentence to the model to check that it replies"
+msgstr "送一句話給模型，確認能正常回覆"
+
+msgid "Send post shares, private messages and password resets through Gmail."
+msgstr "用 Gmail 寄送貼文分享、站內訊息與密碼重設通知。"
+
+msgid "Send test email"
+msgstr "寄測試信"
+
+msgid "Send via Messages"
+msgstr "透過站內訊息傳送"
+
+msgid "Sender account"
+msgstr "寄件帳號"
+
+msgid "Sender name"
+msgstr "寄件者名稱"
+
+msgid "Sending failed. Check the account, app password and SMTP connection; see the system log for details."
+msgstr "寄送失敗。請確認帳號、應用程式密碼與 SMTP 連線；詳情請查看系統紀錄。"
+
+msgid "Sent link and message to: @names"
+msgstr "已將連結與訊息傳送給：@names"
+
+msgid "Serial number"
+msgstr "序號"
+
+msgid "Share this @type (@count members)"
+msgstr "分享此 @type（共 @count 位可檢視成員）"
+
+msgid "Share to Lab Members"
+msgstr "分享給實驗室成員"
+
+msgid "Show the 15 most recently active notebooks, by last activity"
+msgstr "依最後活動時間，顯示最近活躍的 15 本筆記本"
+
+msgid "Show the introduction banner on the notebook home page"
+msgstr "在筆記本首頁顯示簡介橫幅"
+
+msgid "Site name, tagline & lab brief"
+msgstr "網站名稱、標語與實驗室簡介"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Sort albums"
+msgstr "相簿排序"
+
+msgid "Speech recognition error: !err"
+msgstr "語音辨識錯誤：!err"
+
+msgid "Start restore"
+msgstr "開始還原"
+
+msgid "Status"
+msgstr "狀態"
+
+msgid "Stella"
+msgstr "小星"
+
+msgid "Stella ✨ — AiELN’s little alien lab assistant (click to chat, hold to drag)"
+msgstr "小星 ✨ — AiELN 小外星人實驗室助手（點擊對話，長按可拖曳位置）"
+
+msgid "Summarise"
+msgstr "摘要"
+
+msgid "Summarise page"
+msgstr "摘要本頁"
+
+msgid "Summarise the key points of the following selected ELN content:"
+msgstr "請幫我摘要以下選取的 ELN 內容重點："
+
+msgid "Supplies"
+msgstr "耗材"
+
+msgid "Supply search"
+msgstr "耗材查詢"
+
+msgid "Switch language (current: @lang)"
+msgstr "切換語言（目前：@lang）"
+
+msgid "Switches"
+msgstr "開關"
+
+msgid "System prompt"
+msgstr "系統提示詞 (System Prompt)"
+
+msgid "System updates"
+msgstr "系統更新"
+
+msgid "TLS (587, recommended for Gmail)"
+msgstr "TLS（587，Gmail 推薦）"
+
+msgid "Tagline"
+msgstr "標語"
+
+msgid "Test cloud connection"
+msgstr "測試雲端連線"
+
+msgid "Test connection"
+msgstr "測試連線"
+
+msgid "Test the saved email settings"
+msgstr "測試已儲存的寄信設定"
+
+msgid "Testing…"
+msgstr "測試中…"
+
+msgid "Testing… the first connection can take over 30 seconds"
+msgstr "測試中，首次連線可能超過 30 秒…"
+
+msgid "Text format: @format"
+msgstr "文字格式：@format"
+
+msgid "The AI model did not produce a valid Python analysis script. Try again or describe the columns in more detail."
+msgstr "AI 模型未能產出有效的 Python 分析腳本，請重試或補充欄位說明。"
+
+msgid "The AI model timed out or could not be reached while generating the analysis code (@n attempt(s)). Please try again later."
+msgstr "AI 模型產生分析程式逾時或連線失敗（已嘗試 @n 次），請稍後再試。"
+
+msgid "The CSV file must be 5 MB or smaller"
+msgstr "CSV 檔案大小不得超過 5MB"
+
+msgid "The Drupal Update module is not enabled. Ask an administrator to enable it, then check again."
+msgstr "尚未啟用 Drupal Update 模組，請由管理員啟用後再檢查。"
+
+msgid "The backup did not complete, so no updates were installed. Please back up again."
+msgstr "備份未完整完成，尚未開始安裝更新。請重新備份。"
+
+msgid "The check could not be completed. Please try again later."
+msgstr "無法完成檢查，請稍後再試。"
+
+msgid "The check did not fully complete (@count item(s) retrieved, @failed failed). Check again or see the full report."
+msgstr "檢查未完整完成（取得 @count 個項目，@failed 個失敗）。請重新檢查或查看完整報告。"
+
+msgid "The code backup is incomplete; the update has not started."
+msgstr "程式備份不完整，更新尚未開始。"
+
+msgid "The database backup is incomplete; the update has not started."
+msgstr "資料庫備份不完整，更新尚未開始。"
+
+msgid "The directory @path of package @package is read-only, so the update was not applied. Ask the system maintainer to fix its permissions and try again."
+msgstr "套件 @package 的目錄 @path 為唯讀，尚未套用更新。請由系統維護人員調整該套件的更新權限後再試。"
+
+msgid "The pre-update backup failed, so installation did not start. Check the private backup directory and free disk space."
+msgstr "更新前備份失敗，未開始安裝。請檢查私有備份目錄及可用空間。"
+
+msgid "The sandbox analysis failed: @err"
+msgstr "沙盒分析流程發生錯誤：@err"
+
+msgid "The selected backup file was not found."
+msgstr "找不到指定的備份檔案。"
+
+msgid "The username “@name” already exists; choose another."
+msgstr "帳號名稱「@name」已存在，請使用其他名稱。"
+
+msgid "The version of @count item(s) could not be confirmed; this does not mean the system is up to date."
+msgstr "@count 個項目無法確認版本；這不代表系統已是最新。"
+
+msgid "Tick “I understand this backup will overwrite the current database” first."
+msgstr "請先勾選「我了解還原將會以此備份覆寫目前的資料庫內容」確認框。"
+
+msgid "Title"
+msgstr "標題"
+
+msgid "Title / group"
+msgstr "職稱 / 組別"
+
+msgid "Transcription error: !err"
+msgstr "轉寫錯誤：!err"
+
+msgid "Turn on 2-Step Verification"
+msgstr "開啟兩步驟驗證"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Up to date"
+msgstr "已是最新版本"
+
+msgid "Update available"
+msgstr "有新版"
+
+msgid "Updated"
+msgstr "更新時間"
+
+msgid "Username"
+msgstr "登入帳號"
+
+msgid "Version History"
+msgstr "版本紀錄"
+
+msgid "View"
+msgstr "檢視"
+
+msgid "View and download backups"
+msgstr "查看與下載備份"
+
+msgid "View assets"
+msgstr "查詢資產"
+
+msgid "View mode"
+msgstr "檢視方式"
+
+msgid "View supplies"
+msgstr "查詢耗材"
+
+msgid "Voice input ready (Browser Whisper)"
+msgstr "語音輸入就緒（瀏覽器 Whisper）"
+
+msgid "Voice input ready (Web Speech API)"
+msgstr "語音輸入就緒（Web Speech API）"
+
+msgid "Voice input ready (Whisper @model)"
+msgstr "語音輸入就緒（Whisper @model）"
+
+msgid "Web Speech API not supported"
+msgstr "不支援 Web Speech API"
+
+msgid "Web Speech API not supported in this browser"
+msgstr "此瀏覽器不支援 Web Speech API"
+
+msgid "Web installation is enabled. Click “Back up and choose updates”, then pick core, modules or themes; the system prepares and checks a staged copy, and an administrator confirms the installation. Afterwards, apply the database updates as prompted."
+msgstr "網頁安裝已啟用。按「備份並選擇套件更新」後選擇核心、模組或佈景主題，系統會先準備及檢查暫存副本，再由管理者確認安裝。完成後請依提示套用資料庫更新。"
+
+msgid "Web installation is not enabled. Make a backup and ask an administrator to set up the update tool."
+msgstr "網頁安裝尚未啟用，請先備份並由管理員完成更新工具設定。"
+
+msgid "Website"
+msgstr "網站連結"
+
+msgid "What is sent and how the sandbox works"
+msgstr "資料傳送與沙盒說明"
+
+msgid "Which model writes the analysis code?"
+msgstr "由哪個模型產生分析程式？"
+
+msgid "Whisper server not available - click to try anyway"
+msgstr "Whisper 伺服器無法使用，仍可點擊嘗試"
+
+msgid "Write a short message to include with this link..."
+msgstr "輸入想隨連結一併傳送的簡短說明…"
+
+msgid "Write notes, use the AI assistant, upload data"
+msgstr "寫筆記、用 AI 助手、上傳數據"
+
+msgid "You do not have permission to change AI model settings."
+msgstr "您沒有變更 AI 模型設定的權限。"
+
+msgid "You do not have permission to change the email server settings."
+msgstr "您沒有修改寄信伺服器設定的權限。"
+
+msgid "You do not have permission to change the site's basic information."
+msgstr "您沒有修改系統基本資訊的權限。"
+
+msgid "You do not have permission to create notebooks."
+msgstr "您沒有建立筆記本分類的權限。"
+
+msgid "You do not have permission to create users."
+msgstr "您沒有建立使用者的權限。"
+
+msgid "You do not have permission to export system configuration."
+msgstr "您沒有匯出系統設定的權限。"
+
+msgid "You do not have permission to restore the system."
+msgstr "您沒有執行系統還原的權限。"
+
+msgid "You do not have permission to run system backups."
+msgstr "您沒有執行系統備份的權限。"
+
+msgid "You do not have permission to send test emails."
+msgstr "您沒有寄送測試信的權限。"
+
+msgid "You have not created any albums yet"
+msgstr "你尚未建立相簿"
+
+msgid "— Top level —"
+msgstr "— 最上層 —"
+
+msgid "“Link this page” is on; the AI will read the current page"
+msgstr "已開啟「連結本頁 ELN 內容」，AI 將自動讀取目前頁面"
+
+msgid "✅ Database restored from “@file” and caches rebuilt."
+msgstr "✅ 已成功從備份檔「@file」還原系統資料庫並重整快取！"
+
+msgid "✅ LLM connection test succeeded (@provider / @model, @ms ms). Model reply: “@reply”"
+msgstr "✅ LLM 連線測試成功！(@provider / @model，延遲 @ms ms) 模型回覆：「@reply」"
+
+msgid "✅ Remote model connection succeeded (@model, @ms ms). Model reply: “@reply”"
+msgstr "✅ 遠端大模型連線成功！(@model，延遲 @ms ms) 模型回覆：「@reply」"
+
+msgid "✅ Saved; leave blank to keep it"
+msgstr "✅ 已儲存，不變更請留空"
+
+msgid "✅ Test email sent to @to. Check the inbox."
+msgstr "✅ 測試信已成功寄送至 @to！請檢查收件匣。"
+
+msgid "✓ Inserted: !text"
+msgstr "✓ 已插入：!text"
+
+msgid "❌ Enter the remote API base URL first."
+msgstr "❌ 請先填寫遠端 API 端點網址 (Remote Base URL)。"
+
+msgid "❌ Enter the remote API key first."
+msgstr "❌ 請先填寫遠端 API 金鑰 (Remote API Key)。"
+
+msgid "❌ LLM connection test failed: @err"
+msgstr "❌ LLM 連線測試失敗：@err"
+
+msgid "❌ Remote model connection test failed: @err"
+msgstr "❌ 遠端模型連線測試失敗：@err"
+
+msgid "🎤 Auto-saved! Still recording..."
+msgstr "🎤 已自動儲存，仍在錄音…"
+
+msgid "🎤 Listening..."
+msgstr "🎤 聆聽中…"
+
+msgid "🎤 Recording..."
+msgstr "🎤 錄音中…"
+
+msgid "🎤 Recording... (click to stop)"
+msgstr "🎤 錄音中…（點擊停止）"
+
+msgid "📥 Downloading Whisper model (first time only)..."
+msgstr "📥 正在下載 Whisper 模型（僅第一次）…"
+
+msgid "📥 Downloading: @pct%"
+msgstr "📥 下載中：@pct%"
+
+msgid "🔄 Loading model..."
+msgstr "🔄 正在載入模型…"
+
+msgid "🔄 Transcribing..."
+msgstr "🔄 轉寫中…"
+
+msgid "My Bookmarks"
+msgstr "我的書籤"
+
+msgid "Online Help"
+msgstr "線上說明"
+
+msgid "Uncategorized"
+msgstr "未分類"
+
+msgid "item"
+msgstr "項"
+
+msgid "items"
+msgstr "項"
+
+msgid "Rename"
+msgstr "重新命名"
+
+msgid "Drag to reorder"
+msgstr "拖曳以調整順序"
+
+msgid "Remove bookmark"
+msgstr "移除書籤"
+
+msgid "Conversations"
+msgstr "對話列表"
+
+msgid "New Message"
+msgstr "撰寫新訊息"
+
+msgid "Clear history"
+msgstr "清除個人紀錄"
+
+msgid "Delete thread"
+msgstr "刪除對話串"
+
+msgid "Participants"
+msgstr "對話成員"
+
+msgid "You"
+msgstr "您"
+
+msgid "Saved note (@me)"
+msgstr "個人備忘 (@me)"
+
+msgid "You cannot send a reply because there are no other active members in this conversation."
+msgstr "此對話串目前已無其他啟用中的成員，因此無法傳送回覆。"
+
+msgid "Send message"
+msgstr "傳送訊息"
+
+msgid "@count selected"
+msgstr "已選取 @count 位"
+
+msgid "Private Messages"
+msgstr "站內訊息"
+
+msgid "Create Private Message"
+msgstr "撰寫站內訊息"
+
+msgid "New chat"
+msgstr "開啟新對話"
+
+msgid "Chat history"
+msgstr "歷史對話"
+
+msgid "New conversation"
+msgstr "新對話"
+
+msgid "Current"
+msgstr "目前對話"
+
+msgid "No saved conversations yet."
+msgstr "目前尚無已儲存的對話紀錄。"
+
+msgid "messages"
+msgstr "則訊息"
+
+msgid "Delete conversation"
+msgstr "刪除此對話"
+
+msgid "Unable to load chat history."
+msgstr "無法載入對話紀錄。"
+
+msgid "Started a new conversation"
+msgstr "已開啟新對話"
+
+msgid "Could not start a new conversation"
+msgstr "無法開啟新對話"
+
+msgid "Could not open that conversation"
+msgstr "無法切換至該筆對話"
+
+msgid "Conversation deleted"
+msgstr "已刪除該筆對話"
+
+msgid "Could not delete conversation"
+msgstr "無法刪除對話"
+
+msgid "New Folder"
+msgstr "新增資料夾"
+
+msgid "Edit Folder"
+msgstr "編輯資料夾"
+
+msgid "Folder Name"
+msgstr "資料夾名稱"
+
+msgid "Enter folder name"
+msgstr "請輸入資料夾名稱"
+
+msgid "Delete Folder"
+msgstr "刪除資料夾"
+
+msgid "Delete this folder? Bookmarks will be moved to Uncategorized."
+msgstr "確定要刪除此資料夾嗎？裡面的書籤將會移回「未分類」。"
+
+msgid "Organize saved experiment records and notebooks into folders"
+msgstr "將收藏的實驗紀錄與專題筆記本依資料夾分類管理"
+
+msgid "Drag bookmarks here or click the bookmark icon on any experiment record to add it."
+msgstr "可將書籤拖曳至此資料夾，或在實驗紀錄頁面點擊書籤按鈕加入收藏。"
+
+msgid "You have no bookmarks yet."
+msgstr "目前尚無任何書籤收藏。"
+
+msgid "Click the circular bookmark icon on any experiment record or notebook to save it here."
+msgstr "在任一實驗紀錄或專題筆記本點擊右上角的圓形書籤按鈕，即可收藏至此處。"
+
+msgid "Record"
+msgstr "實驗紀錄"
+
+msgid "Click to toggle"
+msgstr "點擊展開／收合"
+
+msgid "Remove Bookmark"
+msgstr "移除書籤"
+
+msgid "Follow this user"
+msgstr "追蹤此成員"
+
+msgid "Unfollow this user"
+msgstr "取消追蹤此成員"
+
+msgid "Direct link (permalink) to this reply"
+msgstr "此則回覆的直達連結（永久連結）"
+
+msgid "Session security"
+msgstr "工作階段安全"
+
+msgid "Idle auto-logout timeout"
+msgstr "閒置自動登出時間"
+
+msgid "Automatically logs out inactive accounts after the chosen idle period (with a 60-second countdown prompt)."
+msgstr "當帳號閒置達指定時間時，系統將於最後 60 秒顯示倒數提醒，未回應則自動安全登出。"
+
+msgid "@n minutes"
+msgstr "@n 分鐘"
+
+msgid "@n minutes (recommended)"
+msgstr "@n 分鐘（建議預設）"
+
+msgid "Inactivity auto-logout warning"
+msgstr "閒置自動登出提醒"
+
+msgid "No activity has been detected. To protect laboratory records, you will be logged out automatically in:"
+msgstr "偵測到您已有一段時間未操作。為保護實驗室紀錄安全，系統將於以下時間後自動登出："
+
+msgid "seconds"
+msgstr "秒"
+
+msgid "Stay logged in"
+msgstr "繼續保持登入"
+
+msgid "Log out now"
+msgstr "立即登出"
+
+msgid "For laboratory data security, you were automatically logged out after @min minutes of inactivity. Please sign in again."
+msgstr "為保護實驗室資料安全，系統已於閒置滿 @min 分鐘後自動登出，請重新登入。"
+
+
+msgid "new"
+msgstr "新回覆"
+
+msgid "New reply"
+msgstr "新回覆"
+
+msgid "Unread reply since your last visit"
+msgstr "上次瀏覽後的新回覆"
+
+
+msgid "Write a short message (leave blank to send \"FYI\")..."
+msgstr "輸入附註說明（若未填寫，送出時將自動附上「FYI」）..."
+
+msgid "Blank note defaults to \"FYI\" with sender & recipient names."
+msgstr "未填寫附註時將自動附上「FYI」，並標註寄件與收件成員。"
+
+msgid "Shared @type:"
+msgstr "分享的@type："
+
+msgid "From @sender → @recipient"
+msgstr "寄件人：@sender → 收件人：@recipient"
+
+msgid "Select all"
+msgstr "全選"
+
+msgid "Clear"
+msgstr "清除"
+
+
+msgid "Site Announcements"
+msgstr "站內公告"
+
+msgid "All members · System & admin notices"
+msgstr "全員可見 · 系統與行政通知"
+
+msgid "Post announcement"
+msgstr "發布公告"
+
+msgid "All announcements"
+msgstr "查看全部"
+
+msgid "No site announcements yet."
+msgstr "目前沒有站內公告（停機維修、系統更新等非實驗相關通知將顯示於此）。"
+
+msgid "Personal Messages"
+msgstr "個人訊息交流"
+
+msgid "Private · Participants only"
+msgstr "成員私訊 · 僅對話雙方可見"
+
+msgid "You do not have any private messages yet."
+msgstr "目前尚無個人私訊對話，點擊上方按鈕即可傳送訊息給實驗室成員。"
+
+msgid "Loading conversations..."
+msgstr "正在載入對話內容..."
+
+msgid "Private"
+msgstr "私密"
+
+msgid "Filter conversations..."
+msgstr "搜尋成員或訊息..."
+
+msgid "No conversations yet."
+msgstr "目前尚無個人對話紀錄。"
+
+msgid "Delete this thread?"
+msgstr "確定移除此對話？"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Lab members · Instant waterball"
+msgstr "實驗室成員 · 即時丟水球"
+
+msgid "Message @name"
+msgstr "與 @name 私訊交流"
+
+msgid "Toss waterball to @name"
+msgstr "丟水球給 @name"
+
+msgid "To @name"
+msgstr "給 @name"
+
+msgid "Quick waterball..."
+msgstr "輸入即時水球訊息..."
+
+msgid "Toss"
+msgstr "丟出"
+
+msgid "Waterball tossed to @name!"
+msgstr "已丟出水球給 @name！"
+
+msgid "Select a conversation on the left or start a new private message with a lab member."
+msgstr "請從左側選擇對話紀錄，或點擊「新增」發起成員私訊。"
+
+msgid "Online"
+msgstr "線上"
+
+msgid "Offline"
+msgstr "離線"
+
+msgid "Toss waterball"
+msgstr "丟水球"
+
+msgid "Remove this entire conversation from your inbox?"
+msgstr "確定要從收件匣移除整串對話紀錄嗎？"
+
+msgid "Confirm delete"
+msgstr "確認移除"
+
+msgid "No messages in this conversation yet."
+msgstr "此對話尚無訊息內容。"
+
+msgid "Delete message"
+msgstr "刪除此訊息"
+
+msgid "Delete this message?"
+msgstr "確定刪除此則訊息？"
+
+msgid "Type a message (Enter to send, Shift+Enter for new line)..."
+msgstr "輸入訊息內容（Enter 送出，Shift+Enter 換行）..."
+
+msgid "Send"
+msgstr "送出"
+
+msgid "Select recipients"
+msgstr "選擇收件成員"
+
+msgid "Write your message..."
+msgstr "輸入欲傳送給對方的訊息內容..."
+
+msgid "Please select at least one recipient."
+msgstr "請至少選擇一位收件成員。"
+
+msgid "Message text cannot be empty."
+msgstr "訊息內容不可為空白。"
+
+msgid "Waterball"
+msgstr "丟水球"
+
+msgid "Dismiss"
+msgstr "關閉提示"
+
+msgid "Reply waterball..."
+msgstr "立即回丟水球..."
+
+msgid "Toss back"
+msgstr "回丟"
+
+msgid "Toss Instant Waterball"
+msgstr "即時丟水球給線上成員"
+
+msgid "Inbox"
+msgstr "訊息中心"
+
+msgid "Loading members..."
+msgstr "正在載入成員名單..."
+
+msgid "Write a quick message..."
+msgstr "輸入即時短訊（Enter 直接丟出）..."
+
+msgid "Please pick a member first."
+msgstr "請先點選接收水球的成員。"

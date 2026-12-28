@@ -152,196 +152,139 @@ function forum_access_control_check_parent_permission($tid, $uid, $field_name) {
  * Adds forum category permissions to the user edit form.
  */
 function forum_access_control_form_user_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  // Only show for admins editing other users.
-  $current_user = \Drupal::currentUser();
-  if (!$current_user->hasPermission('administer users')) {
+  if (!\Drupal::currentUser()->hasPermission('administer users')) {
     return;
   }
-
   $user = $form_state->getFormObject()->getEntity();
   if (!$user || !$user->id()) {
     return;
   }
-
-  $uid = $user->id();
-
-  // Load all forum terms.
-  $terms = \Drupal::entityTypeManager()
-    ->getStorage('taxonomy_term')
-    ->loadByProperties(['vid' => 'forums']);
-
-  if (empty($terms)) {
+  $uid = (int) $user->id();
+  $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  $tree = $storage->loadTree('forums');
+  if (!$tree) {
     return;
   }
-
-  // Build options and get current values.
-  $forum_options = [];
-  $current_leader = [];
-  $current_member = [];
-
-  foreach ($terms as $term) {
-    $forum_options[$term->id()] = $term->getName();
-
-    // Check if user is leader.
-    if ($term->hasField('field_project_leader') && !$term->get('field_project_leader')->isEmpty()) {
-      foreach ($term->get('field_project_leader')->getValue() as $leader) {
-        if ($leader['target_id'] == $uid) {
-          $current_leader[] = $term->id();
-        }
-      }
-    }
-
-    // Check if user is member.
-    if ($term->hasField('field_members') && !$term->get('field_members')->isEmpty()) {
-      foreach ($term->get('field_members')->getValue() as $member) {
-        if ($member['target_id'] == $uid) {
-          $current_member[] = $term->id();
-        }
-      }
-    }
-  }
-
-  // Sort options alphabetically.
-  asort($forum_options);
-
-  // Add fieldset for forum permissions.
   $form['forum_permissions'] = [
     '#type' => 'details',
-    '#title' => t('Forum Category Permissions'),
+    '#title' => t('Notebook access'),
     '#open' => TRUE,
     '#weight' => 50,
-  ];
-
-  $form['forum_permissions']['forum_leader'] = [
-    '#type' => 'checkboxes',
-    '#title' => t('Leader of Forum Categories'),
-    '#description' => t('Select forums where this user is a Project Leader.'),
-    '#options' => $forum_options,
-    '#default_value' => $current_leader,
-    '#prefix' => '<div class="forum-permission-scroll-box">',
-    '#suffix' => '</div>',
-  ];
-
-  $form['forum_permissions']['forum_member'] = [
-    '#type' => 'checkboxes',
-    '#title' => t('Member of Forum Categories'),
-    '#description' => t('Select forums where this user is a Member.'),
-    '#options' => $forum_options,
-    '#default_value' => $current_member,
-    '#prefix' => '<div class="forum-permission-scroll-box">',
-    '#suffix' => '</div>',
-  ];
-
-  // Add inline CSS for scroll boxes.
-  $form['forum_permissions']['#attached']['html_head'][] = [
-    [
-      '#type' => 'html_tag',
-      '#tag' => 'style',
-      '#value' => '
-        .forum-permission-scroll-box {
-          max-height: 200px;
-          overflow-y: auto;
-          border: 1px solid rgba(255,255,255,0.2);
-          border-radius: 4px;
-          padding: 10px;
-          margin-bottom: 15px;
-        }
-        .forum-permission-scroll-box .form-checkboxes {
-          margin: 0;
-        }
-        .forum-permission-scroll-box .form-type-checkbox {
-          margin: 5px 0;
-        }
-      ',
+    '#attributes' => ['class' => ['eln-forum-permissions']],
+    '#attached' => ['library' => ['forum_access_control/permissions']],
+    'help' => ['#markup' => '<p>' . t('Choose the notebooks this member can join; also tick Project Leader to let them manage a notebook. Access to a parent notebook applies to its sub-notebooks.') . '</p>'],
+    'filter' => [
+      '#type' => 'search',
+      '#title' => t('Search notebooks'),
+      '#attributes' => ['data-forum-filter' => 'true', 'placeholder' => t('Filter by name')],
     ],
-    'forum_permission_scroll_css',
+    'forums' => [
+      '#type' => 'table',
+      '#header' => [t('Notebooks available'), t('Project Leader')],
+      '#prefix' => '<div class="eln-forum-permissions-scroll">',
+      '#suffix' => '</div>',
+      '#attributes' => ['class' => ['eln-forum-permission-table']],
+    ],
   ];
-
-  // Add custom submit handler.
+  $seen = [];
+  foreach ($tree as $item) {
+    $tid = (int) $item->tid;
+    if (isset($seen[$tid])) {
+      continue;
+    }
+    $seen[$tid] = TRUE;
+    $term = $storage->load($tid);
+    $leaders = $term->hasField('field_project_leader') ? array_column($term->get('field_project_leader')->getValue(), 'target_id') : [];
+    $members = $term->hasField('field_members') ? array_column($term->get('field_members')->getValue(), 'target_id') : [];
+    $leader = in_array($uid, $leaders);
+    // Existing leader-only assignments remain visible and are not lost.
+    $selected = $leader || in_array($uid, $members);
+    $form['forum_permissions']['forums'][$tid] = [
+      '#attributes' => ['data-forum-row' => 'true'],
+      'member' => [
+        '#type' => 'checkbox',
+        '#title' => str_repeat('— ', (int) $item->depth) . $term->label(),
+        '#parents' => ['forum_member', (string) $tid],
+        '#return_value' => $tid,
+        '#default_value' => $selected ? $tid : 0,
+        '#attributes' => ['data-forum-member' => 'true'],
+      ],
+      'leader' => [
+        '#type' => 'checkbox',
+        '#title' => t('Project Leader of @forum', ['@forum' => $term->label()]),
+        '#title_display' => 'invisible',
+        '#parents' => ['forum_leader', (string) $tid],
+        '#return_value' => $tid,
+        '#default_value' => $leader ? $tid : 0,
+        '#attributes' => ['data-forum-leader' => 'true'],
+      ],
+    ];
+  }
   $form['actions']['submit']['#submit'][] = 'forum_access_control_user_form_submit';
 }
 
 /**
- * Custom submit handler for user form to save forum permissions.
+ * Saves selections and inherited permissions without coupling leader and member lists.
  */
 function forum_access_control_user_form_submit($form, FormStateInterface $form_state) {
+  if (empty($form['forum_permissions']) || !\Drupal::currentUser()->hasPermission('administer users')) {
+    return;
+  }
   $user = $form_state->getFormObject()->getEntity();
-  $uid = $user->id();
-
-  $new_leader = array_filter($form_state->getValue('forum_leader', []));
-  $new_member = array_filter($form_state->getValue('forum_member', []));
-
-  // Load all forum terms.
-  $terms = \Drupal::entityTypeManager()
-    ->getStorage('taxonomy_term')
-    ->loadByProperties(['vid' => 'forums']);
-
-  foreach ($terms as $term) {
-    $tid = $term->id();
+  $uid = (int) $user->id();
+  $storage = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  $tree = $storage->loadTree('forums');
+  $known = array_fill_keys(array_map(static fn($item) => (int) $item->tid, $tree), TRUE);
+  $members = array_fill_keys(array_map('intval', array_filter((array) $form_state->getValue('forum_member', []))), TRUE);
+  $members = array_intersect_key($members, $known);
+  $leaders = array_fill_keys(array_map('intval', array_filter((array) $form_state->getValue('forum_leader', []))), TRUE);
+  // A leader checkbox cannot independently grant access to an unselected forum.
+  $leaders = array_intersect_key($leaders, $members);
+  foreach (['members', 'leaders'] as $selection) {
+    $expanded = $$selection;
+    foreach (array_keys($expanded) as $tid) {
+      $children = [];
+      forum_access_control_get_child_forums($tid, $children);
+      foreach ($children as $child) {
+        $expanded[(int) $child] = TRUE;
+      }
+    }
+    $$selection = $expanded;
+  }
+  $members += $leaders;
+  $done = [];
+  foreach ($tree as $item) {
+    $tid = (int) $item->tid;
+    if (isset($done[$tid])) {
+      continue;
+    }
+    $done[$tid] = TRUE;
+    // Parent saves can propagate to children; reload before modifying them.
+    $storage->resetCache([$tid]);
+    $term = $storage->load($tid);
     $changed = FALSE;
-
-    // Handle Leader field.
-    if ($term->hasField('field_project_leader')) {
-      $current_leaders = [];
-      foreach ($term->get('field_project_leader')->getValue() as $leader) {
-        $current_leaders[] = $leader['target_id'];
+    foreach (['field_members' => $members, 'field_project_leader' => $leaders] as $field => $selected) {
+      if (!$term->hasField($field)) {
+        continue;
       }
-
-      $should_be_leader = in_array($tid, $new_leader);
-      $is_leader = in_array($uid, $current_leaders);
-
-      if ($should_be_leader && !$is_leader) {
-        // Add user as leader.
-        $current_leaders[] = $uid;
-        $term->set('field_project_leader', array_map(function($id) { return ['target_id' => $id]; }, $current_leaders));
-        $changed = TRUE;
-        // Propagate to child forums.
-        forum_access_control_propagate_to_children($tid, $uid, 'field_project_leader');
+      $ids = array_map('intval', array_column($term->get($field)->getValue(), 'target_id'));
+      $has_user = in_array($uid, $ids, TRUE);
+      $needs_user = isset($selected[$tid]);
+      if ($has_user === $needs_user) {
+        continue;
       }
-      elseif (!$should_be_leader && $is_leader) {
-        // Only remove if not inherited from parent.
-        if (!forum_access_control_check_parent_permission($tid, $uid, 'field_project_leader')) {
-          $current_leaders = array_filter($current_leaders, function($id) use ($uid) { return $id != $uid; });
-          $term->set('field_project_leader', array_map(function($id) { return ['target_id' => $id]; }, $current_leaders));
-          $changed = TRUE;
-        }
+      $ids = array_values(array_filter($ids, static fn($id) => $id !== $uid));
+      if ($needs_user) {
+        $ids[] = $uid;
       }
+      $term->set($field, array_map(static fn($id) => ['target_id' => $id], $ids));
+      $changed = TRUE;
     }
-
-    // Handle Member field.
-    if ($term->hasField('field_members')) {
-      $current_members = [];
-      foreach ($term->get('field_members')->getValue() as $member) {
-        $current_members[] = $member['target_id'];
-      }
-
-      $should_be_member = in_array($tid, $new_member);
-      $is_member = in_array($uid, $current_members);
-
-      if ($should_be_member && !$is_member) {
-        // Add user as member.
-        $current_members[] = $uid;
-        $term->set('field_members', array_map(function($id) { return ['target_id' => $id]; }, $current_members));
-        $changed = TRUE;
-        // Propagate to child forums.
-        forum_access_control_propagate_to_children($tid, $uid, 'field_members');
-      }
-      elseif (!$should_be_member && $is_member) {
-        // Only remove if not inherited from parent.
-        if (!forum_access_control_check_parent_permission($tid, $uid, 'field_members')) {
-          $current_members = array_filter($current_members, function($id) use ($uid) { return $id != $uid; });
-          $term->set('field_members', array_map(function($id) { return ['target_id' => $id]; }, $current_members));
-          $changed = TRUE;
-        }
-      }
-    }
-
     if ($changed) {
       $term->save();
     }
   }
-
-  \Drupal::messenger()->addStatus(t('Forum permissions updated for @user. Permissions have been inherited by child forums.', ['@user' => $user->getDisplayName()]));
+  \Drupal::messenger()->addStatus(t('Notebook access saved.'));
 }
 
 /**

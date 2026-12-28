@@ -38,6 +38,11 @@ EOF
     chown www-data:www-data "$SETTINGS_FILE"
 fi
 
+# Load the attended web-update settings when supplied with the project.
+if [ -f /var/www/html/web/sites/default/settings.web-updates.php ] && [ -f "$SETTINGS_FILE" ] && ! grep -q 'settings.web-updates.php' "$SETTINGS_FILE"; then
+    printf '\nrequire __DIR__ . "/settings.web-updates.php";\n' >> "$SETTINGS_FILE"
+fi
+
 # Fix permissions
 chown -R www-data:www-data /var/www/html/web/sites/default/files 2>/dev/null || true
 

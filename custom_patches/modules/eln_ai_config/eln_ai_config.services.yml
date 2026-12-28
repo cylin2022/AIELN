@@ -1,0 +1,17 @@
+services:
+  eln_ai_config.web_update_routes:
+    class: Drupal\eln_ai_config\EventSubscriber\WebUpdateRoutes
+    tags:
+      - { name: event_subscriber }
+  eln_ai_config.web_update_backup_guard:
+    class: Drupal\eln_ai_config\EventSubscriber\WebUpdateBackupGuard
+    tags:
+      - { name: event_subscriber }
+  eln_ai_config.ollama_warmup:
+    class: Drupal\eln_ai_config\EventSubscriber\OllamaWarmup
+    tags:
+      - { name: event_subscriber }
+  eln_ai_config.idle_autologout:
+    class: Drupal\eln_ai_config\EventSubscriber\IdleAutoLogoutSubscriber
+    tags:
+      - { name: event_subscriber }

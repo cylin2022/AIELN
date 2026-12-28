@@ -1,0 +1,66 @@
+settings:
+  css:
+    theme:
+      css/ai-model-settings.css: {}
+  js:
+    js/preset-avatar.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+quick_setup:
+  css:
+    theme:
+      css/quick-setup.css: {}
+  js:
+    js/quick-setup.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/drupal.states
+
+inventory:
+  version: '2026.11.21.1'
+  css:
+    theme:
+      css/inventory.css: {}
+
+recent_posts:
+  version: '2026.11.21.2'
+  css:
+    theme:
+      css/recent-posts.css: {}
+  js:
+    js/recent-posts.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+albums:
+  version: '2026.11.21.2'
+  css:
+    theme:
+      css/albums.css: {}
+  js:
+    js/albums.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+online_help:
+  version: '2026.11.27.2'
+  css:
+    theme:
+      css/online-help.css: {}
+
+idle_autologout:
+  version: '2026.11.30.1'
+  css:
+    theme:
+      css/idle-autologout.css: {}
+  js:
+    js/idle-autologout.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

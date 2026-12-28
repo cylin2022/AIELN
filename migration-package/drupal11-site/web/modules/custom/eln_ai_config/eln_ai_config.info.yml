@@ -10,3 +10,7 @@ dependencies:
   - ai_provider_ollama:ai_provider_ollama
   - key:key
 
+# Bundled interface translations (English source strings). Imported by
+# `drush locale:check && drush locale:update` or on module install.
+'interface translation project': eln_ai_config
+'interface translation server pattern': modules/custom/eln_ai_config/translations/eln_ai_config.%language.po

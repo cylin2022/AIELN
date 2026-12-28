@@ -1,0 +1,72 @@
+[
+ {
+  "zh": "筆記本篩選",
+  "en": "Notebook filters",
+  "ja": "実験ノートの絞り込み"
+ },
+ {
+  "zh": "全部",
+  "en": "All",
+  "ja": "すべて"
+ },
+ {
+  "zh": "依最後活動時間，顯示最近活躍的 15 本筆記本",
+  "en": "Show the 15 most recently active notebooks, by last activity",
+  "ja": "最終更新日時の順に、最近更新された実験ノート 15 冊を表示"
+ },
+ {
+  "zh": "最近活躍",
+  "en": "Recently active",
+  "ja": "最近の更新"
+ },
+ {
+  "zh": "分類",
+  "en": "Categories",
+  "ja": "カテゴリ"
+ },
+ {
+  "zh": "搜尋筆記本…",
+  "en": "Search notebooks…",
+  "ja": "実験ノートを検索…"
+ },
+ {
+  "zh": "搜尋筆記本",
+  "en": "Search notebooks",
+  "ja": "実験ノートを検索"
+ },
+ {
+  "zh": "顯示方式",
+  "en": "View",
+  "ja": "表示形式"
+ },
+ {
+  "zh": "卡片顯示",
+  "en": "Card view",
+  "ja": "カード表示"
+ },
+ {
+  "zh": "清單顯示",
+  "en": "List view",
+  "ja": "リスト表示"
+ },
+ {
+  "zh": "新增貼文",
+  "en": "New post",
+  "ja": "新規投稿"
+ },
+ {
+  "zh": "新增",
+  "en": "New",
+  "ja": "新規"
+ },
+ {
+  "zh": "找不到符合條件的筆記本。",
+  "en": "No notebooks match the filter.",
+  "ja": "条件に一致する実験ノートはありません。"
+ },
+ {
+  "zh": "尚無活動",
+  "en": "No activity yet",
+  "ja": "まだ更新はありません"
+ }
+]

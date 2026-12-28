@@ -1,0 +1,11 @@
+[
+ {"zh": "本實驗室採用 AiELN 智慧電子實驗紀錄系統，結合大型語言模型 (LLM) 與 RAG 向量檢索技術，集中管理實驗數據、專題筆記本與研究文獻。", "en": "Our lab uses AiELN, an AI-first electronic lab notebook that combines large language models (LLMs) with retrieval-augmented search to manage experimental data, project notebooks and literature in one place.", "ja": "当ラボでは、大規模言語モデル (LLM) と検索拡張技術を組み合わせた AI ファーストの電子実験ノート AiELN を使い、実験データ・プロジェクトの実験ノート・文献を一元管理しています。"},
+ {"zh": "@model（快速，推薦）", "en": "@model (fast, recommended)", "ja": "@model（高速・推奨）"},
+ {"zh": "@model（深度推理）", "en": "@model (deep reasoning)", "ja": "@model（高度な推論）"},
+ {"zh": "@provider（地端 / 內網）", "en": "@provider (local / LAN)", "ja": "@provider（ローカル / LAN）"},
+ {"zh": "@model（預設）", "en": "@model (default)", "ja": "@model（デフォルト）"},
+ {"zh": "@model（多語系）", "en": "@model (multilingual)", "ja": "@model（多言語）"},
+ {"zh": "王小明", "en": "Ming Wang", "ja": "山田 花子"},
+ {"zh": "TLS（587，Gmail 推薦）", "en": "TLS (587, recommended for Gmail)", "ja": "TLS（587、Gmail 推奨）"},
+ {"zh": "，並加入筆記本：@list", "en": "; added to notebooks: @list", "ja": "、実験ノートに追加：@list"}
+]

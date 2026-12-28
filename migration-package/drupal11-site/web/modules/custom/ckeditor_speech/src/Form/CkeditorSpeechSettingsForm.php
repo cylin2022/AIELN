@@ -110,10 +110,10 @@ class CkeditorSpeechSettingsForm extends ConfigFormBase {
       '#type' => 'select',
       '#title' => $this->t('Default Language'),
       '#options' => [
-        'zh' => $this->t('繁體中文 (Traditional Chinese)'),
+        'zh' => '繁體中文 (Traditional Chinese)',
         'en' => $this->t('English'),
-        'ja' => $this->t('日本語 (Japanese)'),
-        'ko' => $this->t('한국어 (Korean)'),
+        'ja' => '日本語 (Japanese)',
+        'ko' => '한국어 (Korean)',
         'auto' => $this->t('Auto-detect'),
       ],
       '#default_value' => $config->get('default_language') ?? 'zh',

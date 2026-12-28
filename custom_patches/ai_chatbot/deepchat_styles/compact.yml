@@ -20,6 +20,14 @@ parameters:
       box-sizing: border-box;
       word-break: break-word;
     }
+    .ai-welcome-avatar {
+      width: 24px;
+      height: 24px;
+      vertical-align: -5px;
+      object-fit: contain;
+      display: inline-block;
+      margin: 0 3px;
+    }
 
     /* Markdown tables */
     table {
@@ -161,7 +169,7 @@ parameters:
         padding: "4px"
         color: "#f3f4f6"
     placeholder:
-      text: "請輸入您的問題或實驗紀錄需求..."
+      text: "Ask a question or describe what you need for your lab records..."
       style:
         color: "rgba(255, 255, 255, 0.45)"
   submitButtonStyles:

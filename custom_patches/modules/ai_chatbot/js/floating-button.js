@@ -13,8 +13,11 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ai-chatbot-floating-button';
-        button.setAttribute('aria-label', Drupal.t('開啟小星 AI 助手'));
-        button.setAttribute('title', Drupal.t('小星 👽 — AiELN 小外星人智慧助手（點擊開啟對話，按住可拖曳）'));
+        if (window.drupalSettings && window.drupalSettings.ai_deepchat && window.drupalSettings.ai_deepchat.bot_image) {
+          button.style.setProperty('--ai-bot-avatar', 'url("' + window.drupalSettings.ai_deepchat.bot_image + '")');
+        }
+        button.setAttribute('aria-label', Drupal.t('Open the Stella AI assistant'));
+        button.setAttribute('title', Drupal.t('Stella ✨ — AiELN’s little alien lab assistant (click to chat, hold to drag)'));
 
         // Restore saved button position if dragged previously.
         try {

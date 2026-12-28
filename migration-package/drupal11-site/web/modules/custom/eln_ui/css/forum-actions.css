@@ -354,6 +354,7 @@
   .ai-chatbot-floating-button,
   .ai-deepchat,
   #block-solo-subtheme-aideepchatchatbot,
+  #block-gin-aideepchatchatbot,
   .eln-forum-post-actions,
   .eln-share-node-form,
   .eln-share-node-box,
@@ -492,20 +493,53 @@
 }
 
 #sidebar-box-main .eln-forum-post-actions .flag-bookmark a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #94a3b8;
-  border-radius: 8px;
-  color: var(--r-tx, #334155);
-  background: var(--r-bg, #fff);
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 50% !important;
+  color: #475569 !important;
+  background: #ffffff !important;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Prevent theme emoji ::before from overlapping the inline SVG bookmark icon. */
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark a::before,
+.flag.flag-bookmark a:has(svg)::before {
+  content: none !important;
+  display: none !important;
+}
+
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark a:hover,
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark a:focus-visible {
+  transform: translateY(-1px);
+  border-color: #0d9488 !important;
+  color: #0f766e !important;
+  background: #f0fdfa !important;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.14);
+}
+
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark:is(.action-unflag, .action-flag-flagged) a {
+  border-color: #f59e0b !important;
+  color: #d97706 !important;
+  background: #fef3c7 !important;
+}
+
+#sidebar-box-main .eln-forum-post-actions .flag-bookmark:is(.action-unflag, .action-flag-flagged) svg {
+  fill: currentColor;
 }
 
 #sidebar-box-main .eln-forum-post-actions .flag-bookmark svg {
-  width: 19px;
-  height: 19px;
+  width: 17px !important;
+  height: 17px !important;
+  flex: 0 0 17px;
 }
 
 #sidebar-box-main .eln-forum-post-enhanced>.node__content {

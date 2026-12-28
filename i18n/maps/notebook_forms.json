@@ -1,0 +1,74 @@
+[
+ {
+  "zh": "文字格式：@format",
+  "en": "Text format: @format",
+  "ja": "テキスト形式：@format",
+  "zh_display": "文字格式：@format"
+ },
+ {
+  "zh": "文字格式說明",
+  "en": "About text formats",
+  "ja": "テキスト形式について",
+  "zh_display": "文字格式說明"
+ },
+ {
+  "zh": "語音輸入標題（需瀏覽器支援並允許麥克風）",
+  "en": "Dictate the title (needs browser support and microphone permission)",
+  "ja": "タイトルを音声入力（ブラウザの対応とマイクの許可が必要）",
+  "zh_display": "語音輸入標題（需瀏覽器支援並允許麥克風）"
+ },
+ {
+  "zh": "進階設定與 AI 工具（選填）",
+  "en": "Advanced settings and AI tools (optional)",
+  "ja": "詳細設定と AI ツール（任意）",
+  "zh_display": "進階設定與 AI 工具（選填）"
+ },
+ {
+  "zh": "作者、儲存狀態、修訂紀錄與 AI 文字輔助。一般發文可直接略過。",
+  "en": "Author, publishing status, revisions and AI writing help. Skip this for ordinary posts.",
+  "ja": "作成者、公開状態、改訂履歴、AI による文章支援。通常の投稿では省略できます。",
+  "zh_display": "作者、儲存狀態、修訂紀錄與 AI 文字輔助。一般發文可直接略過。"
+ },
+ {
+  "zh": "Forum 權限",
+  "en": "Notebook access",
+  "ja": "実験ノートの権限",
+  "zh_display": "筆記本權限"
+ },
+ {
+  "zh": "選擇可加入的 Forum，需要管理該 Forum 時再勾選 leader。父 Forum 權限會套用到子 Forum。",
+  "en": "Choose the notebooks this member can join; also tick Project Leader to let them manage a notebook. Access to a parent notebook applies to its sub-notebooks.",
+  "ja": "参加できる実験ノートを選択します。管理も任せる場合はプロジェクトリーダーにもチェックを入れてください。親ノートの権限は子ノートにも適用されます。",
+  "zh_display": "選擇可加入的筆記本；需要管理該筆記本時再勾選計畫主持人。上層筆記本的權限會套用到其下的子筆記本。"
+ },
+ {
+  "zh": "搜尋 Forum",
+  "en": "Search notebooks",
+  "ja": "実験ノートを検索",
+  "zh_display": "搜尋筆記本"
+ },
+ {
+  "zh": "輸入名稱篩選",
+  "en": "Filter by name",
+  "ja": "名前で絞り込み",
+  "zh_display": "輸入名稱篩選"
+ },
+ {
+  "zh": "可加入的 Forum",
+  "en": "Notebooks available",
+  "ja": "参加できる実験ノート",
+  "zh_display": "可加入的筆記本"
+ },
+ {
+  "zh": "@forum 的 Forum leader",
+  "en": "Project Leader of @forum",
+  "ja": "@forum のプロジェクトリーダー",
+  "zh_display": "@forum 的計畫主持人"
+ },
+ {
+  "zh": "已儲存 Forum 權限。",
+  "en": "Notebook access saved.",
+  "ja": "実験ノートの権限を保存しました。",
+  "zh_display": "已儲存筆記本權限。"
+ }
+]

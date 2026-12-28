@@ -422,10 +422,18 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
       ],
     ];
 
-    // Check if we need to delete some items first.
-    $this->deleteIndexItems($configuration, $index, array_values(array_map(function ($item) {
-      return $item->getId();
-    }, $items)));
+    // Check if we need to delete some items first. Items in
+    // $skipDeleteItemIds are being indexed in chunk slices across several
+    // batches (see SearchApiAiSearchBackend::indexItemsWithChunkSlicing());
+    // deleting them here erased every earlier slice, so long notes kept only
+    // their last 10 chunks. Mirrors AiVdbProviderClientBase::indexItems().
+    $delete_ids = array_values(array_diff(
+      array_map(fn($item) => $item->getId(), $items),
+      $this->skipDeleteItemIds,
+    ));
+    if (!empty($delete_ids)) {
+      $this->deleteIndexItems($configuration, $index, $delete_ids);
+    }
 
     /** @var \Drupal\search_api\Item\ItemInterface $item */
     foreach ($items as $item) {
@@ -595,45 +603,81 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
       return [];
     }
 
-    // Stream vectors in primary-key batches of 1000 to keep PDO buffered memory < 15MB.
+    // Score every vector the user may see. The binary cache (float32, built
+    // once per index change) replaces decoding ~16 KB of JSON per vector,
+    // which took ~28 s per search for 22k vectors. Falls back to the JSON scan
+    // when the cache cannot be built.
     $candidates = [];
-    $last_id = 0;
-    $batch_size = 1000;
-    while (TRUE) {
-      $batch_query = "SELECT v.id, v.normalized_vector FROM {{$table_name}} v WHERE v.id > :last_id ORDER BY v.id ASC LIMIT {$batch_size}";
-      $stmt = $connection->query($batch_query, [':last_id' => $last_id]);
-      $has_rows = FALSE;
-      while ($row = $stmt->fetchAssoc()) {
-        $has_rows = TRUE;
-        $vdb_id = (int) $row['id'];
-        $last_id = $vdb_id;
-
-        // Strictly skip any vector outside this user's authorized permission scope.
+    // Score against the original query and, for Chinese/Japanese/Korean
+    // queries, an English translation too (most notes are in English); each
+    // vector keeps its best match. See getTranslatedQueryVector().
+    $query_vectors = [array_values($normalized_input)];
+    $translated_vector = $this->getTranslatedQueryVector($query, $backend_config, $dimensions);
+    if ($translated_vector !== NULL) {
+      $query_vectors[] = $translated_vector;
+    }
+    $cache = $this->getVectorCache($table_name, $dimensions);
+    if ($cache !== NULL) {
+      $format = 'g' . $dimensions;
+      $stride = 4 * $dimensions;
+      foreach ($cache['ids'] as $k => $vdb_id) {
         if (is_array($allowed_vdb_ids) && !isset($allowed_vdb_ids[$vdb_id])) {
           continue;
         }
-
-        $vec = json_decode($row['normalized_vector'], TRUE);
-        if (!is_array($vec)) {
-          continue;
+        $vec = unpack($format, $cache['vectors'], $k * $stride);
+        $dot = -1.0;
+        foreach ($query_vectors as $query_vector) {
+          $sim = 0.0;
+          $j = 1;
+          foreach ($query_vector as $val) {
+            $sim += $val * $vec[$j++];
+          }
+          if ($sim > $dot) {
+            $dot = $sim;
+          }
         }
-
-        // Dot product of normalized vectors = Cosine Similarity
-        $dot = 0.0;
-        foreach ($normalized_input as $i => $val) {
-          $dot += $val * ($vec[$i] ?? 0.0);
-        }
-
         if ($dot >= 0.15) {
-          $candidates[] = [
-            'id' => $vdb_id,
-            'similarity' => $dot,
-          ];
+          $candidates[] = ['id' => $vdb_id, 'similarity' => $dot];
         }
       }
-      unset($stmt);
-      if (!$has_rows) {
-        break;
+    }
+    else {
+      $last_id = 0;
+      $batch_size = 1000;
+      while (TRUE) {
+        $batch_query = "SELECT v.id, v.normalized_vector FROM {{$table_name}} v WHERE v.id > :last_id ORDER BY v.id ASC LIMIT {$batch_size}";
+        $stmt = $connection->query($batch_query, [':last_id' => $last_id]);
+        $has_rows = FALSE;
+        while ($row = $stmt->fetchAssoc()) {
+          $has_rows = TRUE;
+          $vdb_id = (int) $row['id'];
+          $last_id = $vdb_id;
+          if (is_array($allowed_vdb_ids) && !isset($allowed_vdb_ids[$vdb_id])) {
+            continue;
+          }
+          $vec = json_decode($row['normalized_vector'], TRUE);
+          if (!is_array($vec)) {
+            continue;
+          }
+          $vec = array_values($vec);
+          $dot = -1.0;
+          foreach ($query_vectors as $query_vector) {
+            $sim = 0.0;
+            foreach ($query_vector as $i => $val) {
+              $sim += $val * ($vec[$i] ?? 0.0);
+            }
+            if ($sim > $dot) {
+              $dot = $sim;
+            }
+          }
+          if ($dot >= 0.15) {
+            $candidates[] = ['id' => $vdb_id, 'similarity' => $dot];
+          }
+        }
+        unset($stmt);
+        if (!$has_rows) {
+          break;
+        }
       }
     }
 
@@ -641,7 +685,11 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
     usort($candidates, function($a, $b) {
         return $b['similarity'] <=> $a['similarity'];
     });
-    $candidates = array_slice($candidates, 0, 40);
+    // Honour $offset: the AI Search backend pages through results when it
+    // needs more distinct entities. Ignoring it returned the same window on
+    // every retry, so the backend kept re-running the full scan up to its
+    // retry limit.
+    $candidates = array_slice($candidates, max(0, $offset), 40);
     
     // Retrieve top results that the current user has access to.
     $results = [];
@@ -996,6 +1044,280 @@ class MysqlProvider extends AiVdbProviderClientBase implements ContainerFactoryP
     }
 
     return $allowed_vdb_ids;
+  }
+
+  /**
+   * Embeds an English translation of a Chinese/Japanese/Korean query.
+   *
+   * Lab notes are mostly English, and bge-m3 maps e.g. ハタ or 石斑魚 poorly
+   * onto "grouper". The translation only adds a second query vector; the
+   * original query is always scored too, so a bad or missing translation
+   * cannot hide results the original would have found.
+   *
+   * Settings (config eln_ai_config.rag, all optional):
+   *   query_translation: FALSE disables this.
+   *   translation_model: Ollama model, default gemma3-eln-mt:27b
+   *     (gemma3:27b with a 2K context, created on the Ollama host).
+   *   translation_timeout: seconds, default 15.
+   *   translation_keep_alive: how long Ollama keeps the model loaded, default
+   *     2h. \Drupal\eln_ai_config\EventSubscriber\OllamaWarmup refreshes it
+   *     while the site is in use.
+   *
+   * @return float[]|null
+   *   Normalized vector (0-indexed), or NULL when not applicable or on error.
+   */
+  protected function getTranslatedQueryVector(QueryInterface $query, array $backend_config, int $dimensions): ?array {
+    static $memo = [];
+    $keys = $query->getOriginalKeys();
+    if (is_array($keys)) {
+      $keys = implode(' ', array_filter($keys, fn($v, $k) => is_string($v) && !str_starts_with((string) $k, '#'), ARRAY_FILTER_USE_BOTH));
+    }
+    $keys = trim((string) $keys);
+    if ($keys === '' || !preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/u', $keys)) {
+      return NULL;
+    }
+    $settings = \Drupal::config('eln_ai_config.rag');
+    if ($settings->get('query_translation') === FALSE) {
+      return NULL;
+    }
+    $engine = (string) ($backend_config['embeddings_engine'] ?? '');
+    if (!str_contains($engine, '__')) {
+      return NULL;
+    }
+    [$embed_provider, $embed_model] = explode('__', $engine, 2);
+    $model = (string) ($settings->get('translation_model') ?: 'gemma3-eln-mt:27b');
+    $memo_key = $model . '|' . $engine . '|' . $keys;
+    if (array_key_exists($memo_key, $memo)) {
+      return $memo[$memo_key];
+    }
+    $memo[$memo_key] = NULL;
+
+    try {
+      $cid = 'ai_vdb_provider_mysql:query_translation:' . hash('sha256', $model . '|' . $keys);
+      $cache = \Drupal::cache()->get($cid);
+      if ($cache) {
+        $english = (string) $cache->data;
+      }
+      else {
+        $ollama = \Drupal::config('ai_provider_ollama.settings');
+        $base = rtrim((string) ($ollama->get('host_name') ?: 'http://127.0.0.1'), '/') . ':' . (int) ($ollama->get('port') ?: 11434);
+        // Native API so keep_alive can hold the translator in VRAM between
+        // searches (a cold load takes ~9 s; a warm translation ~2 s).
+        $response = \Drupal::httpClient()->post($base . '/api/chat', [
+          'json' => [
+            'model' => $model,
+            'stream' => FALSE,
+            'think' => FALSE,
+            'keep_alive' => (string) ($settings->get('translation_keep_alive') ?: '2h'),
+            'options' => ['temperature' => 0, 'num_predict' => 120],
+            'messages' => [
+              ['role' => 'system', 'content' => "Translate the user's search query into concise English for searching a biology lab notebook. Use standard English common names for organisms, and add the scientific genus or an alternative common name when helpful (e.g. 石斑魚/ハタ -> grouper Epinephelus). Output only the English query, nothing else."],
+              ['role' => 'user', 'content' => mb_substr($keys, 0, 500)],
+            ],
+          ],
+          'timeout' => (float) ($settings->get('translation_timeout') ?: 15),
+          'connect_timeout' => 3,
+        ]);
+        $data = json_decode((string) $response->getBody(), TRUE);
+        $english = trim((string) ($data['message']['content'] ?? ''), " \t\n\r\"'`");
+        $english = trim(strtok($english, "\n") ?: '');
+        if ($english === '' || preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/u', $english)) {
+          // Empty or not actually translated; don't retry this query for a day.
+          \Drupal::cache()->set($cid, '', \Drupal::time()->getRequestTime() + 86400);
+          return NULL;
+        }
+        \Drupal::cache()->set($cid, $english, \Drupal::time()->getRequestTime() + 7 * 86400);
+        \Drupal::logger('ai_vdb_provider_mysql')->info('Query translation: @src => @en', ['@src' => $keys, '@en' => $english]);
+      }
+      if ($english === '') {
+        return NULL;
+      }
+
+      $vector = \Drupal::service('ai.provider')->createInstance($embed_provider)
+        ->embeddings($english, $embed_model, ['ai_search', 'query_translation'])
+        ->getNormalized();
+      if (!is_array($vector) || count($vector) !== $dimensions) {
+        return NULL;
+      }
+      $magnitude = sqrt(array_sum(array_map(fn($v) => $v * $v, $vector)));
+      if ($magnitude <= 0) {
+        return NULL;
+      }
+      $memo[$memo_key] = array_map(fn($v) => $v / $magnitude, array_values($vector));
+      return $memo[$memo_key];
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('ai_vdb_provider_mysql')->warning('Query translation skipped: @msg', ['@msg' => $e->getMessage()]);
+      return NULL;
+    }
+  }
+
+  /**
+   * Returns the packed float32 copy of a vector table, rebuilding it if stale.
+   *
+   * Files live in private://ai_vdb_cache (falls back to temporary://):
+   *   <table>.ids  uint32 LE vector ids
+   *   <table>.vec  float32 LE normalized vectors, $dimensions per row
+   *   <table>.json metadata used to detect changes (row count, max id, dims)
+   * Indexing only inserts new rows (new auto-increment ids) and deletes rows,
+   * so (count, max id) changes whenever the table does.
+   *
+   * @return array{ids: int[], vectors: string}|null
+   *   NULL if the cache could not be built (caller falls back to SQL + JSON).
+   */
+  protected function getVectorCache(string $table_name, int $dimensions): ?array {
+    static $memo = [];
+    try {
+      $connection = \Drupal::database();
+      $stats = $connection->query("SELECT COUNT(*) AS n, COALESCE(MAX(id), 0) AS max_id FROM {{$table_name}}")->fetchAssoc();
+      $signature = [
+        'table' => $table_name,
+        'dimensions' => $dimensions,
+        'count' => (int) $stats['n'],
+        'max_id' => (int) $stats['max_id'],
+      ];
+      $key = $table_name . ':' . $dimensions;
+      if (isset($memo[$key]) && $memo[$key]['signature'] === $signature) {
+        return $memo[$key]['data'];
+      }
+
+      $dir = $this->getVectorCacheDirectory();
+      if ($dir === NULL) {
+        return NULL;
+      }
+      $base = $dir . '/' . preg_replace('/[^a-z0-9_]/i', '_', $table_name);
+      $data = $this->readVectorCache($base, $signature);
+      if ($data === NULL) {
+        $lock = \Drupal::lock();
+        $lock_name = 'ai_vdb_mysql_cache:' . $table_name;
+        if (!$lock->acquire($lock_name, 300)) {
+          // Another request is rebuilding; use the slow path this time.
+          return NULL;
+        }
+        try {
+          // It may have been rebuilt while we waited for the lock.
+          $data = $this->readVectorCache($base, $signature) ?? $this->buildVectorCache($base, $table_name, $dimensions, $signature);
+        }
+        finally {
+          $lock->release($lock_name);
+        }
+      }
+      if ($data !== NULL) {
+        $memo = [$key => ['signature' => $signature, 'data' => $data]];
+      }
+      return $data;
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('ai_vdb_provider_mysql')->warning('Vector cache unavailable, using JSON scan: @msg', ['@msg' => $e->getMessage()]);
+      return NULL;
+    }
+  }
+
+  /**
+   * Rebuilds the vector cache for the current vector table (e.g. after reindexing).
+   */
+  public function warmVectorCache(string $collection_name): ?int {
+    $dimensions = (int) ($this->getBackendConfig($collection_name)['embeddings_engine_configuration']['dimensions'] ?? 0);
+    if ($dimensions <= 0) {
+      return NULL;
+    }
+    $table_name = $this->getClient()->getVectorTable($collection_name, $dimensions)->getVectorTableName();
+    $cache = $this->getVectorCache($table_name, $dimensions);
+    return $cache === NULL ? NULL : count($cache['ids']);
+  }
+
+  /**
+   * Directory for vector cache files, or NULL if none is writable.
+   */
+  protected function getVectorCacheDirectory(): ?string {
+    $file_system = \Drupal::service('file_system');
+    foreach (['private://ai_vdb_cache', 'temporary://ai_vdb_cache'] as $uri) {
+      try {
+        if ($file_system->prepareDirectory($uri, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS)) {
+          $real = $file_system->realpath($uri);
+          if ($real) {
+            return $real;
+          }
+        }
+      }
+      catch (\Throwable $e) {
+        // Stream wrapper not configured; try the next location.
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Reads cache files if their metadata matches $signature.
+   */
+  protected function readVectorCache(string $base, array $signature): ?array {
+    if (!is_file($base . '.json') || !is_file($base . '.ids') || !is_file($base . '.vec')) {
+      return NULL;
+    }
+    $meta = json_decode((string) file_get_contents($base . '.json'), TRUE);
+    if ($meta !== $signature) {
+      return NULL;
+    }
+    $ids_blob = file_get_contents($base . '.ids');
+    $vectors = file_get_contents($base . '.vec');
+    $count = $signature['count'];
+    if ($ids_blob === FALSE || $vectors === FALSE || strlen($ids_blob) !== 4 * $count || strlen($vectors) !== 4 * $signature['dimensions'] * $count) {
+      return NULL;
+    }
+    return [
+      'ids' => $count ? array_values(unpack('V*', $ids_blob)) : [],
+      'vectors' => $vectors,
+    ];
+  }
+
+  /**
+   * Builds the cache files from the vector table (one slow JSON pass).
+   */
+  protected function buildVectorCache(string $base, string $table_name, int $dimensions, array $signature): ?array {
+    $connection = \Drupal::database();
+    $suffix = '.tmp' . getmypid();
+    $ids_fh = fopen($base . '.ids' . $suffix, 'wb');
+    $vec_fh = fopen($base . '.vec' . $suffix, 'wb');
+    if (!$ids_fh || !$vec_fh) {
+      return NULL;
+    }
+    $ids = [];
+    $last_id = 0;
+    $zero = array_fill(0, $dimensions, 0.0);
+    while (TRUE) {
+      $rows = $connection->query("SELECT v.id, v.normalized_vector FROM {{$table_name}} v WHERE v.id > :last_id ORDER BY v.id ASC LIMIT 1000", [':last_id' => $last_id])->fetchAll();
+      if (!$rows) {
+        break;
+      }
+      foreach ($rows as $row) {
+        $last_id = (int) $row->id;
+        $vec = json_decode($row->normalized_vector, TRUE);
+        if (!is_array($vec)) {
+          $vec = $zero;
+        }
+        $vec = array_slice(array_values($vec) + $zero, 0, $dimensions);
+        fwrite($ids_fh, pack('V', $last_id));
+        fwrite($vec_fh, pack('g*', ...$vec));
+        $ids[] = $last_id;
+      }
+    }
+    fclose($ids_fh);
+    fclose($vec_fh);
+    if (count($ids) !== $signature['count'] || ($ids && end($ids) !== $signature['max_id'])) {
+      // The table changed while we were reading it; try again next search.
+      @unlink($base . '.ids' . $suffix);
+      @unlink($base . '.vec' . $suffix);
+      return NULL;
+    }
+    rename($base . '.ids' . $suffix, $base . '.ids');
+    rename($base . '.vec' . $suffix, $base . '.vec');
+    file_put_contents($base . '.json' . $suffix, json_encode($signature));
+    rename($base . '.json' . $suffix, $base . '.json');
+    \Drupal::logger('ai_vdb_provider_mysql')->info('Rebuilt vector cache for @table (@n vectors).', ['@table' => $table_name, '@n' => count($ids)]);
+    return [
+      'ids' => $ids,
+      'vectors' => (string) file_get_contents($base . '.vec'),
+    ];
   }
 
   /**

@@ -19,9 +19,9 @@
           const label = document.createElement('summary');
           const select = wrapper.querySelector('select');
           const updateLabel = () => {
-            label.textContent = select ? Drupal.t('文字格式：@format', {
+            label.textContent = select ? Drupal.t('Text format: @format', {
               '@format': select.options[select.selectedIndex]?.textContent || ''
-            }) : Drupal.t('文字格式說明');
+            }) : Drupal.t('About text formats');
           };
           updateLabel();
           select?.addEventListener('change', updateLabel);
@@ -33,7 +33,7 @@
         window.requestAnimationFrame(() => {
           const mic = form.querySelector('.field--name-title .speech-to-text-icon');
           if (mic) {
-            const label = Drupal.t('語音輸入標題（需瀏覽器支援並允許麥克風）');
+            const label = Drupal.t('Dictate the title (needs browser support and microphone permission)');
             mic.setAttribute('role', 'button');
             mic.setAttribute('aria-label', label);
             mic.title = label;
@@ -56,10 +56,10 @@
         const details = document.createElement('details');
         details.className = 'eln-forum-advanced';
         const summary = document.createElement('summary');
-        summary.textContent = Drupal.t('進階設定與 AI 工具（選填）');
+        summary.textContent = Drupal.t('Advanced settings and AI tools (optional)');
         const hint = document.createElement('p');
         hint.className = 'eln-forum-advanced__hint';
-        hint.textContent = Drupal.t('作者、儲存狀態、修訂紀錄與 AI 文字輔助。一般發文可直接略過。');
+        hint.textContent = Drupal.t('Author, publishing status, revisions and AI writing help. Skip this for ordinary posts.');
         details.append(summary, hint);
         advanced.before(details);
         details.append(advanced);

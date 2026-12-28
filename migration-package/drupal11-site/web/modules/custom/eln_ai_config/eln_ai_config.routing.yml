@@ -12,7 +12,7 @@ eln_ai_config.quick_setup:
   path: '/admin/eln-quick-setup'
   defaults:
     _form: '\Drupal\eln_ai_config\Form\ElnQuickSetupForm'
-    _title: 'AiELN 快速設定與管理中心'
+    _title: 'AiELN Quick Setup & Management Center'
   requirements:
     _permission: 'administer site configuration'
   options:
@@ -50,3 +50,122 @@ eln_ai_config.sandbox_analyze:
   methods: [POST]
   requirements:
     _user_is_logged_in: 'TRUE'
+
+eln_ai_config.system_updates:
+  path: '/admin/eln-system-updates'
+  defaults:
+    _form: '\Drupal\eln_ai_config\Form\ElnSystemUpdatesForm'
+    _title: 'AiELN system updates'
+  requirements:
+    _custom_access: '\Drupal\eln_ai_config\Form\ElnSystemUpdatesForm::access'
+  options:
+    _admin_route: FALSE
+
+eln_ai_config.inventory:
+  path: '/inventory'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\InventoryController::overview'
+    _title: 'Assets & supplies'
+  requirements:
+    _custom_access: '\Drupal\eln_ai_config\Access\InventoryAccess::overview'
+
+eln_ai_config.inventory_property:
+  path: '/property-management'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\InventoryController::listing'
+    _title: 'Asset search'
+    inventory_type: 'property'
+  requirements:
+    _custom_access: '\Drupal\eln_ai_config\Access\InventoryAccess::listing'
+
+eln_ai_config.inventory_supplies:
+  path: '/supplies-management'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\InventoryController::listing'
+    _title: 'Supply search'
+    inventory_type: 'supplies'
+  requirements:
+    _custom_access: '\Drupal\eln_ai_config\Access\InventoryAccess::listing'
+
+eln_ai_config.online_help:
+  path: '/help'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\OnlineHelpController::guide'
+    _title: 'Online Help'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+eln_ai_config.chat_threads_list:
+  path: '/api/eln/chat/threads'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\ChatThreadsController::listThreads'
+  methods: [GET]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access deepchat api'
+  options:
+    no_cache: TRUE
+
+eln_ai_config.chat_threads_new:
+  path: '/api/eln/chat/threads/new'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\ChatThreadsController::newThread'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access deepchat api'
+  options:
+    no_cache: TRUE
+
+eln_ai_config.chat_threads_switch:
+  path: '/api/eln/chat/threads/switch'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\ChatThreadsController::switchThread'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access deepchat api'
+  options:
+    no_cache: TRUE
+
+eln_ai_config.chat_threads_delete:
+  path: '/api/eln/chat/threads/delete'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\ChatThreadsController::deleteThread'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access deepchat api'
+  options:
+    no_cache: TRUE
+
+eln_ai_config.session_ping:
+  path: '/api/eln/session/ping'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\SessionActivityController::ping'
+  methods: [POST]
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
+
+eln_ai_config.session_autologout:
+  path: '/api/eln/session/autologout'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\SessionActivityController::autoLogout'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+eln_ai_config.set_language:
+  path: '/eln/language/{langcode}'
+  defaults:
+    _controller: '\Drupal\eln_ai_config\Controller\LanguagePreferenceController::set'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _csrf_token: 'TRUE'
+    langcode: '[a-z]{2}(-[a-z]+)?'
+  options:
+    no_cache: TRUE

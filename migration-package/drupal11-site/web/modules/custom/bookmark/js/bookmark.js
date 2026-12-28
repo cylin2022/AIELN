@@ -433,7 +433,7 @@
     const countEl = folderEl.querySelector('.folder-count');
     const cards = folderEl.querySelectorAll('.bookmark-card');
     if (countEl) {
-      countEl.textContent = cards.length + ' ' + (cards.length === 1 ? 'item' : 'items');
+      countEl.textContent = cards.length + ' ' + (cards.length === 1 ? Drupal.t('item') : Drupal.t('items'));
     }
     const container = folderEl.querySelector('.folder-bookmarks');
     if (container) {

@@ -1,0 +1,162 @@
+[
+ {
+  "zh": "已選取文字：",
+  "en": "Selected text:",
+  "ja": "選択したテキスト："
+ },
+ {
+  "zh": "尚無可插入的 AI 回覆內容",
+  "en": "No AI reply to insert yet",
+  "ja": "挿入できる AI の回答はまだありません"
+ },
+ {
+  "zh": "正在將圖表轉換並插入編輯器...",
+  "en": "Converting the chart and inserting it into the editor...",
+  "ja": "グラフを変換してエディターに挿入しています..."
+ },
+ {
+  "zh": "已將 AI 回覆插入至 ELN 編輯器",
+  "en": "AI reply inserted into the ELN editor",
+  "ja": "AI の回答を ELN エディターに挿入しました"
+ },
+ {
+  "zh": "已將 AI 回覆插入至表單欄位",
+  "en": "AI reply inserted into the form field",
+  "ja": "AI の回答をフォーム欄に挿入しました"
+ },
+ {
+  "zh": "目前頁面無開啟編輯器，已自動複製 AI 回覆至剪貼簿",
+  "en": "No editor is open on this page; the AI reply was copied to the clipboard",
+  "ja": "このページにはエディターが開いていないため、AI の回答をクリップボードにコピーしました"
+ },
+ {
+  "zh": "詢問 AI",
+  "en": "Ask AI",
+  "ja": "AI に質問"
+ },
+ {
+  "zh": "引用選取文字並向 AI 提問",
+  "en": "Quote the selected text and ask the AI",
+  "ja": "選択したテキストを引用して AI に質問します"
+ },
+ {
+  "zh": "已引用選取文字，請在 AI 視窗輸入問題",
+  "en": "Selected text quoted; type your question in the AI window",
+  "ja": "選択したテキストを引用しました。AI ウィンドウに質問を入力してください"
+ },
+ {
+  "zh": "摘要",
+  "en": "Summarise",
+  "ja": "要約"
+ },
+ {
+  "zh": "請 AI 摘要選取的實驗內容",
+  "en": "Ask the AI to summarise the selected content",
+  "ja": "選択した実験内容を AI に要約してもらいます"
+ },
+ {
+  "zh": "解釋/分析",
+  "en": "Explain / analyse",
+  "ja": "解説・分析"
+ },
+ {
+  "zh": "請 AI 解釋或分析選取的內容",
+  "en": "Ask the AI to explain or analyse the selection",
+  "ja": "選択した内容を AI に解説・分析してもらいます"
+ },
+ {
+  "zh": "潤飾/翻譯",
+  "en": "Polish / translate",
+  "ja": "推敲・翻訳"
+ },
+ {
+  "zh": "請 AI 潤飾這段實驗紀錄或翻譯",
+  "en": "Ask the AI to polish or translate this record",
+  "ja": "この実験記録を AI に推敲または翻訳してもらいます"
+ },
+ {
+  "zh": "已開啟「連結本頁 ELN 內容」，AI 將自動讀取目前頁面",
+  "en": "“Link this page” is on; the AI will read the current page",
+  "ja": "「このページを連携」がオンです。AI が現在のページを読み取ります"
+ },
+ {
+  "zh": "已關閉自動連結本頁內容",
+  "en": "Page linking is off",
+  "ja": "ページ連携をオフにしました"
+ },
+ {
+  "zh": "已重設 AI 視窗位置與大小",
+  "en": "AI window position and size reset",
+  "ja": "AI ウィンドウの位置とサイズをリセットしました"
+ },
+ {
+  "zh": "請先選擇一個 CSV 或 TSV 檔案",
+  "en": "Choose a CSV or TSV file first",
+  "ja": "先に CSV または TSV ファイルを選択してください"
+ },
+ {
+  "zh": "CSV 檔案大小不得超過 5MB",
+  "en": "The CSV file must be 5 MB or smaller",
+  "ja": "CSV ファイルは 5 MB 以下にしてください"
+ },
+ {
+  "zh": "CSV 沙盒統計分析與圖表已完成！",
+  "en": "CSV sandbox analysis and chart complete!",
+  "ja": "CSV サンドボックスでの統計解析とグラフ作成が完了しました！"
+ },
+ {
+  "zh": "開啟小星 AI 助手",
+  "en": "Open the Little Star AI assistant",
+  "ja": "AI アシスタント「リトルスター」を開く"
+ },
+ {
+  "zh": "小星 👽 — AiELN 小外星人智慧助手（點擊開啟對話，按住可拖曳）",
+  "en": "Little Star 👽 — AiELN’s little alien lab assistant (click to chat, hold to drag)",
+  "ja": "リトルスター 👽 — AiELN の小さな宇宙人ラボアシスタント（クリックで会話、長押しでドラッグ）"
+ },
+ {
+  "zh": "已複製 AI 回覆內容",
+  "en": "AI reply copied",
+  "ja": "AI の回答をコピーしました"
+ },
+ {
+  "zh": "小星",
+  "en": "Little Star",
+  "ja": "リトルスター"
+ },
+ {
+  "zh": "連結本頁內容",
+  "en": "Link this page",
+  "ja": "このページを連携"
+ },
+ {
+  "zh": "摘要本頁",
+  "en": "Summarise page",
+  "ja": "ページを要約"
+ },
+ {
+  "zh": "分析實驗",
+  "en": "Analyse experiment",
+  "ja": "実験を分析"
+ },
+ {
+  "zh": "CSV 沙盒分析",
+  "en": "CSV sandbox analysis",
+  "ja": "CSV サンドボックス解析"
+ },
+ {
+  "zh": "插入編輯器",
+  "en": "Insert into editor",
+  "ja": "エディターに挿入"
+ },
+ {
+  "zh": "嗨！我是小星",
+  "en": "Hi! I’m Little Star",
+  "ja": "こんにちは！リトルスターです"
+ },
+ {
+  "zh": "我是您的 AiELN 小外星人實驗室助手！您可以任意拖曳此視窗、選取頁面上的實驗文字向我提問，或將我的回覆直接插入編輯器。",
+  "en": "I’m your AiELN little alien lab assistant! Drag this window anywhere, select experiment text on the page to ask me about it, or insert my replies straight into the editor.",
+  "ja": "AiELN の小さな宇宙人ラボアシスタントです！このウィンドウは自由にドラッグできます。ページ上の実験テキストを選択して質問したり、回答をそのままエディターに挿入したりできます。"
+ }
+]

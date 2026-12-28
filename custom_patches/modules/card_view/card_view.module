@@ -13,6 +13,37 @@ function card_view_page_attachments(array &$attachments) {
 }
 
 /**
+ * Implements hook_preprocess_html().
+ */
+function card_view_preprocess_html(&$variables) {
+  if (\Drupal::routeMatch()->getRouteName() === 'forum.index') {
+    $variables['attributes']['class'][] = 'eln-notebook-index';
+  }
+}
+
+/**
+ * Implements hook_preprocess_block().
+ *
+ * The index's create action is rendered once inside the notebook toolbar.
+ * Keep the original action when no accessible notebook toolbar can be shown.
+ */
+function card_view_preprocess_block(&$variables) {
+  if (\Drupal::routeMatch()->getRouteName() !== 'forum.index'
+    || ($variables['plugin_id'] ?? '') !== 'system_main_block'
+    || !isset($variables['content']['action'])) {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  foreach ($variables['content']['forum']['#forums'] ?? [] as $forum) {
+    if ($forum instanceof \Drupal\taxonomy\TermInterface && $forum->access('view', $account)
+      && (!function_exists('forum_access_control_user_can_view_forum_term') || forum_access_control_user_can_view_forum_term($forum, $account))) {
+      $variables['content']['action']['#access'] = FALSE;
+      break;
+    }
+  }
+}
+
+/**
  * Implements hook_theme().
  */
 function card_view_theme() {
@@ -97,11 +128,15 @@ function card_view_theme_registry_alter(&$theme_registry) {
  * Implements hook_preprocess_forum_list().
  *
  * Organizes forums into a Gemini Notebook / NotebookLM layout:
- * - Featured top 5 notebooks as rich visual banner cards.
- * - All recently active notebooks as clean 5-column pastel cards with 3D icons.
+ * Render each accessible notebook once and mark the 15 most recently active.
+ * Collections and notebooks without activity are excluded from that subset.
  */
 function card_view_preprocess_forum_list(&$variables) {
   $account = \Drupal::currentUser();
+  $variables['compact_index'] = \Drupal::routeMatch()->getRouteName() === 'forum.index';
+  $variables['can_add_post'] = \Drupal::entityTypeManager()->getAccessControlHandler('node')->createAccess('forum', $account);
+  $variables['add_post_url'] = \Drupal\Core\Url::fromRoute('node.add', ['node_type' => 'forum'])->toString();
+  $variables['#cache']['contexts'][] = 'route';
   $variables['#cache']['contexts'][] = 'user';
   $variables['#cache']['contexts'][] = 'user.roles';
   $variables['is_admin'] = ($account->id() == 1 || in_array('administrator', $account->getRoles(), TRUE) || $account->hasPermission('administer site configuration'));
@@ -114,7 +149,7 @@ function card_view_preprocess_forum_list(&$variables) {
     'institution' => $lab_cfg->get('institution') ?: '',
     'pi_name' => $lab_cfg->get('pi_name') ?: '',
     'brief' => $lab_cfg->get('brief') ?: '',
-    'show_brief' => $lab_cfg->get('show_brief_on_forum') ?? TRUE,
+    'show_brief' => $lab_cfg->get('show_brief_on_forum') ?? FALSE,
   ];
 
   if (empty($variables['forums'])) {
@@ -163,7 +198,7 @@ function card_view_preprocess_forum_list(&$variables) {
       : 0;
     $forum->formatted_date = $last_ts > 0
       ? date('M j, Y', $last_ts)
-      : date('M j, Y');
+      : t('No activity yet');
   }
 
   uasort($forums, function ($a, $b) {
@@ -179,6 +214,15 @@ function card_view_preprocess_forum_list(&$variables) {
     }
     return strcasecmp($a->label(), $b->label());
   });
+
+  $recent_count = 0;
+  foreach ($forums as $forum) {
+    $active = !empty($forum->last_post) && !empty($forum->last_post->created);
+    $forum->is_recent = !$forum->is_container && $active && $recent_count < 15;
+    if ($forum->is_recent) {
+      $recent_count++;
+    }
+  }
 
   $idx = 0;
   foreach ($forums as $forum) {
@@ -201,17 +245,17 @@ function card_view_forum_topic_icon(string $label, bool $is_container = FALSE): 
   }
   $label = mb_strtolower($label);
   $patterns = [
-    'ai' => '/deep learning|machine learning|artificial intelligence|neural|\bai\b|神經網路|模型/u',
-    'aquatic' => '/betl?fish|fish|aquatic|aquaculture|marine|zebrafish|水產|魚/u',
-    'microbiome' => '/microbi|gut|bacter|probiotic|metagenom|微生物|菌/u',
-    'cells' => '/single[ -]?cell|stem cell|regenerat|cell omics|cytometry|細胞|發炎/u',
-    'career' => '/intern|career|job|training|fellowship|student|實習/u',
-    'meeting' => '/lab meeting|journal club|seminar|symposium|meeting|biojapan|大會|會議/u',
-    'notebook' => '/\beln\b|electronic lab|lab(oratory)? notebook|筆記/u',
-    'media' => '/photo|image|imaging|survey|cognition|maker|影像/u',
-    'aging' => '/geront|aging|ageing|elder|senior|gabola|老化/u',
-    'genomics' => '/genom|rna|dna|sequenc|transcript|omics|nanofibril|peptid|基因|多體學|抗菌肽/u',
-    'clinical' => '/clinic|patient|medicine|disease|cancer|oncology|therapy|癌|臨床|醫療/u',
+    'ai' => '/deep learning|machine learning|artificial intelligence|neural|\bai\b|神經網路|模型|ニューラル|機械学習/u',
+    'aquatic' => '/betl?fish|fish|aquatic|aquaculture|marine|zebrafish|水產|魚|水産|養殖/u',
+    'microbiome' => '/microbi|gut|bacter|probiotic|metagenom|微生物|菌|細菌|マイクロバイオーム|腸内/u',
+    'cells' => '/single[ -]?cell|stem cell|regenerat|cell omics|cytometry|細胞|發炎|幹細胞|再生|シングルセル|炎症/u',
+    'career' => '/intern|career|job|training|fellowship|student|實習|インターン/u',
+    'meeting' => '/lab meeting|journal club|seminar|symposium|meeting|biojapan|大會|會議|会議|学会/u',
+    'notebook' => '/\beln\b|electronic lab|lab(oratory)? notebook|筆記|ノート/u',
+    'media' => '/photo|image|imaging|survey|cognition|maker|影像|画像/u',
+    'aging' => '/geront|aging|ageing|elder|senior|gabola|老化|加齢/u',
+    'genomics' => '/genom|rna|dna|sequenc|transcript|omics|nanofibril|peptid|基因|多體學|抗菌肽|ゲノム|遺伝子/u',
+    'clinical' => '/clinic|patient|medicine|disease|cancer|oncology|therapy|癌|臨床|醫療|がん|医療/u',
   ];
   foreach ($patterns as $icon => $pattern) {
     if (preg_match($pattern, $label)) {

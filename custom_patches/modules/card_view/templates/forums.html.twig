@@ -17,18 +17,18 @@
         <div class="forum-topics-header gn-section-header">
           <div class="gn-section-title-wrap">
             <h2 class="gn-section-title card-section-title">
-              Lab Notes &amp; Sources ({{ topics_cards|length }})
+              {{ 'Lab notes & sources'|t }} ({{ topics_cards|length }})
             </h2>
           </div>
 
           <div class="gn-topbar-right">
             <div class="gn-search-box">
               <span class="gn-search-icon" aria-hidden="true">🔍</span>
-              <input type="search" class="gn-search-input" placeholder="Filter notes..." data-gn-search />
+              <input type="search" class="gn-search-input" placeholder="{{ 'Filter notes…'|t }}" data-gn-search />
             </div>
-            <div class="gn-view-toggle" role="group" aria-label="View Mode">
-              <button type="button" class="gn-view-btn is-active" data-gn-set-view="grid" title="Grid view">⊞</button>
-              <button type="button" class="gn-view-btn" data-gn-set-view="list" title="List view">☰</button>
+            <div class="gn-view-toggle" role="group" aria-label="{{ 'View mode'|t }}">
+              <button type="button" class="gn-view-btn is-active" data-gn-set-view="grid" title="{{ 'Card view'|t }}" aria-label="{{ 'Card view'|t }}">⊞</button>
+              <button type="button" class="gn-view-btn" data-gn-set-view="list" title="{{ 'List view'|t }}" aria-label="{{ 'List view'|t }}">☰</button>
             </div>
           </div>
         </div>
@@ -44,10 +44,10 @@
                   <span class="gn-notebook-emoji" aria-hidden="true">{{ topic.emoji|default('🧪') }}</span>
                   <div class="topic-card-status">
                     {% if topic.sticky %}
-                      <span class="card-sticky-badge">📌 Sticky</span>
+                      <span class="card-sticky-badge">📌 {{ 'Pinned'|t }}</span>
                     {% endif %}
                     {% if topic.new_replies %}
-                      <span class="card-new-badge">{{ topic.new_replies }} new</span>
+                      {% set new_count = topic.new_replies %}<span class="card-new-badge">{% trans %}1 new{% plural new_count %}@count new{% endtrans %}</span>
                     {% endif %}
                     <span class="gn-notebook-dots" aria-hidden="true">⋮</span>
                   </div>
@@ -63,7 +63,7 @@
                     <span>·</span>
                     <span>{{ topic.author }}</span>
                     <span>·</span>
-                    <span>{{ topic.comment_count ?? 0 }} replies</span>
+                    {% set reply_count = topic.comment_count ?? 0 %}<span>{% trans %}1 reply{% plural reply_count %}@count replies{% endtrans %}</span>
                   </div>
                 </div>
               </a>
@@ -74,7 +74,7 @@
     {% elseif topics %}
       <div class="forum-topics-section">
         <div class="forum-topics-header gn-section-header">
-          <h2 class="gn-section-title">Lab Notes</h2>
+          <h2 class="gn-section-title">{{ 'Lab notes'|t }}</h2>
         </div>
         <div class="topics-wrapper">
           {{ topics }}
@@ -85,8 +85,8 @@
     {% if not forums and topics_cards is empty and not topics %}
       <div class="forum-empty-message">
         <div class="empty-icon">📭</div>
-        <p>No lab notes found in this notebook.</p>
-        <p><a href="/node/add/forum" class="gn-add-notebook-btn"><span>＋</span> Create First Note</a></p>
+        <p>{{ 'No lab notes in this notebook yet.'|t }}</p>
+        <p><a href="/node/add/forum" class="gn-add-notebook-btn"><span>＋</span> {{ 'Create the first note'|t }}</a></p>
       </div>
     {% endif %}
 
@@ -98,6 +98,6 @@
   </div>
 {% else %}
   <div class="forum-not-configured">
-    <p>Forums are not configured.</p>
+    <p>{{ 'Notebooks are not set up yet.'|t }}</p>
   </div>
 {% endif %}

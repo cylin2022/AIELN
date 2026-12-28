@@ -25,23 +25,70 @@
   };
 
   function navigationIcon(path) {
-    if (/recent-posts/.test(path)) return 'recent';
-    if (/forum/.test(path)) return 'forum';
-    if (/calendar/.test(path)) return 'calendar';
-    if (/messages/.test(path)) return 'messages';
-    if (/album/.test(path)) return 'album';
-    if (/help/.test(path)) return 'help';
-    if (/news/.test(path)) return 'news';
-    if (/research/.test(path)) return 'research';
-    if (/members/.test(path)) return 'members';
-    if (/contact/.test(path)) return 'contact';
-    if (/logout/.test(path)) return 'logout';
-    if (/bookmark/.test(path)) return 'bookmark';
-    return path === '/' ? 'home' : 'link';
+    const clean = (path || '').replace(/^\/(?:ja|zh-hant|en)(?=\/|$)/, '') || '/';
+    if (/recent-posts/.test(clean)) return 'recent';
+    if (/forum/.test(clean)) return 'forum';
+    if (/calendar/.test(clean)) return 'calendar';
+    if (/messages/.test(clean)) return 'messages';
+    if (/album/.test(clean)) return 'album';
+    if (/help/.test(clean)) return 'help';
+    if (/news/.test(clean)) return 'news';
+    if (/research/.test(clean)) return 'research';
+    if (/members/.test(clean)) return 'members';
+    if (/contact/.test(clean)) return 'contact';
+    if (/logout/.test(clean)) return 'logout';
+    if (/bookmark/.test(clean)) return 'bookmark';
+    if (/inventory|property|supplies/.test(clean)) return 'research';
+    return clean === '/' ? 'home' : 'link';
   }
 
   Drupal.behaviors.elnNavigationIcons = {
     attach(context) {
+      // Relocate .flag-following out of narrow avatar boxes into inline author row.
+      context.querySelectorAll('.comment__picture .flag-following, .node__author-image .flag-following').forEach((flagEl) => {
+        const commentHeader = flagEl.closest('.comment__header');
+        if (commentHeader) {
+          const authorP = commentHeader.querySelector('.comment__author');
+          if (authorP) {
+            authorP.appendChild(flagEl);
+          }
+        }
+        else {
+          const nodeMeta = flagEl.closest('.node__meta');
+          const authorInfo = nodeMeta && nodeMeta.querySelector('.node__author-info');
+          if (authorInfo) {
+            authorInfo.appendChild(flagEl);
+          }
+        }
+      });
+      context.querySelectorAll('.flag.flag-following a').forEach((a) => {
+        const isUnflag = a.closest('.flag-following')?.classList.contains('action-unflag');
+        const label = isUnflag ? Drupal.t('Unfollow this user') : Drupal.t('Follow this user');
+        a.setAttribute('title', label);
+        a.setAttribute('aria-label', label);
+      });
+      context.querySelectorAll('.comment__permalink a').forEach((a) => {
+        const label = Drupal.t('Direct link (permalink) to this reply');
+        a.setAttribute('title', label);
+        a.setAttribute('aria-label', label);
+      });
+      void Drupal.t('new');
+      once('eln-new-comment-badge', 'mark.new-comment', context).forEach((markEl) => {
+        const syncBadge = () => {
+          const label = Drupal.t('New reply');
+          const tip = Drupal.t('Unread reply since your last visit');
+          if (markEl.getAttribute('title') !== tip) {
+            markEl.setAttribute('title', tip);
+          }
+          if (!markEl.classList.contains('hidden') && markEl.textContent.trim() !== label) {
+            markEl.textContent = label;
+          }
+        };
+        syncBadge();
+        const obs = new MutationObserver(syncBadge);
+        obs.observe(markEl, { attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
+      });
+
       once('eln-navigation-icon', '#primary-menu .nav__menu-item > a', context).forEach((link) => {
         const label = link.querySelector('.menu__url-title');
         if (!label) return;
@@ -116,7 +163,7 @@
 
   /**
    * Admin-Only Quick Setup Menu (⚙️ Quick Setup) in the top header bar.
-   * Deduplicated: only contains the 5 system management sections in English.
+   * System management shortcuts, filtered by the current account access.
    */
   Drupal.behaviors.elnGlobalQuickSettings = {
     attach(context) {
@@ -129,7 +176,7 @@
           if (profileLink && !profileLink.querySelector('.eln-user-avatar-chip')) {
             const img = document.createElement('img');
             img.src = elnUser.avatarUrl;
-            img.alt = elnUser.name || 'Avatar';
+            img.alt = elnUser.name || Drupal.t('Avatar');
             img.className = 'eln-user-avatar-chip';
             img.style.cssText = 'width:20px;height:20px;border-radius:50%;object-fit:cover;flex-shrink:0;';
             profileLink.classList.add('has-custom-avatar');
@@ -142,65 +189,77 @@
           return;
         }
 
+        const qsUrl = Drupal.url('admin/eln-quick-setup');
+        const updUrl = Drupal.url('admin/eln-system-updates');
         const wrapper = document.createElement('div');
         wrapper.className = 'eln-header-quick-setup';
         wrapper.innerHTML = `
-          <button type="button" class="eln-qs-trigger" aria-expanded="false" aria-haspopup="true" title="Quick Setup &amp; Control Center">
+          <button type="button" class="eln-header-quick-setup-btn eln-qs-trigger" aria-expanded="false" aria-haspopup="true" title="${Drupal.checkPlain(Drupal.t('Quick Setup & Management Center'))}">
             <span class="eln-qs-gear" aria-hidden="true">⚙️</span>
-            <span class="eln-qs-trigger-label">Quick Setup</span>
+            <span class="eln-qs-trigger-label">${Drupal.checkPlain(Drupal.t('Quick Setup'))}</span>
           </button>
           <div class="eln-qs-dropdown" role="menu" hidden>
             <div class="eln-qs-dropdown-header">
-              <strong>⚡ Quick Setup</strong>
-              <a href="/admin/eln-quick-setup">Control Center →</a>
+              <strong>⚡ ${Drupal.checkPlain(Drupal.t('Quick Setup'))}</strong>
+              <a href="${qsUrl}">${Drupal.checkPlain(Drupal.t('Open the management center'))} →</a>
             </div>
-            <a href="/admin/eln-quick-setup?section=lab#section-lab" class="eln-qs-menu-item" role="menuitem">
+            <a href="${qsUrl}?section=lab#section-lab" class="eln-qs-menu-item" role="menuitem">
               <span class="eln-qs-item-icon">🏛️</span>
               <div>
-                <strong>1. Lab Basic Information</strong>
-                <small>Site name, tagline &amp; lab brief</small>
+                <strong>1. ${Drupal.checkPlain(Drupal.t('Lab info'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('Site name, tagline & lab brief'))}</small>
               </div>
             </a>
-            <a href="/admin/eln-quick-setup?section=llm#section-llm" class="eln-qs-menu-item" role="menuitem">
+            <a href="${qsUrl}?section=llm#section-llm" class="eln-qs-menu-item" role="menuitem">
               <span class="eln-qs-item-icon">🤖</span>
               <div>
-                <strong>2. LLM Provider &amp; Model</strong>
-                <small>AI provider, model &amp; RAG settings</small>
+                <strong>2. ${Drupal.checkPlain(Drupal.t('AI models'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('AI provider, model & RAG settings'))}</small>
               </div>
             </a>
-            <a href="/admin/eln-quick-setup?section=users#section-users" class="eln-qs-menu-item" role="menuitem">
+            <a href="${qsUrl}?section=users#section-users" class="eln-qs-menu-item" role="menuitem">
               <span class="eln-qs-item-icon">👥</span>
               <div>
-                <strong>3. Users &amp; Privileges</strong>
-                <small>Create user with proper privileges</small>
+                <strong>3. ${Drupal.checkPlain(Drupal.t('Members & permissions'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('Create users with the right permissions'))}</small>
               </div>
             </a>
-            <a href="/admin/eln-quick-setup?section=content#section-content" class="eln-qs-menu-item" role="menuitem">
+            <a href="${qsUrl}?section=content#section-content" class="eln-qs-menu-item" role="menuitem">
               <span class="eln-qs-item-icon">📝</span>
               <div>
-                <strong>4. Content Create / Manage</strong>
-                <small>Create &amp; manage notebooks &amp; notes</small>
+                <strong>4. ${Drupal.checkPlain(Drupal.t('Notebooks & content'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('Create & manage notebooks and records'))}</small>
               </div>
             </a>
-            <a href="/admin/eln-quick-setup?section=backup#section-backup" class="eln-qs-menu-item" role="menuitem">
+            <a href="${qsUrl}?section=backup#section-backup" class="eln-qs-menu-item" role="menuitem">
               <span class="eln-qs-item-icon">💾</span>
               <div>
-                <strong>5. Backup / Restore / Transfer</strong>
-                <small>Full database &amp; config snapshot</small>
+                <strong>5. ${Drupal.checkPlain(Drupal.t('Backup & restore'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('Full database & configuration snapshot'))}</small>
               </div>
             </a>
-            <a href="/admin/eln-quick-setup?section=mail#section-mail" class="eln-qs-menu-item" role="menuitem">
+            <a href="${qsUrl}?section=mail#section-mail" class="eln-qs-menu-item" role="menuitem">
               <span class="eln-qs-item-icon">📧</span>
               <div>
-                <strong>6. Email / Gmail SMTP</strong>
-                <small>Lab Gmail notification server</small>
+                <strong>6. ${Drupal.checkPlain(Drupal.t('Email notifications'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('Lab Gmail notification server'))}</small>
               </div>
             </a>
+            ${elnUser.canManageUpdates ? `
+            <a href="${updUrl}" class="eln-qs-menu-item" role="menuitem">
+              <span class="eln-qs-item-icon">🔄</span>
+              <div>
+                <strong>7. ${Drupal.checkPlain(Drupal.t('System updates'))}</strong>
+                <small>${Drupal.checkPlain(Drupal.t('Check for updates and version info'))}</small>
+              </div>
+            </a>` : ''}
           </div>
         `;
 
         const trigger = wrapper.querySelector('.eln-qs-trigger');
         const dropdown = wrapper.querySelector('.eln-qs-dropdown');
+        dropdown.style.maxHeight = 'calc(100dvh - 100px)';
+        dropdown.style.overflowY = 'auto';
 
         trigger.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -227,48 +286,49 @@
   Drupal.behaviors.elnGeminiNotebookHub = {
     attach(context) {
       once('eln-gn-hub', '.gn-notebook-hub', context).forEach((hub) => {
-        hub.querySelectorAll('[data-gn-set-view]').forEach((btn) => {
+        const own = (selector) => Array.from(hub.querySelectorAll(selector))
+          .filter((element) => element.closest('.gn-notebook-hub') === hub);
+        own('[data-gn-set-view]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const mode = btn.getAttribute('data-gn-set-view');
             hub.setAttribute('data-gn-view', mode);
-            hub.querySelectorAll('[data-gn-set-view]').forEach((b) => b.classList.toggle('is-active', b === btn));
+            own('[data-gn-set-view]').forEach((b) => {
+              b.classList.toggle('is-active', b === btn);
+              b.setAttribute('aria-pressed', String(b === btn));
+            });
           });
         });
 
-        const featuredSec = hub.querySelector('[data-gn-section="featured"]');
-        hub.querySelectorAll('[data-gn-filter]').forEach((tab) => {
+        const cards = own('[data-gn-item]');
+        const search = own('[data-gn-search]')[0];
+        const empty = own('.gn-filter-empty')[0];
+        let filter = 'all';
+        const applyFilter = () => {
+          const q = (search?.value || '').trim().toLowerCase();
+          let visible = 0;
+          cards.forEach((card) => {
+            const kind = card.getAttribute('data-gn-kind') || 'notebook';
+            const matchesFilter = filter === 'all'
+              || (filter === 'recent' && card.getAttribute('data-gn-recent') === '1')
+              || (filter === 'category' && kind === 'category');
+            const title = (card.getAttribute('data-gn-title') || '').toLowerCase();
+            card.hidden = !(matchesFilter && (!q || title.includes(q)));
+            if (!card.hidden) visible++;
+          });
+          if (empty) empty.hidden = visible > 0;
+        };
+        own('[data-gn-filter]').forEach((tab) => {
           tab.addEventListener('click', () => {
-            const filter = tab.getAttribute('data-gn-filter');
-            hub.querySelectorAll('[data-gn-filter]').forEach((t) => {
+            filter = tab.getAttribute('data-gn-filter');
+            own('[data-gn-filter]').forEach((t) => {
               t.classList.toggle('is-active', t === tab);
-              t.setAttribute('aria-selected', String(t === tab));
+              t.setAttribute('aria-pressed', String(t === tab));
             });
-
-            if (featuredSec) {
-              featuredSec.style.display = (filter === 'recent' || filter === 'category') ? 'none' : '';
-            }
-
-            hub.querySelectorAll('[data-gn-item]').forEach((card) => {
-              const kind = card.getAttribute('data-gn-kind') || 'notebook';
-              if (filter === 'category') {
-                card.style.display = kind === 'category' ? '' : 'none';
-              }
-              else {
-                card.style.display = '';
-              }
-            });
+            applyFilter();
           });
         });
-
-        hub.querySelectorAll('[data-gn-search]').forEach((input) => {
-          input.addEventListener('input', () => {
-            const q = input.value.trim().toLowerCase();
-            hub.querySelectorAll('[data-gn-item]').forEach((card) => {
-              const text = (card.getAttribute('data-gn-title') || card.textContent || '').toLowerCase();
-              card.style.display = (!q || text.includes(q)) ? '' : 'none';
-            });
-          });
-        });
+        if (search) search.addEventListener('input', applyFilter);
+        applyFilter();
       });
     }
   };

@@ -1,0 +1,86 @@
+.eln-forum-permissions p { margin: .5rem 0 1rem; font-size: .9rem; }
+.eln-forum-permissions input[type="search"] { width: 100%; max-width: 30rem; box-sizing: border-box; }
+
+.eln-forum-permissions-scroll {
+  width: 100%;
+  max-inline-size: 44rem;
+  max-height: 26rem;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding: .25rem;
+  border: 1px solid #94a3b8;
+  border-radius: .5rem;
+}
+
+/* Theme table wrappers must not introduce another horizontal scroll area. */
+.eln-forum-permissions-scroll :is(.solo-table-wrapper, .gin-table-scroll-wrapper, .gin-layer-wrapper) {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+.eln-forum-permission-table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; }
+.eln-forum-permission-table th, .eln-forum-permission-table td { padding: .65rem .75rem; vertical-align: middle; box-sizing: border-box; }
+.eln-forum-permission-table th:first-child { text-align: start; }
+.eln-forum-permission-table th:last-child, .eln-forum-permission-table td:last-child { width: 8rem; text-align: center; }
+
+/* Claro/Gin offsets the input to the left of a boolean form item. A zero-margin
+   table item must reset the input as well, or the scroll container clips it. */
+.eln-forum-permission-table .form-item {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: .6rem;
+  min-width: 0;
+  overflow: clip;
+  padding: .35rem;
+  margin: 0 !important;
+}
+.eln-forum-permission-table .form-item::before,
+.eln-forum-permission-table .form-item::after { content: none; }
+.eln-forum-permission-table td:last-child .form-item { justify-content: center; }
+.eln-forum-permission-table input[type="checkbox"] {
+  position: static !important;
+  float: none !important;
+  inset: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  flex: 0 0 auto;
+  accent-color: #0d9488;
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+}
+.eln-forum-permission-table label:not(.visually-hidden) {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Keep screen-reader labels from inheriting a full cell width in Gin. */
+.eln-forum-permission-table label.visually-hidden {
+  width: 1px !important;
+  min-width: 0 !important;
+  max-width: 1px !important;
+  height: 1px !important;
+  max-height: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.eln-forum-permission-table tr[hidden] { display: none !important; }
+.eln-forum-permission-table input:disabled { opacity: .35; }
+.eln-forum-permission-table input:focus-visible { outline: 2px solid #0d9488; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .eln-forum-permission-table th, .eln-forum-permission-table td { padding: .65rem .5rem; }
+  .eln-forum-permission-table th:last-child, .eln-forum-permission-table td:last-child { width: 6rem; }
+}

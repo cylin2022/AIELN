@@ -1,0 +1,6 @@
+view property content:
+  title: 'View assets'
+  description: 'Search the asset list and view asset records; does not include adding, editing or deleting.'
+view supplies content:
+  title: 'View supplies'
+  description: 'Search the supply list and view supply records; does not include adding, editing or deleting.'

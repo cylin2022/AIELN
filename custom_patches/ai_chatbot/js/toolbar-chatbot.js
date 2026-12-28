@@ -115,7 +115,7 @@
         const preview = this.quotedSelection.length > 65
           ? this.quotedSelection.substring(0, 65) + '…'
           : this.quotedSelection;
-        bannerText.textContent = '📌 ' + Drupal.t('已選取文字：') + ' "' + preview + '"';
+        bannerText.textContent = '📌 ' + Drupal.t('Selected text:') + ' "' + preview + '"';
         banner.classList.remove('hidden');
       } else {
         bannerText.textContent = '';
@@ -192,18 +192,73 @@
     },
 
     /**
-     * Insert HTML or text from an AI response into the ELN CKEditor 5 or form field.
+     * Insert HTML or text (including rendered Plotly charts as PNG images)
+     * from an AI response into the ELN CKEditor 5 or form field.
      */
-    insertBubbleIntoEditor: function (bubbleEl) {
+    insertBubbleIntoEditor: async function (bubbleEl) {
       const targetBubble = bubbleEl || getLatestAiBubble();
       if (!targetBubble) {
-        showElnToast(Drupal.t('尚無可插入的 AI 回覆內容'));
+        showElnToast(Drupal.t('No AI reply to insert yet'));
         return;
       }
 
-      const { html, text } = extractCleanMessageFromBubble(targetBubble);
-      if (!text) {
-        showElnToast(Drupal.t('尚無可插入的 AI 回覆內容'));
+      // If this bubble contains one or more rendered Plotly charts, rasterize each
+      // to a permanent PNG image on Drupal so CKEditor 5 preserves the chart cleanly.
+      const liveCharts = Array.from(targetBubble.querySelectorAll('.eln-plotly-chart'));
+      const uploadedChartUrls = [];
+      if (liveCharts.length > 0 && typeof window.Plotly !== 'undefined') {
+        showElnToast('⏳ ' + Drupal.t('Converting the chart and inserting it into the editor...'));
+        for (const chartDiv of liveCharts) {
+          try {
+            const dataUri = await window.Plotly.toImage(chartDiv, {
+              format: 'png',
+              width: 760,
+              height: 420,
+              scale: 2
+            });
+            const resp = await fetch('/api/eln/upload-chart-image', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ image: dataUri })
+            });
+            if (resp.ok) {
+              const json = await resp.json();
+              uploadedChartUrls.push(json.url || dataUri);
+            } else {
+              uploadedChartUrls.push(dataUri);
+            }
+          } catch (err) {
+            console.warn('Plotly toImage/upload failed:', err);
+            uploadedChartUrls.push(null);
+          }
+        }
+      }
+
+      let { html, text } = extractCleanMessageFromBubble(targetBubble);
+      if (uploadedChartUrls.length > 0) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html || '';
+        const wraps = tmp.querySelectorAll('.eln-plotly-wrap');
+        wraps.forEach((wrap, idx) => {
+          const url = uploadedChartUrls[idx];
+          if (url) {
+            const p = document.createElement('p');
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = 'AiELN Plotly Chart';
+            img.setAttribute('width', '560');
+            p.appendChild(img);
+            wrap.replaceWith(p);
+          } else {
+            wrap.remove();
+          }
+        });
+        html = tmp.innerHTML;
+      }
+
+      if (!text && uploadedChartUrls.length === 0) {
+        showElnToast(Drupal.t('No AI reply to insert yet'));
         return;
       }
 
@@ -223,7 +278,7 @@
             editableEl.classList.add('ai-eln-editor-highlight');
             editableEl.focus();
           }
-          showElnToast('✓ ' + Drupal.t('已將 AI 回覆插入至 ELN 編輯器'));
+          showElnToast('✓ ' + Drupal.t('AI reply inserted into the ELN editor'));
           return;
         } catch (err) {
           console.warn('CKEditor 5 insert fallback:', err);
@@ -231,7 +286,7 @@
       }
 
       // Fallback: check if there is a visible textarea in the main content region.
-      const textarea = document.querySelector('#main-container textarea:not([style*="display: none"]), form.node-form textarea:not([style*="display: none"])');
+      const textarea = document.querySelector('#main-container textarea:not([style*="display: none"]), form.node-form textarea:not([style*="display: none"]), form.comment-form textarea:not([style*="display: none"])');
       if (textarea) {
         const start = textarea.selectionStart || textarea.value.length;
         const end = textarea.selectionEnd || textarea.value.length;
@@ -240,7 +295,7 @@
         textarea.value = prefix + (prefix && !prefix.endsWith('\n') ? '\n\n' : '') + text + suffix;
         textarea.focus();
         textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showElnToast('✓ ' + Drupal.t('已將 AI 回覆插入至表單欄位'));
+        showElnToast('✓ ' + Drupal.t('AI reply inserted into the form field'));
         return;
       }
 
@@ -248,7 +303,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text);
       }
-      showElnToast('📋 ' + Drupal.t('目前頁面無開啟編輯器，已自動複製 AI 回覆至剪貼簿'));
+      showElnToast('📋 ' + Drupal.t('No editor is open on this page; the AI reply was copied to the clipboard'));
     },
 
     /**
@@ -295,41 +350,41 @@
 
     const actions = [
       {
-        label: '✨ ' + Drupal.t('詢問 AI'),
-        title: Drupal.t('引用選取文字並向 AI 提問'),
+        label: '✨ ' + Drupal.t('Ask AI'),
+        title: Drupal.t('Quote the selected text and ask the AI'),
         handler: (selText) => {
           Drupal.aiElnBridge.askAiWithContext('', selText, false);
-          showElnToast('📌 ' + Drupal.t('已引用選取文字，請在 AI 視窗輸入問題'));
+          showElnToast('📌 ' + Drupal.t('Selected text quoted; type your question in the AI window'));
         }
       },
       {
-        label: '📝 ' + Drupal.t('摘要'),
-        title: Drupal.t('請 AI 摘要選取的實驗內容'),
+        label: '📝 ' + Drupal.t('Summarise'),
+        title: Drupal.t('Ask the AI to summarise the selected content'),
         handler: (selText) => {
           Drupal.aiElnBridge.askAiWithContext(
-            '請幫我摘要以下選取的 ELN 內容重點：\n\n「' + selText.substring(0, 1500) + '」',
+            Drupal.t('Summarise the key points of the following selected ELN content:') + '\n\n"' + selText.substring(0, 1500) + '"',
             selText,
             true
           );
         }
       },
       {
-        label: '🔬 ' + Drupal.t('解釋/分析'),
-        title: Drupal.t('請 AI 解釋或分析選取的內容'),
+        label: '🔬 ' + Drupal.t('Explain / analyse'),
+        title: Drupal.t('Ask the AI to explain or analyse the selection'),
         handler: (selText) => {
           Drupal.aiElnBridge.askAiWithContext(
-            '請幫我詳細解釋並分析以下選取的 ELN 實驗內容或數據：\n\n「' + selText.substring(0, 1500) + '」',
+            Drupal.t('Explain and analyse the following selected ELN experiment content or data in detail:') + '\n\n"' + selText.substring(0, 1500) + '"',
             selText,
             true
           );
         }
       },
       {
-        label: '✍️ ' + Drupal.t('潤飾/翻譯'),
-        title: Drupal.t('請 AI 潤飾這段實驗紀錄或翻譯'),
+        label: '✍️ ' + Drupal.t('Polish / translate'),
+        title: Drupal.t('Ask the AI to polish or translate this record'),
         handler: (selText) => {
           Drupal.aiElnBridge.askAiWithContext(
-            '請幫我將以下 ELN 實驗紀錄文字進行專業學術潤飾（並提供中英文對照建議）：\n\n「' + selText.substring(0, 1500) + '」',
+            Drupal.t('Polish the following ELN record text into professional academic writing, and suggest a translation where helpful:') + '\n\n"' + selText.substring(0, 1500) + '"',
             selText,
             true
           );
@@ -490,8 +545,26 @@
         };
         updateModeUI();
 
+        // Compute safe top clearance below Drupal / Gin fixed admin toolbars.
+        const getTopSafeOffset = () => {
+          let maxBottom = 0;
+          document.querySelectorAll('#toolbar-bar, .gin-secondary-toolbar, #toolbar-administration .toolbar-bar').forEach((bar) => {
+            const style = window.getComputedStyle(bar);
+            if (style.display === 'none' || style.visibility === 'hidden') return;
+            const r = bar.getBoundingClientRect();
+            if (r.height > 0 && r.top <= 90 && r.bottom > maxBottom && r.bottom < 160) {
+              maxBottom = r.bottom;
+            }
+          });
+          const safe = maxBottom > 0 ? Math.round(maxBottom + 10) : 12;
+          document.documentElement.style.setProperty('--ai-top-safe-offset', safe + 'px');
+          return safe;
+        };
+        getTopSafeOffset();
+
         // Restore saved floating position & dimensions.
         const applySavedGeometry = () => {
+          const minTop = getTopSafeOffset();
           if (!chatBlock || document.body.classList.contains('ai-chatbot-maximized')) {
             return;
           }
@@ -503,14 +576,14 @@
                 chatBlock.style.width = w + 'px';
               }
               if (typeof savedGeo.height === 'number') {
-                const h = Math.max(400, Math.min(window.innerHeight - 20, savedGeo.height));
+                const h = Math.max(380, Math.min(window.innerHeight - minTop - 16, savedGeo.height));
                 chatBlock.style.height = h + 'px';
               }
               if (typeof savedGeo.left === 'number' && typeof savedGeo.top === 'number') {
                 const rectW = chatBlock.offsetWidth || 420;
                 const rectH = chatBlock.offsetHeight || 620;
                 const clampedLeft = Math.max(10, Math.min(window.innerWidth - rectW - 10, savedGeo.left));
-                const clampedTop = Math.max(10, Math.min(window.innerHeight - rectH - 10, savedGeo.top));
+                const clampedTop = Math.max(minTop, Math.min(window.innerHeight - Math.min(rectH, 160) - 10, savedGeo.top));
                 chatBlock.style.left = clampedLeft + 'px';
                 chatBlock.style.top = clampedTop + 'px';
                 chatBlock.style.right = 'auto';
@@ -595,24 +668,208 @@
           syncChip.classList.toggle('is-active', Drupal.aiElnBridge.pageSyncEnabled);
         }
 
+        // Multi-conversation History & Memory Manager
+        let threadsCsrf = (window.drupalSettings && window.drupalSettings.ai_deepchat && window.drupalSettings.ai_deepchat.threads_csrf) || '';
+        const historyPanel = $chatContainer.querySelector('[data-eln-history-panel]');
+        const historyList = $chatContainer.querySelector('[data-eln-history-list]');
+        const historyNewBtn = $chatContainer.querySelector('[data-eln-history-new]');
+        const historyCloseBtn = $chatContainer.querySelector('[data-eln-history-close]');
+        const historyToggleBtn = $chatContainer.querySelector('[data-eln-action="toggle-history"]');
+
+        const getApiUrl = (path) => (typeof Drupal.url === 'function') ? Drupal.url(path) : ('/' + path);
+
+        const ensureThreadsCsrf = async () => {
+          if (threadsCsrf) return threadsCsrf;
+          const resp = await fetch(getApiUrl('api/eln/chat/threads'), { credentials: 'same-origin' });
+          if (resp.ok) {
+            const data = await resp.json();
+            threadsCsrf = data.csrf_token || '';
+          }
+          return threadsCsrf;
+        };
+
+        const renderHistoryItems = (threads) => {
+          if (!historyList) return;
+          historyList.replaceChildren();
+          if (!threads || threads.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'ai-eln-history-empty';
+            empty.textContent = Drupal.t('No saved conversations yet.');
+            historyList.appendChild(empty);
+            return;
+          }
+          threads.forEach((t) => {
+            const row = document.createElement('div');
+            row.className = 'ai-eln-history-item' + (t.active ? ' is-active' : '');
+
+            const selectBtn = document.createElement('button');
+            selectBtn.type = 'button';
+            selectBtn.className = 'ai-eln-history-select';
+
+            const titleRow = document.createElement('div');
+            titleRow.className = 'ai-eln-history-item-title';
+            if (t.active) {
+              const dot = document.createElement('span');
+              dot.className = 'ai-eln-history-dot';
+              titleRow.appendChild(dot);
+            }
+            const titleSpan = document.createElement('span');
+            titleSpan.textContent = t.title || Drupal.t('New conversation');
+            titleRow.appendChild(titleSpan);
+
+            const metaRow = document.createElement('div');
+            metaRow.className = 'ai-eln-history-item-meta';
+            const countText = (t.message_count || 0) + ' ' + Drupal.t('messages');
+            metaRow.textContent = t.updated_label ? (t.updated_label + ' · ' + countText) : countText;
+
+            selectBtn.appendChild(titleRow);
+            selectBtn.appendChild(metaRow);
+            selectBtn.addEventListener('click', () => switchConversationThread(t.thread_id));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'ai-eln-history-delete';
+            delBtn.title = Drupal.t('Delete conversation');
+            delBtn.setAttribute('aria-label', Drupal.t('Delete conversation'));
+            delBtn.textContent = '🗑️';
+            delBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              deleteConversationThread(t.thread_id);
+            });
+
+            row.appendChild(selectBtn);
+            row.appendChild(delBtn);
+            historyList.appendChild(row);
+          });
+        };
+
+        const loadConversationList = async () => {
+          if (!historyList) return;
+          try {
+            const resp = await fetch(getApiUrl('api/eln/chat/threads'), { credentials: 'same-origin' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (data.csrf_token) threadsCsrf = data.csrf_token;
+            renderHistoryItems(data.threads || []);
+          } catch (err) {
+            historyList.replaceChildren();
+            const errEl = document.createElement('div');
+            errEl.className = 'ai-eln-history-empty';
+            errEl.textContent = Drupal.t('Unable to load chat history.');
+            historyList.appendChild(errEl);
+          }
+        };
+
+        const startNewConversation = async () => {
+          try {
+            const token = await ensureThreadsCsrf();
+            const resp = await fetch(getApiUrl('api/eln/chat/threads/new'), {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token }
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (typeof Drupal.switchDeepchatThread === 'function') {
+              Drupal.switchDeepchatThread(data.thread_id, []);
+            }
+            if (historyPanel) {
+              historyPanel.classList.add('hidden');
+              if (historyToggleBtn) historyToggleBtn.classList.remove('is-active');
+            }
+            showElnToast('✨ ' + Drupal.t('Started a new conversation'));
+          } catch (err) {
+            showElnToast('⚠️ ' + Drupal.t('Could not start a new conversation'));
+          }
+        };
+
+        const switchConversationThread = async (tid) => {
+          try {
+            const token = await ensureThreadsCsrf();
+            const resp = await fetch(getApiUrl('api/eln/chat/threads/switch'), {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+              body: JSON.stringify({ thread_id: tid })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (typeof Drupal.switchDeepchatThread === 'function') {
+              Drupal.switchDeepchatThread(data.thread_id, data.messages || []);
+            }
+            if (historyPanel) {
+              historyPanel.classList.add('hidden');
+              if (historyToggleBtn) historyToggleBtn.classList.remove('is-active');
+            }
+          } catch (err) {
+            showElnToast('⚠️ ' + Drupal.t('Could not open that conversation'));
+          }
+        };
+
+        const deleteConversationThread = async (tid) => {
+          try {
+            const token = await ensureThreadsCsrf();
+            const resp = await fetch(getApiUrl('api/eln/chat/threads/delete'), {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+              body: JSON.stringify({ thread_id: tid })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (data.switched && typeof Drupal.switchDeepchatThread === 'function') {
+              Drupal.switchDeepchatThread(data.active_thread_id, data.messages || []);
+            }
+            await loadConversationList();
+            showElnToast('🗑️ ' + Drupal.t('Conversation deleted'));
+          } catch (err) {
+            showElnToast('⚠️ ' + Drupal.t('Could not delete conversation'));
+          }
+        };
+
+        if (historyNewBtn) {
+          historyNewBtn.addEventListener('click', startNewConversation);
+        }
+        if (historyCloseBtn && historyPanel) {
+          historyCloseBtn.addEventListener('click', () => {
+            historyPanel.classList.add('hidden');
+            if (historyToggleBtn) historyToggleBtn.classList.remove('is-active');
+          });
+        }
+
         $chatContainer.querySelectorAll('[data-eln-action]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const action = btn.getAttribute('data-eln-action');
+            if (action === 'new-chat') {
+              startNewConversation();
+              return;
+            }
+            if (action === 'toggle-history') {
+              if (historyPanel) {
+                const willOpen = historyPanel.classList.contains('hidden');
+                historyPanel.classList.toggle('hidden', !willOpen);
+                btn.classList.toggle('is-active', willOpen);
+                if (willOpen) {
+                  loadConversationList();
+                }
+              }
+              return;
+            }
             if (action === 'toggle-sync') {
               Drupal.aiElnBridge.pageSyncEnabled = !Drupal.aiElnBridge.pageSyncEnabled;
               window.localStorage.setItem('Drupal.ai.pageSync', Drupal.aiElnBridge.pageSyncEnabled ? 'true' : 'false');
               btn.classList.toggle('is-active', Drupal.aiElnBridge.pageSyncEnabled);
               showElnToast(
                 Drupal.aiElnBridge.pageSyncEnabled
-                  ? '🟢 ' + Drupal.t('已開啟「連結本頁 ELN 內容」，AI 將自動讀取目前頁面')
-                  : '⚪ ' + Drupal.t('已關閉自動連結本頁內容')
+                  ? '🟢 ' + Drupal.t('“Link this page” is on; the AI will read the current page')
+                  : '⚪ ' + Drupal.t('Page linking is off')
               );
             } else if (action === 'summarize-page') {
               Drupal.aiElnBridge.pageSyncEnabled = true;
               if (syncChip) syncChip.classList.add('is-active');
               Drupal.aiElnBridge.askAiWithContext(
-                '請讀取我目前開啟的 ELN 頁面（或編輯器草稿）內容，為我整理出結構化的重點摘要、關鍵實驗條件與結論。',
+                Drupal.t('Read the ELN page (or editor draft) I have open and give me a structured summary of the key points, key experimental conditions and conclusions.'),
                 '',
                 true
               );
@@ -620,19 +877,144 @@
               Drupal.aiElnBridge.pageSyncEnabled = true;
               if (syncChip) syncChip.classList.add('is-active');
               Drupal.aiElnBridge.askAiWithContext(
-                '請分析我目前開啟的 ELN 實驗內容，檢查是否有可以補充的實驗細節、潛在注意事項，並提供下一步建議。',
+                Drupal.t('Analyse the ELN experiment I have open: point out missing experimental details and potential issues, and suggest next steps.'),
                 '',
                 true
               );
+            } else if (action === 'toggle-csv-sandbox') {
+              const csvPanel = $chatContainer.querySelector('[data-eln-csv-panel]');
+              if (csvPanel) {
+                csvPanel.classList.toggle('hidden');
+                btn.classList.toggle('is-active', !csvPanel.classList.contains('hidden'));
+              }
             } else if (action === 'insert-last') {
               Drupal.aiElnBridge.insertBubbleIntoEditor(null);
             } else if (action === 'reset-position') {
               resetWindowGeometry();
               if ($dropdownMenu) $dropdownMenu.classList.remove('active');
-              showElnToast('✓ ' + Drupal.t('已重設 AI 視窗位置與大小'));
+              showElnToast('✓ ' + Drupal.t('AI window position and size reset'));
             }
           });
         });
+
+        // CSV Local Docker Science Sandbox Panel
+        const csvPanel = $chatContainer.querySelector('[data-eln-csv-panel]');
+        if (csvPanel) {
+          const csvFileInput = csvPanel.querySelector('[data-eln-csv-file]');
+          const csvPromptInput = csvPanel.querySelector('[data-eln-csv-prompt]');
+          const csvRunBtn = csvPanel.querySelector('[data-eln-csv-run]');
+          const csvCloseBtn = csvPanel.querySelector('[data-eln-csv-close]');
+          const csvStatus = csvPanel.querySelector('[data-eln-csv-status]');
+          const csvChip = $chatContainer.querySelector('[data-eln-action="toggle-csv-sandbox"]');
+
+          if (csvCloseBtn) {
+            csvCloseBtn.addEventListener('click', () => {
+              csvPanel.classList.add('hidden');
+              if (csvChip) csvChip.classList.remove('is-active');
+            });
+          }
+
+          if (csvRunBtn) {
+            csvRunBtn.addEventListener('click', async () => {
+              const file = csvFileInput?.files?.[0];
+              if (!file) {
+                showElnToast('⚠️ ' + Drupal.t('Choose a CSV or TSV file first'));
+                return;
+              }
+              if (file.size > 5 * 1024 * 1024) {
+                showElnToast('⚠️ ' + Drupal.t('The CSV file must be 5 MB or smaller'));
+                return;
+              }
+
+              const promptText = (csvPromptInput?.value || '').trim();
+              csvRunBtn.disabled = true;
+              csvRunBtn.textContent = '⏳ ' + Drupal.t('Running...');
+              if (csvStatus) {
+                csvStatus.style.display = 'block';
+                csvStatus.style.color = '#99f6e4';
+                csvStatus.textContent = '🐳 ' + Drupal.t('Generating the analysis script and starting the isolated local Docker sandbox (Pandas / SciPy / Plotly)...');
+              }
+
+              try {
+                const csvContent = await file.text();
+                const deepChat = $chatContainer.querySelector('deep-chat');
+                if (deepChat && typeof deepChat.addMessage === 'function') {
+                  deepChat.addMessage({
+                    role: 'user',
+                    text: '📊 **' + Drupal.t('CSV sandbox analysis') + '**: `' + file.name + '`' + (promptText ? '\n' + promptText : '')
+                  });
+                }
+
+                const resp = await fetch('/api/eln/sandbox/analyze', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'same-origin',
+                  body: JSON.stringify({
+                    filename: file.name,
+                    csv_content: csvContent,
+                    prompt: promptText
+                  })
+                });
+                const json = await resp.json();
+
+                if (!resp.ok || !json.ok) {
+                  const errMsg = json.error || Drupal.t('Sandbox analysis failed');
+                  if (csvStatus) {
+                    csvStatus.style.color = '#fca5a5';
+                    csvStatus.textContent = '❌ ' + errMsg;
+                  }
+                  if (deepChat && typeof deepChat.addMessage === 'function') {
+                    let failMd = '❌ **' + Drupal.t('Sandbox analysis error') + '**:\n\n```text\n' + errMsg + '\n```';
+                    if (json.python_code) {
+                      failMd += '\n\n**' + Drupal.t('Generated Python script') + ':**\n```python\n' + json.python_code + '\n```';
+                    }
+                    deepChat.addMessage({ role: 'ai', text: failMd });
+                  }
+                  return;
+                }
+
+                // Compose rich Markdown response: stats + Plotly chart + reproducible Python code
+                const sections = [];
+                const modelBadge = json.model_used ? ' · ' + Drupal.t('Model') + ': ' + json.model_used : '';
+                const engineNote = json.engine_used === 'remote' ? Drupal.t('Hybrid routing: code generated remotely, run in the offline local Docker sandbox') : '';
+                sections.push('### 🐳 ' + Drupal.t('Local sandbox analysis report') + ': `' + json.filename + '` (' + Drupal.formatPlural(json.row_count, '1 row', '@count rows') + modelBadge + ' · ' + Drupal.t('@ms ms', {'@ms': json.elapsed_ms}) + ')' + (engineNote ? '\n*' + engineNote + '*' : ''));
+                if (json.summary_stdout) {
+                  sections.push(json.summary_stdout);
+                }
+                if (json.plotly_spec && Array.isArray(json.plotly_spec.data)) {
+                  sections.push('```plotly\n' + JSON.stringify(json.plotly_spec) + '\n```');
+                }
+                if (json.python_code) {
+                  sections.push('**🐍 ' + Drupal.t('Reproducible Python analysis script (Pandas / SciPy / Plotly)') + ':**\n```python\n' + json.python_code + '\n```');
+                }
+                sections.push('*🛡️ ' + Drupal.t('No raw data left this machine: the data were read and processed only inside the offline local Docker container (--network=none). Click “📥 Insert into editor” above to add the statistics, chart and code to your ELN note.') + '*');
+
+                if (deepChat && typeof deepChat.addMessage === 'function') {
+                  deepChat.addMessage({
+                    role: 'ai',
+                    text: sections.join('\n\n')
+                  });
+                }
+
+                if (csvStatus) {
+                  csvStatus.style.color = '#86efac';
+                  csvStatus.textContent = '✅ ' + Drupal.t('Sandbox analysis finished (@ms ms); the container has been destroyed.', {'@ms': json.elapsed_ms});
+                }
+                csvPanel.classList.add('hidden');
+                if (csvChip) csvChip.classList.remove('is-active');
+                showElnToast('✅ ' + Drupal.t('CSV sandbox analysis and chart complete!'));
+              } catch (err) {
+                if (csvStatus) {
+                  csvStatus.style.color = '#fca5a5';
+                  csvStatus.textContent = '❌ ' + err.message;
+                }
+              } finally {
+                csvRunBtn.disabled = false;
+                csvRunBtn.textContent = '🚀 ' + Drupal.t('Run');
+              }
+            });
+          }
+        }
 
         // Header Drag-to-Move in Floating Mode
         if ($header && chatBlock) {
@@ -681,8 +1063,9 @@
             const width = chatBlock.offsetWidth;
             const height = chatBlock.offsetHeight;
 
+            const minTop = getTopSafeOffset();
             const newLeft = Math.max(8, Math.min(window.innerWidth - width - 8, initialLeft + dx));
-            const newTop = Math.max(8, Math.min(window.innerHeight - Math.min(height, 120), initialTop + dy));
+            const newTop = Math.max(minTop, Math.min(window.innerHeight - Math.min(height, 120), initialTop + dy));
 
             chatBlock.style.left = Math.round(newLeft) + 'px';
             chatBlock.style.top = Math.round(newTop) + 'px';

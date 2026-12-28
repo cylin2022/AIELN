@@ -1,0 +1,124 @@
+/* Accessible countdown modal for AiELN inactivity auto-logout */
+.eln-idle-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 21000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans JP", sans-serif;
+}
+
+.eln-idle-modal-backdrop.is-open {
+  display: flex;
+}
+
+.eln-idle-modal-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 1.5rem 1.6rem;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  text-align: center;
+}
+
+.eln-idle-modal-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  font-size: 1.4rem;
+}
+
+.eln-idle-modal-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.eln-idle-modal-desc {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.eln-idle-modal-timer {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 0.5rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border-radius: 999px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+}
+
+.eln-idle-modal-seconds {
+  font-size: 1.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.eln-idle-modal-unit {
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-left: 0.25rem;
+}
+
+.eln-idle-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.eln-idle-btn {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.eln-idle-btn--primary {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.eln-idle-btn--primary:hover,
+.eln-idle-btn--primary:focus-visible {
+  background: #115e59;
+  border-color: #115e59;
+}
+
+.eln-idle-btn--ghost {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.eln-idle-btn--ghost:hover,
+.eln-idle-btn--ghost:focus-visible {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}

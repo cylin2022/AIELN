@@ -1,0 +1,532 @@
+<?php
+
+/**
+ * @file
+ * Installation and updates for AiELN configuration.
+ */
+
+/**
+ * Installs inventory roles on new sites.
+ */
+function eln_ai_config_install(): void {
+  eln_ai_config_inventory_roles_sync();
+  eln_ai_config_english_plural_formula();
+}
+
+/**
+ * Stores the English plural rule so formatPlural() picks the singular for 1.
+ *
+ * Drupal only records a language's plural formula when a PO file for it is
+ * imported; English is the source language, so it never gets one and
+ * "1 members" is shown. English: count 1 -> form 0, everything else -> form 1.
+ */
+function eln_ai_config_english_plural_formula(): void {
+  if (!\Drupal::hasService('locale.plural.formula')) {
+    return;
+  }
+  $formula = \Drupal::service('locale.plural.formula');
+  if ($formula->getFormula('en') === FALSE) {
+    $formula->setPluralFormula('en', 2, [1 => 0, 'default' => 1]);
+  }
+}
+
+/**
+ * Adds independent read access and the two inventory role choices.
+ */
+function eln_ai_config_update_11001(): string {
+  eln_ai_config_inventory_roles_sync();
+  return 'Added inventory view-only and management roles.';
+}
+
+/**
+ * Preserves existing managers while denying inventory to unassigned users.
+ */
+function eln_ai_config_inventory_roles_sync(): void {
+  $viewer = \Drupal\user\Entity\Role::load('property_supplies_viewer');
+  if (!$viewer) {
+    $viewer = \Drupal\user\Entity\Role::create(['id' => 'property_supplies_viewer', 'label' => 'Assets & supplies: view only']);
+  }
+  foreach (['view property content', 'view supplies content', 'access content'] as $permission) {
+    $viewer->grantPermission($permission);
+  }
+  $viewer->save();
+  $manager = \Drupal\user\Entity\Role::load('property_supplies')
+    ?? \Drupal\user\Entity\Role::create(['id' => 'property_supplies', 'label' => 'Assets & supplies: manage']);
+  $manager->set('label', 'Assets & supplies: manage');
+  $manager->grantPermission('access content');
+  foreach (['property', 'supplies'] as $bundle) {
+    foreach (["view $bundle content", "create $bundle content", "edit any $bundle content", "delete any $bundle content"] as $permission) {
+      $manager->grantPermission($permission);
+    }
+    // Preserve access for the existing system administrator role.
+    if ($admin = \Drupal\user\Entity\Role::load('administrator')) {
+      $admin->grantPermission("view $bundle content")->save();
+    }
+  }
+  $manager->save();
+}
+
+/**
+ * Adds the English plural rule (AiELN i18n, I18N_PLAN.md phase 1).
+ */
+function eln_ai_config_update_11002(): string {
+  eln_ai_config_english_plural_formula();
+  return 'Stored the English plural formula.';
+}
+
+/**
+ * Switches existing sites to the trilingual setup (I18N_PLAN.md phase 2).
+ *
+ * - adds Japanese (URL prefix "ja") next to English and zh-hant;
+ * - negotiates the interface language by URL prefix, then by the user's
+ *   preferred language, then the site default (English);
+ * - moves existing English-preference accounts to zh-hant, since until now
+ *   every account saw the Chinese interface regardless of that setting;
+ * - imports the bundled AiELN translations;
+ * - gives AiELN configuration English source text plus zh-hant/ja overrides;
+ * - places a language switcher in the solo_subtheme header.
+ */
+function eln_ai_config_update_11003(): string {
+  $out = [];
+  $out[] = eln_ai_config_i18n_languages();
+  $out[] = eln_ai_config_i18n_negotiation();
+  $out[] = eln_ai_config_i18n_user_preferences();
+  $out[] = eln_ai_config_i18n_import_po();
+  $out[] = eln_ai_config_i18n_config_translations();
+  $out[] = eln_ai_config_i18n_switcher_block();
+  return implode(' ', array_filter($out));
+}
+
+/**
+ * Ensures zh-hant and ja exist with URL prefixes; English keeps no prefix.
+ */
+function eln_ai_config_i18n_languages(): string {
+  $added = [];
+  foreach (['zh-hant', 'ja'] as $langcode) {
+    if (!\Drupal\language\Entity\ConfigurableLanguage::load($langcode)) {
+      \Drupal\language\Entity\ConfigurableLanguage::createFromLangcode($langcode)->save();
+      $added[] = $langcode;
+    }
+  }
+  $config = \Drupal::configFactory()->getEditable('language.negotiation');
+  $prefixes = (array) $config->get('url.prefixes');
+  $prefixes += ['en' => '', 'zh-hant' => 'zh-hant', 'ja' => 'ja'];
+  $domains = (array) $config->get('url.domains') + ['en' => '', 'zh-hant' => '', 'ja' => ''];
+  $config->set('url.prefixes', $prefixes)->set('url.domains', $domains)->save();
+  return $added ? 'Added languages: ' . implode(', ', $added) . '.' : '';
+}
+
+/**
+ * Interface language: URL prefix, then user preference, then site default.
+ */
+function eln_ai_config_i18n_negotiation(): string {
+  $negotiator = \Drupal::service('language_negotiator');
+  $type = \Drupal\Core\Language\LanguageInterface::TYPE_INTERFACE;
+  $negotiator->saveConfiguration($type, [
+    'language-url' => -10,
+    'language-user' => -8,
+    'language-selected' => 10,
+  ]);
+  return 'Interface language: URL prefix > user preference > default.';
+}
+
+/**
+ * Moves accounts with an English (or empty) preference to zh-hant.
+ *
+ * Before i18n the interface strings were Chinese for everybody, so "en" in
+ * users_field_data only reflects Drupal's default at account creation.
+ */
+function eln_ai_config_i18n_user_preferences(): string {
+  $count = \Drupal::database()->update('users_field_data')
+    ->fields(['preferred_langcode' => 'zh-hant'])
+    ->condition('uid', 0, '>')
+    ->condition(\Drupal::database()->condition('OR')
+      ->condition('preferred_langcode', 'en')
+      ->condition('preferred_langcode', '')
+      ->isNull('preferred_langcode'))
+    ->execute();
+  \Drupal::entityTypeManager()->getStorage('user')->resetCache();
+  return "Set zh-hant as preferred language for $count account(s).";
+}
+
+/**
+ * Imports modules/custom/eln_ai_config/translations/*.po (overwrites).
+ *
+ * Run again after editing the PO files: drush php:eval
+ * "\Drupal::moduleHandler()->loadInclude('eln_ai_config', 'install'); echo eln_ai_config_i18n_import_po();"
+ */
+function eln_ai_config_i18n_import_po(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('locale')) {
+    return '';
+  }
+  \Drupal::moduleHandler()->loadInclude('locale', 'bulk.inc');
+  $dir = \Drupal::service('extension.list.module')->getPath('eln_ai_config') . '/translations';
+  $done = [];
+  foreach (['zh-hant', 'ja'] as $langcode) {
+    $path = "$dir/eln_ai_config.$langcode.po";
+    if (!is_file($path)) {
+      continue;
+    }
+    $file = (object) ['uri' => $path, 'filename' => basename($path), 'langcode' => $langcode];
+    $report = \Drupal\locale\Gettext::fileToDatabase($file, [
+      'langcode' => $langcode,
+      'overwrite_options' => ['not_customized' => TRUE, 'customized' => TRUE],
+      // Marked customized so `drush locale:update` (core/contrib translations
+      // from localize.drupal.org) never overwrites AiELN wording for shared
+      // msgids such as "Status" or "Tags".
+      'customized' => LOCALE_CUSTOMIZED,
+    ]);
+    $done[] = sprintf('%s +%d/~%d', $langcode, $report['additions'] ?? 0, $report['updates'] ?? 0);
+  }
+  \Drupal::state()->set('system.javascript_parsed', []);
+  _locale_refresh_translations(['zh-hant', 'ja']);
+  return $done ? 'Imported AiELN translations (' . implode(', ', $done) . ').' : '';
+}
+
+/**
+ * English source text and zh-hant/ja overrides for AiELN configuration.
+ *
+ * Each key lists [old value(s), en, zh-hant, ja]. A key is only rewritten when
+ * its current value is one of the old values or already the English text, so
+ * anything an administrator renamed is left alone.
+ */
+function eln_ai_config_i18n_config_map(): array {
+  $tags = ['label' => [['自由分類'], 'Tags', '自由分類', 'タグ']];
+  return [
+    'block.block.solo_subtheme_aideepchatchatbot' => [
+      'settings.label' => [['小星 AI 實驗室助手', 'Little Star AI lab assistant', 'リトルスター AI ラボアシスタント', 'AI ラボアシスタント「きらり」'], 'Stella AI lab assistant', '小星 AI 實驗室助手', 'AI ラボアシスタント「きらり」'],
+      'settings.bot_name' => [['小星', 'Little Star', 'リトルスター', 'きらり'], 'Stella', '小星', 'きらり'],
+    ],
+    'block.block.gin_aideepchatchatbot' => [
+      'settings.label' => [['小星 AI 實驗室助手', 'Little Star AI lab assistant', 'リトルスター AI ラボアシスタント', 'AI ラボアシスタント「きらり」'], 'Stella AI lab assistant', '小星 AI 實驗室助手', 'AI ラボアシスタント「きらり」'],
+      'settings.bot_name' => [['小星', 'Little Star', 'リトルスター', 'きらり'], 'Stella', '小星', 'きらり'],
+    ],
+    'ai_assistant_api.ai_assistant.agent' => [
+      'label' => [['小星', 'Little Star', 'リトルスター', 'きらり'], 'Stella', '小星', 'きらり'],
+    ],
+    'ai_agents.ai_agent.agent' => [
+      'label' => [['小星', 'Little Star', 'リトルスター', 'きらり'], 'Stella', '小星', 'きらり'],
+    ],
+    'node.type.forum' => [
+      'name' => [['Forum Post', 'ノート記録'], 'Notebook record', '筆記本紀錄', '実験記録'],
+      'description' => [['一個<em>討論區主題</em>在討論區中開始一個新的討論話題。'], 'A record in an experiment notebook.', '實驗筆記本中的一筆紀錄。', '実験ノートの記録です。'],
+    ],
+    'node.type.blog' => [
+      'name' => [['部落格文章'], 'Blog post', '部落格文章', 'ブログ記事'],
+      'description' => [['打造多使用者的部落格系統。每位使用者都會有自己的部落格。'], 'A multi-user blog. Every user has their own blog.', '打造多使用者的部落格系統。每位使用者都會有自己的部落格。', 'マルチユーザーのブログです。ユーザーごとに自分のブログを持てます。'],
+    ],
+    'node.type.news' => [
+      'name' => [['news'], 'News', '最新消息', 'ニュース'],
+      'description' => [['最新消息'], 'Latest news', '最新消息', '最新ニュース'],
+    ],
+    'comment.type.comment_node_blog' => [
+      'label' => [['部落格文章 comment'], 'Blog post comment', '部落格文章留言', 'ブログ記事のコメント'],
+    ],
+    'user.role.lab_member' => [
+      'label' => [['Lab Member'], 'Lab Member', '實驗室成員', 'ラボメンバー'],
+    ],
+    'user.role.project_leader' => [
+      'label' => [['Project Leader'], 'Project Leader', '計畫主持人', 'プロジェクトリーダー'],
+    ],
+    'user.role.property_supplies' => [
+      'label' => [['資產與耗材：管理'], 'Assets & supplies: manage', '資產與耗材：管理', '資産・消耗品：管理'],
+    ],
+    'user.role.property_supplies_viewer' => [
+      'label' => [['資產與耗材：僅查詢'], 'Assets & supplies: view only', '資產與耗材：僅查詢', '資産・消耗品：閲覧のみ'],
+    ],
+    'system.action.user_add_role_action.property_supplies_viewer' => [
+      'label' => [['Add the 資產與耗材：僅查詢 role to the selected user(s)'], 'Add the Assets & supplies: view only role to the selected user(s)', '將「資產與耗材：僅查詢」角色加入選取的使用者', '選択したユーザーに「資産・消耗品：閲覧のみ」ロールを追加'],
+    ],
+    'system.action.user_remove_role_action.property_supplies_viewer' => [
+      'label' => [['Remove the 資產與耗材：僅查詢 role from the selected user(s)'], 'Remove the Assets & supplies: view only role from the selected user(s)', '從選取的使用者移除「資產與耗材：僅查詢」角色', '選択したユーザーから「資産・消耗品：閲覧のみ」ロールを削除'],
+    ],
+    'field.field.file.audio.field_tags' => $tags,
+    'field.field.file.default.field_tags' => $tags,
+    'field.field.file.image.field_tags' => $tags,
+    'field.field.file.video.field_tags' => $tags,
+    'field.field.node.event_calendar.event_calendar_status' => [
+      'label' => [['狀態'], 'Status', '狀態', '状態'],
+    ],
+    'taxonomy.vocabulary.event_calendar_status' => [
+      'description' => [['說明'], 'Status options for calendar events.', '活動狀態選項。', 'イベントのステータス選択肢です。'],
+    ],
+    'field.field.user.user.user_picture' => [
+      'label' => [['🖼️ 個人頭像圖示 (User Avatar)'], '🖼️ User avatar', '🖼️ 個人頭像圖示', '🖼️ ユーザーアバター'],
+      'description' => [['上傳您的個人代表頭像（支援 PNG、JPG、JPEG、WEBP、GIF，最大 10MB，系統將自動裁切縮放）。'], 'Upload your avatar (PNG, JPG, JPEG, WEBP or GIF, up to 10 MB). It is cropped and resized automatically.', '上傳您的個人代表頭像（支援 PNG、JPG、JPEG、WEBP、GIF，最大 10MB，系統將自動裁切縮放）。', 'アバター画像をアップロードしてください（PNG、JPG、JPEG、WEBP、GIF、最大 10MB。自動で切り抜き・縮小されます）。'],
+    ],
+  ];
+}
+
+/**
+ * Applies eln_ai_config_i18n_config_map(); also fills core role labels.
+ */
+function eln_ai_config_i18n_config_translations(): string {
+  $factory = \Drupal::configFactory();
+  $languages = \Drupal::languageManager();
+  $map = eln_ai_config_i18n_config_map();
+  // Core roles: add or update standard role label overrides.
+  $core_roles = [
+    'user.role.administrator' => ['label' => [['administrator', 'Administrator', '管理員', '管理者'], 'Administrator', '系統管理員', 'システム管理者']],
+    'user.role.content_editor' => ['label' => [NULL, NULL, '內容編輯者', 'コンテンツ編集者']],
+  ];
+  $changed = 0;
+  foreach ($map + $core_roles as $name => $keys) {
+    $config = $factory->getEditable($name);
+    if ($config->isNew()) {
+      continue;
+    }
+    $base_dirty = FALSE;
+    foreach ($keys as $key => [$old, $en, $zh, $ja]) {
+      $current = $config->get($key);
+      if ($old !== NULL) {
+        if (!in_array($current, $old, TRUE) && $current !== $en) {
+          continue;
+        }
+        if ($current !== $en) {
+          $config->set($key, $en);
+          $base_dirty = TRUE;
+        }
+      }
+      foreach (['zh-hant' => $zh, 'ja' => $ja] as $langcode => $text) {
+        if (!$languages->getLanguage($langcode)) {
+          continue;
+        }
+        $override = $languages->getLanguageConfigOverride($langcode, $name);
+        if ($old === NULL && $override->get($key) !== NULL) {
+          continue;
+        }
+        $override->set($key, $text)->save();
+        $changed++;
+      }
+    }
+    if ($base_dirty) {
+      $config->set('langcode', 'en')->save();
+      $changed++;
+    }
+  }
+  \Drupal::entityTypeManager()->clearCachedDefinitions();
+  return "Updated $changed configuration value(s) for en/zh-hant/ja.";
+}
+
+/**
+ * Places the interface language switcher in the solo_subtheme header.
+ */
+function eln_ai_config_i18n_switcher_block(): string {
+  $id = 'solo_subtheme_languageswitcher';
+  if (!\Drupal::moduleHandler()->moduleExists('block')
+    || !\Drupal::service('theme_handler')->themeExists('solo_subtheme')
+    || \Drupal\block\Entity\Block::load($id)) {
+    return '';
+  }
+  \Drupal\block\Entity\Block::create([
+    'id' => $id,
+    'theme' => 'solo_subtheme',
+    'region' => 'header',
+    'weight' => 5,
+    'plugin' => 'language_block:language_interface',
+    'settings' => [
+      'id' => 'language_block:language_interface',
+      'label' => 'Language',
+      'label_display' => '0',
+      'provider' => 'language',
+    ],
+    'visibility' => [],
+  ])->save();
+  return 'Placed the language switcher in the header.';
+}
+
+/**
+ * Translates primary and account menu_link_content items into zh-hant and ja.
+ */
+function eln_ai_config_i18n_menu_translations(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('menu_link_content')
+    || !\Drupal::moduleHandler()->moduleExists('content_translation')) {
+    return '';
+  }
+  $ct_mgr = \Drupal::service('content_translation.manager');
+  if (!$ct_mgr->isEnabled('menu_link_content', 'menu_link_content')) {
+    $ct_mgr->setEnabled('menu_link_content', 'menu_link_content', TRUE);
+    \Drupal::entityTypeManager()->clearCachedDefinitions();
+  }
+
+  $map = [
+    'Home' => ['zh-hant' => '首頁', 'ja' => 'ホーム'],
+    'Recent Posts' => ['zh-hant' => '最新貼文', 'ja' => '最近の投稿'],
+    'Forum' => ['zh-hant' => '實驗筆記本', 'ja' => '実験ノート'],
+    'Calendar' => ['zh-hant' => '行事曆', 'ja' => 'カレンダー'],
+    'Create event' => ['zh-hant' => '新增活動', 'ja' => 'イベントを作成'],
+    'Messages' => ['zh-hant' => '站內訊息', 'ja' => 'メッセージ'],
+    'Album' => ['zh-hant' => '相簿', 'ja' => 'アルバム'],
+    'Photo Gallery' => ['zh-hant' => '相簿圖庫', 'ja' => 'フォトギャラリー'],
+    'My Photo Galleries' => ['zh-hant' => '我的相簿', 'ja' => 'マイフォトギャラリー'],
+    'Online Help' => ['zh-hant' => '線上說明', 'ja' => 'ヘルプ'],
+    'User Guide' => ['zh-hant' => '使用手冊', 'ja' => 'ユーザーガイド'],
+    'Research' => ['zh-hant' => '研究領域', 'ja' => '研究紹介'],
+    'Members' => ['zh-hant' => '實驗室成員', 'ja' => 'メンバー'],
+    'News' => ['zh-hant' => '最新消息', 'ja' => 'ニュース'],
+    'Resources' => ['zh-hant' => '研究資源', 'ja' => 'リソース'],
+    'Contact Us' => ['zh-hant' => '聯絡我們', 'ja' => 'お問い合わせ'],
+    'Contact us' => ['zh-hant' => '聯絡我們', 'ja' => 'お問い合わせ'],
+    'Contact' => ['zh-hant' => '聯絡我們', 'ja' => 'お問い合わせ'],
+    'Create Forum Post' => ['zh-hant' => '新增實驗紀錄', 'ja' => '実験記録を作成'],
+    'Create a forum post' => ['zh-hant' => '新增實驗紀錄', 'ja' => '実験記録を作成'],
+    'Create an event memo' => ['zh-hant' => '新增活動備忘', 'ja' => 'イベントメモを作成'],
+    'Create an album' => ['zh-hant' => '新增相簿', 'ja' => 'アルバムを作成'],
+    'Create a message' => ['zh-hant' => '撰寫站內訊息', 'ja' => 'メッセージを作成'],
+    'User Profile' => ['zh-hant' => '個人檔案', 'ja' => 'マイページ'],
+    'My Bookmarks' => ['zh-hant' => '我的書籤', 'ja' => 'ブックマーク'],
+    'Meetings' => ['zh-hant' => '會議紀錄', 'ja' => 'ミーティング'],
+    'Property' => ['zh-hant' => '資產管理', 'ja' => '資産管理'],
+    'Supplies' => ['zh-hant' => '耗材管理', 'ja' => '消耗品管理'],
+    'Log out' => ['zh-hant' => '登出', 'ja' => 'ログアウト'],
+    'Logout' => ['zh-hant' => '登出', 'ja' => 'ログアウト'],
+    'Search' => ['zh-hant' => '搜尋', 'ja' => '検索'],
+  ];
+
+  $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
+  $updated = 0;
+  foreach ($storage->loadMultiple() as $item) {
+    $raw_title = trim((string) $item->get('title')->value);
+    $clean_title = preg_replace('/^\|\s*/', '', $raw_title);
+    if ($clean_title === 'Photo Gallary') {
+      $clean_title = 'Photo Gallery';
+      $item->set('title', 'Photo Gallery');
+      $item->save();
+    }
+    if (!isset($map[$clean_title])) {
+      continue;
+    }
+    if ($item->language()->getId() === 'und') {
+      $item->set('langcode', 'en');
+      $item->save();
+    }
+    $prefix = str_starts_with($raw_title, '|') ? '| ' : '';
+    foreach ($map[$clean_title] as $langcode => $translated) {
+      if (!\Drupal::languageManager()->getLanguage($langcode)) {
+        continue;
+      }
+      $target_title = $prefix . $translated;
+      if ($item->hasTranslation($langcode)) {
+        $tr = $item->getTranslation($langcode);
+        if ((string) $tr->get('title')->value !== $target_title) {
+          $tr->set('title', $target_title);
+          $tr->save();
+          $updated++;
+        }
+      }
+      else {
+        $item->addTranslation($langcode, ['title' => $target_title] + $item->toArray())->save();
+        $updated++;
+      }
+    }
+  }
+  return "Translated $updated menu link item(s) for zh-hant/ja.";
+}
+
+/**
+ * Refines Japanese terminology, sets assistant names (Stella / 小星 / きらり),
+ * and adds zh-hant/ja navigation menu translations.
+ */
+function eln_ai_config_update_11004(): string {
+  $out = [];
+  $out[] = eln_ai_config_i18n_import_po();
+  $out[] = eln_ai_config_i18n_config_translations();
+  $out[] = eln_ai_config_i18n_menu_translations();
+  return implode(' ', array_filter($out));
+}
+
+/**
+ * Ensures the AI DeepChat assistant block is also placed in the Gin admin theme
+ * so users editing or creating posts (node/add, node/{nid}/edit) see Stella / 小星 / きらり.
+ */
+function eln_ai_config_ensure_gin_chatbot_block(): string {
+  if (!\Drupal::service('theme_handler')->themeExists('gin')
+    || !\Drupal::moduleHandler()->moduleExists('ai_chatbot')) {
+    return '';
+  }
+  $id = 'gin_aideepchatchatbot';
+  if (\Drupal\block\Entity\Block::load($id)) {
+    return '';
+  }
+  $source = \Drupal::config('block.block.solo_subtheme_aideepchatchatbot')->get('settings');
+  $settings = is_array($source) && !empty($source) ? $source : [
+    'id' => 'ai_deepchat_block',
+    'label' => 'Stella AI lab assistant',
+    'label_display' => 'visible',
+    'provider' => 'ai_chatbot',
+    'ai_assistant' => 'agent',
+    'bot_name' => 'Stella',
+    'bot_image' => '/modules/contrib/ai/modules/ai_chatbot/assets/aieln-avatar.png',
+    'use_username' => 1,
+    'default_username' => '',
+    'use_avatar' => 1,
+    'default_avatar' => '',
+    'first_message' => '',
+    'stream' => 0,
+    'toggle_state' => 'remember',
+    'width' => 'auto',
+    'height' => '100%',
+    'placement' => 'toolbar',
+    'show_structured_results' => FALSE,
+    'show_copy_icon' => TRUE,
+    'collapse_minimal' => FALSE,
+    'style_file' => 'module:ai_chatbot:compact.yml',
+    'verbose_mode' => FALSE,
+    'loading_message' => '',
+    'agent_delegation_message' => '',
+    'disable_csrf' => FALSE,
+    'chat_processor_plugin' => 'ai_assistant_api_processor',
+    'plugin_configuration' => [
+      'assistant_id' => 'agent',
+      'stream_output' => FALSE,
+      'verbose_mode' => FALSE,
+      'show_structured_results' => FALSE,
+    ],
+    'expansion_method' => 'expand',
+    'load_strategy' => 'eager',
+  ];
+  \Drupal\block\Entity\Block::create([
+    'id' => $id,
+    'theme' => 'gin',
+    'region' => 'content',
+    'weight' => 99,
+    'status' => TRUE,
+    'plugin' => 'ai_deepchat_block',
+    'settings' => $settings,
+    'visibility' => [],
+  ])->save();
+  return 'Placed Stella / 小星 / きらり chatbot block in Gin theme.';
+}
+
+/**
+ * Places AI chatbot in Gin edit theme, translates My Bookmarks & bookmark UI,
+ * and enables the trilingual Online Help (/help) guide.
+ */
+function eln_ai_config_update_11005(): string {
+  $out = [];
+  $out[] = eln_ai_config_ensure_gin_chatbot_block();
+  $out[] = eln_ai_config_i18n_import_po();
+  $out[] = eln_ai_config_i18n_config_translations();
+  $out[] = eln_ai_config_i18n_menu_translations();
+  return implode(' ', array_filter($out));
+}
+
+/**
+ * Extends AI assistant conversation memory expiry to 90 days and imports
+ * multi-conversation history & modernized bookmark UI translations.
+ */
+function eln_ai_config_update_11006(): string {
+  $cfg = \Drupal::configFactory()->getEditable('ai_assistant_api.ai_assistant.agent');
+  if (!$cfg->isNew()) {
+    $mem_cfg = $cfg->get('chat_memory_configuration');
+    if (!is_array($mem_cfg)) {
+      $mem_cfg = [];
+    }
+    $mem_cfg['expiry'] = 7776000;
+    if (!isset($mem_cfg['max_messages'])) {
+      $mem_cfg['max_messages'] = 0;
+    }
+    $cfg->set('chat_memory_configuration', $mem_cfg)->save();
+  }
+  return eln_ai_config_i18n_import_po();
+}

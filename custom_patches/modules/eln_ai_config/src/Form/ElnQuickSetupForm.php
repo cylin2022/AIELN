@@ -130,12 +130,12 @@ final class ElnQuickSetupForm extends FormBase {
     // Header + section tiles (doubles as tab navigation).
     // -------------------------------------------------------------------------
     $tiles = [
-      'lab' => ['🏛️', $this->t('實驗室資訊'), (string) ($site_config->get('name') ?: 'AiELN'), 'ok'],
-      'llm' => ['🤖', $this->t('AI 模型'), $model_short, 'ok'],
-      'users' => ['👥', $this->t('成員與權限'), $this->t('@n 位成員', ['@n' => $user_count]), 'ok'],
-      'content' => ['📝', $this->t('筆記本與內容'), $this->t('@n 筆紀錄 · @m 本筆記本', ['@n' => $node_count, '@m' => count($notebook_options)]), 'ok'],
-      'backup' => ['💾', $this->t('備份與還原'), $last_backup ? $this->t('上次備份 @d', ['@d' => $last_backup]) : $this->t('尚未備份'), $last_backup ? 'ok' : 'warn'],
-      'mail' => ['📧', $this->t('Email 通知'), $mail_enabled ? $this->t('已啟用') : $this->t('未啟用'), $mail_enabled ? 'ok' : 'off'],
+      'lab' => ['🏛️', $this->t('Lab info'), (string) ($site_config->get('name') ?: 'AiELN'), 'ok'],
+      'llm' => ['🤖', $this->t('AI models'), $model_short, 'ok'],
+      'users' => ['👥', $this->t('Members & permissions'), $this->formatPlural($user_count, '1 member', '@count members'), 'ok'],
+      'content' => ['📝', $this->t('Notebooks & content'), $this->t('@records · @notebooks', ['@records' => $this->formatPlural($node_count, '1 record', '@count records'), '@notebooks' => $this->formatPlural(count($notebook_options), '1 notebook', '@count notebooks')]), 'ok'],
+      'backup' => ['💾', $this->t('Backup & restore'), $last_backup ? $this->t('Last backup @d', ['@d' => $last_backup]) : $this->t('No backup yet'), $last_backup ? 'ok' : 'warn'],
+      'mail' => ['📧', $this->t('Email notifications'), $mail_enabled ? $this->t('Enabled') : $this->t('Not enabled'), $mail_enabled ? 'ok' : 'off'],
     ];
     $tiles_html = '';
     foreach ($tiles as $key => [$icon, $label, $status, $state]) {
@@ -155,7 +155,7 @@ final class ElnQuickSetupForm extends FormBase {
 
     if (ElnSystemUpdatesForm::canManageUpdates($this->currentUser())) {
       $updates_url = Url::fromRoute('eln_ai_config.system_updates')->toString();
-      $tiles_html .= '<a href="' . htmlspecialchars($updates_url) . '" class="eln-qs-tile"><span class="eln-qs-tile-icon" aria-hidden="true">🔄</span><span class="eln-qs-tile-text"><strong>' . $this->t('系統更新') . '</strong><small>' . $this->t('檢查版本與更新') . '</small></span></a>';
+      $tiles_html .= '<a href="' . htmlspecialchars($updates_url) . '" class="eln-qs-tile"><span class="eln-qs-tile-icon" aria-hidden="true">🔄</span><span class="eln-qs-tile-text"><strong>' . $this->t('System updates') . '</strong><small>' . $this->t('Check versions and updates') . '</small></span></a>';
     }
 
     $form['hero'] = [
@@ -165,11 +165,11 @@ final class ElnQuickSetupForm extends FormBase {
         '#markup' => '
           <div class="eln-qs-hero-inner">
             <div>
-              <h1 class="eln-qs-title">' . $this->t('快速設定與管理中心') . '</h1>
+              <h1 class="eln-qs-title">' . $this->t('Quick Setup & Management Center') . '</h1>
             </div>
             <div class="eln-qs-hero-actions">
-              <a href="/forum" class="eln-qs-btn eln-qs-btn--ghost">📓 ' . $this->t('實驗筆記本') . '</a>
-              <a href="/node/add/forum" class="eln-qs-btn eln-qs-btn--primary">➕ ' . $this->t('新增實驗紀錄') . '</a>
+              <a href="/forum" class="eln-qs-btn eln-qs-btn--ghost">📓 ' . $this->t('Lab notebooks') . '</a>
+              <a href="/node/add/forum" class="eln-qs-btn eln-qs-btn--primary">➕ ' . $this->t('New lab record') . '</a>
             </div>
           </div>
           <nav class="eln-qs-tiles" aria-label="Quick Setup Sections">' . $tiles_html . '</nav>
@@ -180,68 +180,86 @@ final class ElnQuickSetupForm extends FormBase {
     // =========================================================================
     // SECTION 1: Lab Basic Information
     // =========================================================================
-    $form['section_lab'] = $this->sectionCard('lab', '🏛️', $this->t('實驗室資訊'), $this->t('首頁資訊與 AI 助手的實驗室背景。'), $is_open('lab'));
+    $form['section_lab'] = $this->sectionCard('lab', '🏛️', $this->t('Lab info'), $this->t('Lab details shown on the home page and given to the AI assistant as background.'), $is_open('lab'));
 
-    $form['section_lab']['basic'] = $this->panel('🪪', $this->t('基本資料'), 'eln-qs-grid-2');
+    $form['section_lab']['basic'] = $this->panel('🪪', $this->t('Basic details'), 'eln-qs-grid-2');
     $form['section_lab']['basic']['lab_name'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('實驗室名稱'),
+      '#title' => $this->t('Lab name'),
       '#default_value' => $site_config->get('name') ?: 'AiELN',
       '#required' => TRUE,
     ];
     $form['section_lab']['basic']['lab_slogan'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('標語'),
+      '#title' => $this->t('Tagline'),
       '#default_value' => $site_config->get('slogan') ?: 'AI-First Electronic Lab Notebook',
     ];
     $form['section_lab']['basic']['lab_institution'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('所屬機構 / 系所'),
+      '#title' => $this->t('Institution / department'),
       '#default_value' => $lab_config->get('institution') ?: 'Research Laboratory',
       '#placeholder' => 'Academia Sinica',
     ];
     $form['section_lab']['basic']['lab_pi'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('主持人 (PI)'),
+      '#title' => $this->t('Principal investigator (PI)'),
       '#default_value' => $lab_config->get('pi_name') ?: '',
       '#placeholder' => 'Prof. C.Y. Lin',
     ];
 
-    $form['section_lab']['contact'] = $this->panel('📮', $this->t('聯絡方式'), 'eln-qs-grid-2');
+    $form['section_lab']['contact'] = $this->panel('📮', $this->t('Contact'), 'eln-qs-grid-2');
     $form['section_lab']['contact']['lab_mail'] = [
       '#type' => 'email',
-      '#title' => $this->t('聯絡信箱'),
+      '#title' => $this->t('Contact email'),
       '#default_value' => $site_config->get('mail') ?: 'admin@example.com',
     ];
     $form['section_lab']['contact']['lab_website'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('網站連結'),
+      '#title' => $this->t('Website'),
       '#default_value' => $lab_config->get('website') ?: '',
       '#placeholder' => 'https://',
     ];
 
-    $form['section_lab']['brief'] = $this->panel('📄', $this->t('實驗室簡介'));
+    $form['section_lab']['brief'] = $this->panel('📄', $this->t('Lab introduction'));
     $form['section_lab']['brief']['lab_brief'] = [
       '#type' => 'textarea',
-      '#title' => $this->t('研究方向與簡介'),
+      '#title' => $this->t('Research focus and introduction'),
       '#title_display' => 'invisible',
       '#rows' => 4,
-      '#default_value' => $lab_config->get('brief') ?: '本實驗室採用 AiELN 智慧電子實驗紀錄系統，結合大型語言模型 (LLM) 與 RAG 向量檢索技術，集中管理實驗數據、專題筆記本與研究文獻。',
+      '#default_value' => $lab_config->get('brief') ?: (string) $this->t('Our lab uses AiELN, an AI-first electronic lab notebook that combines large language models (LLMs) with retrieval-augmented search to manage experimental data, project notebooks and literature in one place.'),
     ];
     $form['section_lab']['brief']['show_brief_on_forum'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('在筆記本首頁顯示簡介橫幅'),
+      '#title' => $this->t('Show the introduction banner on the notebook home page'),
       '#default_value' => $lab_config->get('show_brief_on_forum') ?? FALSE,
       '#wrapper_attributes' => ['class' => ['eln-qs-switch']],
+    ];
+
+    $idle_timeout_default = \Drupal\eln_ai_config\EventSubscriber\IdleAutoLogoutSubscriber::getTimeoutMinutes();
+    $form['section_lab']['security'] = $this->panel('🔒', $this->t('Session security'));
+    $form['section_lab']['security']['idle_timeout_minutes'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Idle auto-logout timeout'),
+      '#description' => $this->t('Automatically logs out inactive accounts after the chosen idle period (with a 60-second countdown prompt).'),
+      '#options' => [
+        5 => $this->t('@n minutes', ['@n' => 5]),
+        10 => $this->t('@n minutes (recommended)', ['@n' => 10]),
+        15 => $this->t('@n minutes', ['@n' => 15]),
+        30 => $this->t('@n minutes', ['@n' => 30]),
+        60 => $this->t('@n minutes', ['@n' => 60]),
+        120 => $this->t('@n minutes', ['@n' => 120]),
+        0 => $this->t('Disabled'),
+      ],
+      '#default_value' => $idle_timeout_default,
     ];
 
     $form['section_lab']['actions'] = [
       '#type' => 'actions',
       'save_lab' => [
         '#type' => 'submit',
-        '#value' => '💾 ' . $this->t('儲存'),
+        '#value' => '💾 ' . $this->t('Save'),
         '#submit' => ['::submitLabInfo'],
-        '#limit_validation_errors' => [['lab_name'], ['lab_slogan'], ['lab_institution'], ['lab_pi'], ['lab_mail'], ['lab_website'], ['lab_brief'], ['show_brief_on_forum']],
+        '#limit_validation_errors' => [['lab_name'], ['lab_slogan'], ['lab_institution'], ['lab_pi'], ['lab_mail'], ['lab_website'], ['lab_brief'], ['show_brief_on_forum'], ['idle_timeout_minutes']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
       ],
     ];
@@ -250,8 +268,8 @@ final class ElnQuickSetupForm extends FormBase {
     // SECTION 2: Hybrid AI routing
     // =========================================================================
     $available_models = [
-      'llama3_1_8b' => 'llama3.1:8b（快速，推薦）',
-      'llama3_1_70b' => 'llama3.1:70b（深度推理）',
+      'llama3_1_8b' => (string) $this->t('@model (fast, recommended)', ['@model' => 'llama3.1:8b']),
+      'llama3_1_70b' => (string) $this->t('@model (deep reasoning)', ['@model' => 'llama3.1:70b']),
       'gpt_oss_20b' => 'gpt-oss:20b',
       'gpt_oss_120b' => 'gpt-oss:120b',
     ];
@@ -268,14 +286,14 @@ final class ElnQuickSetupForm extends FormBase {
       // Keep fallback list if offline.
     }
 
-    $form['section_llm'] = $this->sectionCard('llm', '🤖', $this->t('AI 模型'), $this->t('分別設定對話搜尋與數據分析。'), $is_open('llm'));
+    $form['section_llm'] = $this->sectionCard('llm', '🤖', $this->t('AI models'), $this->t('Configure chat search and data analysis separately.'), $is_open('llm'));
 
     // ---- Route A ----
     $form['section_llm']['route_a'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['eln-qs-route-panel', 'eln-qs-route-panel--a'], 'id' => 'eln-qs-route-a'],
       'head' => [
-        '#markup' => '<div class="eln-qs-route-head"><span class="eln-qs-route-tag">A</span><div><h3>' . $this->t('對話與筆記本搜尋') . '</h3><p>' . $this->t('設定問答與筆記本搜尋使用的模型。') . '</p></div></div>',
+        '#markup' => '<div class="eln-qs-route-head"><span class="eln-qs-route-tag">A</span><div><h3>' . $this->t('Chat and notebook search') . '</h3><p>' . $this->t('Choose the models used for questions and notebook search.') . '</p></div></div>',
       ],
     ];
     $form['section_llm']['route_a']['grid'] = [
@@ -284,9 +302,9 @@ final class ElnQuickSetupForm extends FormBase {
     ];
     $form['section_llm']['route_a']['grid']['llm_provider'] = [
       '#type' => 'select',
-      '#title' => '☁️ ' . $this->t('供應商'),
+      '#title' => '☁️ ' . $this->t('Provider'),
       '#options' => [
-        'ollama' => 'Ollama（地端 / 內網）',
+        'ollama' => (string) $this->t('@provider (local / LAN)', ['@provider' => 'Ollama']),
         'openai' => 'OpenAI / vLLM',
         'litellm' => 'LiteLLM Proxy',
         'gemini' => 'Google Gemini',
@@ -296,51 +314,51 @@ final class ElnQuickSetupForm extends FormBase {
     ];
     $form['section_llm']['route_a']['grid']['llm_model'] = [
       '#type' => 'select',
-      '#title' => '🧠 ' . $this->t('對話模型'),
+      '#title' => '🧠 ' . $this->t('Chat model'),
       '#options' => $available_models,
       '#default_value' => isset($available_models[$current_model]) ? $current_model : array_key_first($available_models),
     ];
     $form['section_llm']['route_a']['grid']['embedding_model'] = [
       '#type' => 'select',
-      '#title' => '🔎 ' . $this->t('搜尋向量模型'),
+      '#title' => '🔎 ' . $this->t('Search embedding model'),
       '#options' => [
-        'nomic-embed-text:latest' => 'nomic-embed-text（預設）',
-        'bge-m3:latest' => 'bge-m3（多語系）',
+        'nomic-embed-text:latest' => (string) $this->t('@model (default)', ['@model' => 'nomic-embed-text']),
+        'bge-m3:latest' => (string) $this->t('@model (multilingual)', ['@model' => 'bge-m3']),
       ],
       '#default_value' => $current_embed ?: 'nomic-embed-text:latest',
     ];
     $form['section_llm']['route_a']['grid']['ollama_host'] = [
       '#type' => 'textfield',
-      '#title' => '🖥️ ' . $this->t('Ollama 主機'),
+      '#title' => '🖥️ ' . $this->t('Ollama host'),
       '#default_value' => $ollama_host,
       '#placeholder' => 'http://192.168.81.6',
     ];
     $form['section_llm']['route_a']['grid']['ollama_port'] = [
       '#type' => 'number',
-      '#title' => '🔌 ' . $this->t('連接埠'),
+      '#title' => '🔌 ' . $this->t('Port'),
       '#default_value' => $ollama_port,
       '#min' => 1,
       '#max' => 65535,
     ];
     $form['section_llm']['route_a']['grid']['llm_temperature'] = [
       '#type' => 'number',
-      '#title' => '🌡️ ' . $this->t('創意程度 (Temperature)'),
+      '#title' => '🌡️ ' . $this->t('Creativity (temperature)'),
       '#step' => 0.1,
       '#min' => 0,
       '#max' => 2,
       '#default_value' => $assistant ? ($assistant->get('llm_configuration')['temperature'] ?? 0.7) : 0.7,
-      '#description' => $this->t('0 = 穩定精確，越高越有變化'),
+      '#description' => $this->t('0 = stable and precise; higher values vary more'),
     ];
 
     $agent_cfg = $this->configFactory()->get('ai_agents.ai_agent.agent');
     $form['section_llm']['route_a']['advanced'] = [
       '#type' => 'details',
-      '#title' => '⚙️ ' . $this->t('進階：AI 助手系統提示詞'),
+      '#title' => '⚙️ ' . $this->t('Advanced: AI assistant system prompt'),
       '#open' => FALSE,
       '#attributes' => ['class' => ['eln-qs-advanced']],
       'system_prompt' => [
         '#type' => 'textarea',
-        '#title' => $this->t('系統提示詞 (System Prompt)'),
+        '#title' => $this->t('System prompt'),
         '#title_display' => 'invisible',
         '#rows' => 3,
         '#default_value' => $agent_cfg->get('system_prompt') ?: 'You are the AiELN intelligent laboratory assistant. Help researchers with experimental records, scientific questions, data analysis, and lab notebook search.',
@@ -351,13 +369,13 @@ final class ElnQuickSetupForm extends FormBase {
       $form['section_llm']['route_a']['advanced'][$field] = $form['section_llm']['route_a']['grid'][$field];
       unset($form['section_llm']['route_a']['grid'][$field]);
     }
-    $form['section_llm']['route_a']['advanced']['#title'] = $this->t('進階：主機、搜尋與提示詞');
+    $form['section_llm']['route_a']['advanced']['#title'] = $this->t('Advanced: host, search and prompt');
 
     $form['section_llm']['route_a']['actions'] = [
       '#type' => 'actions',
       'save_llm' => [
         '#type' => 'submit',
-        '#value' => '💾 ' . $this->t('儲存對話設定'),
+        '#value' => '💾 ' . $this->t('Save chat settings'),
         '#submit' => ['::submitLlmSettings'],
         '#limit_validation_errors' => [['llm_provider'], ['llm_model'], ['ollama_host'], ['ollama_port'], ['embedding_model'], ['llm_temperature'], ['system_prompt']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
@@ -365,18 +383,18 @@ final class ElnQuickSetupForm extends FormBase {
       'test_llm' => [
         '#name' => 'test_llm',
         '#type' => 'submit',
-        '#value' => '🔌 ' . $this->t('測試連線'),
+        '#value' => '🔌 ' . $this->t('Test connection'),
         '#submit' => ['::submitTestLlmConnection'],
         '#limit_validation_errors' => [['llm_provider'], ['llm_model'], ['ollama_host'], ['ollama_port']],
-        '#attributes' => ['class' => ['eln-qs-btn-secondary'], 'title' => $this->t('送一句話給模型，確認能正常回覆')],
+        '#attributes' => ['class' => ['eln-qs-btn-secondary'], 'title' => $this->t('Send one sentence to the model to check that it replies')],
         '#ajax' => [
           'callback' => '::ajaxLlmTestResult',
           'wrapper' => 'eln-qs-llm-test-result',
-          'progress' => ['type' => 'throbber', 'message' => $this->t('測試中，首次連線可能超過 30 秒…')],
+          'progress' => ['type' => 'throbber', 'message' => $this->t('Testing… the first connection can take over 30 seconds')],
         ],
       ],
     ];
-    $form['section_llm']['route_a']['actions']['save_llm']['#attributes']['title'] = $this->t('儲存供應商、模型與主機設定');
+    $form['section_llm']['route_a']['actions']['save_llm']['#attributes']['title'] = $this->t('Save provider, model and host settings');
     $form['section_llm']['route_a']['actions']['test_result'] = $this->resultWrapper('eln-qs-llm-test-result', $form_state->get('llm_test_result'));
 
     // ---- Route B ----
@@ -384,16 +402,16 @@ final class ElnQuickSetupForm extends FormBase {
       '#type' => 'container',
       '#attributes' => ['class' => ['eln-qs-route-panel', 'eln-qs-route-panel--b'], 'id' => 'eln-qs-route-b'],
       'head' => [
-        '#markup' => '<div class="eln-qs-route-head"><span class="eln-qs-route-tag">B</span><div><h3>' . $this->t('數據分析 (CSV)') . '</h3><p>' . $this->t('模型產生程式，本機沙盒執行分析。') . '</p></div></div>',
+        '#markup' => '<div class="eln-qs-route-head"><span class="eln-qs-route-tag">B</span><div><h3>' . $this->t('Data analysis (CSV)') . '</h3><p>' . $this->t('A model writes the code; the analysis runs in a local sandbox.') . '</p></div></div>',
       ],
     ];
 
     $form['section_llm']['route_b']['sandbox_codegen_mode'] = [
       '#type' => 'radios',
-      '#title' => $this->t('由哪個模型產生分析程式？'),
+      '#title' => $this->t('Which model writes the analysis code?'),
       '#options' => [
-        'remote' => '<span class="eln-qs-opt-icon">🌐</span><strong>' . $this->t('雲端模型') . '</strong><small>' . $this->t('統計與繪圖品質較好（推薦）') . '</small>',
-        'local' => '<span class="eln-qs-opt-icon">🔒</span><strong>' . $this->t('地端模型') . '</strong><small>' . $this->t('完全不連外，適合機密專案') . '</small>',
+        'remote' => '<span class="eln-qs-opt-icon">🌐</span><strong>' . $this->t('Cloud model') . '</strong><small>' . $this->t('Better statistics and plots (recommended)') . '</small>',
+        'local' => '<span class="eln-qs-opt-icon">🔒</span><strong>' . $this->t('Local model') . '</strong><small>' . $this->t('Never connects out; suited to confidential projects') . '</small>',
       ],
       '#default_value' => $codegen_mode,
       '#attributes' => ['class' => ['eln-qs-option-cards']],
@@ -407,68 +425,68 @@ final class ElnQuickSetupForm extends FormBase {
     ];
     $form['section_llm']['route_b']['remote']['sandbox_remote_preset'] = [
       '#type' => 'select',
-      '#title' => '☁️ ' . $this->t('雲端服務'),
+      '#title' => '☁️ ' . $this->t('Cloud service'),
       '#options' => [
         'gemini' => 'Google Gemini',
         'openai' => 'OpenAI',
         'groq' => 'Groq',
         'deepseek' => 'DeepSeek',
-        'custom' => $this->t('自訂（OpenAI 相容）'),
+        'custom' => $this->t('Custom (OpenAI-compatible)'),
       ],
       '#default_value' => $remote_preset,
-      '#description' => $this->t('選擇後自動帶入端點與模型'),
+      '#description' => $this->t('Fills in the endpoint and model automatically'),
     ];
     $form['section_llm']['route_b']['remote']['sandbox_remote_model'] = [
       '#type' => 'textfield',
-      '#title' => '🧠 ' . $this->t('模型名稱'),
+      '#title' => '🧠 ' . $this->t('Model name'),
       '#default_value' => $remote_model,
       '#placeholder' => 'gemini-1.5-pro',
     ];
     $form['section_llm']['route_b']['remote']['sandbox_remote_endpoint'] = [
       '#type' => 'textfield',
-      '#title' => '🔗 ' . $this->t('API 端點'),
+      '#title' => '🔗 ' . $this->t('API endpoint'),
       '#default_value' => $remote_endpoint,
       '#placeholder' => 'https://api.openai.com/v1',
     ];
     $form['section_llm']['route_b']['remote']['sandbox_remote_api_key'] = [
       '#type' => 'password',
-      '#title' => '🔑 ' . $this->t('API 金鑰'),
+      '#title' => '🔑 ' . $this->t('API key'),
       '#default_value' => $remote_api_key,
-      '#description' => ($remote_api_key !== '') ? $this->t('✅ 已儲存，不變更請留空') : $this->t('貼上 Gemini / OpenAI / Groq 的 API Key'),
+      '#description' => ($remote_api_key !== '') ? $this->t('✅ Saved; leave blank to keep it') : $this->t('Paste a Gemini / OpenAI / Groq API key'),
     ];
 
     $form['section_llm']['route_b']['details'] = [
       '#type' => 'details',
-      '#title' => $this->t('資料傳送與沙盒說明'),
+      '#title' => $this->t('What is sent and how the sandbox works'),
       '#open' => FALSE,
       '#attributes' => ['class' => ['eln-qs-advanced']],
-      'privacy' => ['#markup' => '<p>' . $this->t('雲端模式僅傳送欄位名稱與型別；原始數據留在本機。程式於斷網容器中執行，雲端連線失敗時改用地端模型。') . '</p>'],
+      'privacy' => ['#markup' => '<p>' . $this->t('In cloud mode only column names and types are sent; raw data stay on this machine. Code runs in a container with no network, and the local model is used if the cloud connection fails.') . '</p>'],
     ];
     $form['section_llm']['route_b']['details']['sandbox_info'] = [
-      '#markup' => '<p class="eln-qs-note">🐳 ' . $this->t('沙盒服務：') . '<code>' . htmlspecialchars((string) ($sandbox_config->get('endpoint') ?: 'http://172.17.0.1:8787')) . '</code>' . $this->t('（系統自動管理）') . '</p>',
+      '#markup' => '<p class="eln-qs-note">🐳 ' . $this->t('Sandbox service:') . '<code>' . htmlspecialchars((string) ($sandbox_config->get('endpoint') ?: 'http://172.17.0.1:8787')) . '</code>' . $this->t(' (managed automatically)') . '</p>',
     ];
 
     $form['section_llm']['route_b']['route_b_actions'] = [
       '#type' => 'actions',
       'save_sandbox_hybrid' => [
         '#type' => 'submit',
-        '#value' => '💾 ' . $this->t('儲存分析設定'),
+        '#value' => '💾 ' . $this->t('Save analysis settings'),
         '#submit' => ['::submitSandboxHybridSettings'],
         '#limit_validation_errors' => [['sandbox_codegen_mode'], ['sandbox_remote_preset'], ['sandbox_remote_endpoint'], ['sandbox_remote_api_key'], ['sandbox_remote_model']],
-        '#attributes' => ['class' => ['button--primary', 'eln-qs-submit'], 'title' => $this->t('儲存分析程式的產生方式與雲端設定')],
+        '#attributes' => ['class' => ['button--primary', 'eln-qs-submit'], 'title' => $this->t('Save how analysis code is generated and the cloud settings')],
       ],
       'test_remote_llm' => [
         '#name' => 'test_remote_llm',
         '#type' => 'submit',
-        '#value' => '⚡ ' . $this->t('測試雲端連線'),
+        '#value' => '⚡ ' . $this->t('Test cloud connection'),
         '#submit' => ['::submitTestRemoteConnection'],
         '#limit_validation_errors' => [['sandbox_remote_endpoint'], ['sandbox_remote_api_key'], ['sandbox_remote_model']],
-        '#attributes' => ['class' => ['eln-qs-btn-secondary'], 'title' => $this->t('用目前填寫的端點與金鑰呼叫雲端模型')],
+        '#attributes' => ['class' => ['eln-qs-btn-secondary'], 'title' => $this->t('Call the cloud model with the endpoint and key entered')],
         '#states' => $remote_visible,
         '#ajax' => [
           'callback' => '::ajaxRemoteTestResult',
           'wrapper' => 'eln-qs-remote-test-result',
-          'progress' => ['type' => 'throbber', 'message' => $this->t('測試中…')],
+          'progress' => ['type' => 'throbber', 'message' => $this->t('Testing…')],
         ],
       ],
     ];
@@ -477,19 +495,19 @@ final class ElnQuickSetupForm extends FormBase {
     // =========================================================================
     // SECTION 3: Users & privileges
     // =========================================================================
-    $form['section_users'] = $this->sectionCard('users', '👥', $this->t('成員與權限'), $this->t('新增成員帳號、指派角色，並可直接開放筆記本。'), $is_open('users'), [
-      ['/admin/people', '📋 ' . $this->t('全部成員')],
-      ['/admin/people/permissions', '🔐 ' . $this->t('權限設定')],
+    $form['section_users'] = $this->sectionCard('users', '👥', $this->t('Members & permissions'), $this->t('Add member accounts, assign roles and give notebook access.'), $is_open('users'), [
+      ['/admin/people', '📋 ' . $this->t('All members')],
+      ['/admin/people/permissions', '🔐 ' . $this->t('Permissions')],
     ]);
 
-    $form['section_users']['create_box'] = $this->panel('➕', $this->t('新增成員'));
+    $form['section_users']['create_box'] = $this->panel('➕', $this->t('Add member'));
     $form['section_users']['create_box']['grid'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['eln-qs-grid-3']],
     ];
     $form['section_users']['create_box']['grid']['new_username'] = [
       '#type' => 'textfield',
-      '#title' => '👤 ' . $this->t('登入帳號'),
+      '#title' => '👤 ' . $this->t('Username'),
       '#placeholder' => 'researcher01',
     ];
     $form['section_users']['create_box']['grid']['new_user_mail'] = [
@@ -499,26 +517,26 @@ final class ElnQuickSetupForm extends FormBase {
     ];
     $form['section_users']['create_box']['grid']['new_user_pass'] = [
       '#type' => 'password',
-      '#title' => '🔑 ' . $this->t('初始密碼'),
+      '#title' => '🔑 ' . $this->t('Initial password'),
     ];
     $form['section_users']['create_box']['grid']['new_user_fullname'] = [
       '#type' => 'textfield',
-      '#title' => '🪪 ' . $this->t('姓名'),
-      '#placeholder' => '王小明',
+      '#title' => '🪪 ' . $this->t('Full name'),
+      '#placeholder' => $this->t('Ming Wang'),
     ];
     $form['section_users']['create_box']['grid']['new_user_affiliation'] = [
       '#type' => 'textfield',
-      '#title' => '🎓 ' . $this->t('職稱 / 組別'),
-      '#placeholder' => $this->t('博士後研究員'),
+      '#title' => '🎓 ' . $this->t('Title / group'),
+      '#placeholder' => $this->t('Postdoctoral researcher'),
     ];
 
     $role_cards = [
-      'lab_member' => ['🔬', $this->t('實驗室成員'), $this->t('寫筆記、用 AI 助手、上傳數據')],
-      'project_leader' => ['⭐', $this->t('計畫主持人'), $this->t('管理筆記本成員與貼文')],
-      'content_editor' => ['📝', $this->t('內容編輯'), $this->t('發布公告、活動與相簿')],
-      'property_supplies_viewer' => ['🔎', $this->t('資產與耗材：僅查詢'), $this->t('僅可查詢與檢視紀錄')],
-      'property_supplies' => ['📦', $this->t('資產與耗材：管理'), $this->t('查詢、新增、修改與刪除')],
-      'administrator' => ['🛡️', $this->t('系統管理員'), $this->t('全部設定、帳號與備份')],
+      'lab_member' => ['🔬', $this->t('Lab Member'), $this->t('Write notes, use the AI assistant, upload data')],
+      'project_leader' => ['⭐', $this->t('Project Leader'), $this->t('Manage notebook members and posts')],
+      'content_editor' => ['📝', $this->t('Content editor'), $this->t('Publish announcements, events and albums')],
+      'property_supplies_viewer' => ['🔎', $this->t('Assets & supplies: view only'), $this->t('Can only search and view records')],
+      'property_supplies' => ['📦', $this->t('Assets & supplies: manage'), $this->t('Search, add, edit and delete')],
+      'administrator' => ['🛡️', $this->t('Administrator'), $this->t('All settings, accounts and backups')],
     ];
     $role_options = [];
     foreach ($role_cards as $rid => [$icon, $name, $desc]) {
@@ -526,7 +544,7 @@ final class ElnQuickSetupForm extends FormBase {
     }
     $form['section_users']['create_box']['new_user_roles'] = [
       '#type' => 'checkboxes',
-      '#title' => $this->t('角色（可複選）'),
+      '#title' => $this->t('Roles (select any)'),
       '#options' => $role_options,
       '#default_value' => ['lab_member'],
       '#attributes' => ['class' => ['eln-qs-option-cards', 'eln-qs-option-cards--5']],
@@ -535,11 +553,11 @@ final class ElnQuickSetupForm extends FormBase {
     if (!empty($notebook_options)) {
       $form['section_users']['create_box']['assign_notebooks'] = [
         '#type' => 'select',
-        '#title' => '📓 ' . $this->t('開放筆記本（選填）'),
+        '#title' => '📓 ' . $this->t('Notebook access (optional)'),
         '#options' => $notebook_options,
         '#multiple' => TRUE,
         '#size' => 5,
-        '#description' => $this->t('按住 Ctrl / ⌘ 可多選'),
+        '#description' => $this->t('Hold Ctrl / ⌘ to select several'),
       ];
     }
 
@@ -547,7 +565,7 @@ final class ElnQuickSetupForm extends FormBase {
       '#type' => 'actions',
       'create_user' => [
         '#type' => 'submit',
-        '#value' => '👤 ' . $this->t('建立成員'),
+        '#value' => '👤 ' . $this->t('Create member'),
         '#submit' => ['::submitCreateUser'],
         '#limit_validation_errors' => [['new_username'], ['new_user_mail'], ['new_user_pass'], ['new_user_fullname'], ['new_user_affiliation'], ['new_user_roles'], ['assign_notebooks']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
@@ -571,38 +589,38 @@ final class ElnQuickSetupForm extends FormBase {
         ? $u->get('field_account_name')->value
         : '—';
       $uid_int = (int) $u->id();
-      $actions_html = sprintf('<a href="/user/%d/edit" class="eln-qs-table-action" title="%s">✏️</a>', $uid_int, $this->t('編輯'));
+      $actions_html = sprintf('<a href="/user/%d/edit" class="eln-qs-table-action" title="%s">✏️</a>', $uid_int, $this->t('Edit'));
       if ($uid_int > 1 && $uid_int !== (int) $this->currentUser()->id() && $u->access('delete', $this->currentUser())) {
-        $actions_html .= sprintf(' <a href="/user/%d/cancel?destination=/admin/eln-quick-setup%%3Fsection%%3Dusers" class="eln-qs-table-action eln-qs-table-action--danger" title="%s">🗑️</a>', $uid_int, $this->t('刪除 / 取消帳號'));
+        $actions_html .= sprintf(' <a href="/user/%d/cancel?destination=/admin/eln-quick-setup%%3Fsection%%3Dusers" class="eln-qs-table-action eln-qs-table-action--danger" title="%s">🗑️</a>', $uid_int, $this->t('Delete / cancel account'));
       }
       $user_rows[] = [
         ['data' => ['#markup' => '<strong>' . htmlspecialchars($u->getAccountName()) . '</strong><br><small class="eln-qs-muted">' . htmlspecialchars((string) $fullname) . '</small>']],
         $u->getEmail() ?: '—',
         ['data' => ['#markup' => implode(' ', array_map(fn($r) => '<span class="eln-qs-role-chip">' . htmlspecialchars($role_labels[$r] ?? $r) . '</span>', $roles ?: ['authenticated']))]],
-        ['data' => ['#markup' => $u->isActive() ? '<span class="eln-qs-chip eln-qs-chip--safe">● ' . $this->t('啟用') . '</span>' : '<span class="eln-qs-chip">○ ' . $this->t('停用') . '</span>']],
+        ['data' => ['#markup' => $u->isActive() ? '<span class="eln-qs-chip eln-qs-chip--safe">● ' . $this->t('Active') . '</span>' : '<span class="eln-qs-chip">○ ' . $this->t('Blocked') . '</span>']],
         ['data' => ['#markup' => $actions_html]],
       ];
     }
 
-    $form['section_users']['list'] = $this->panel('📋', $this->t('最近加入的成員'));
+    $form['section_users']['list'] = $this->panel('📋', $this->t('Recently added members'));
     $form['section_users']['list']['recent_users'] = [
       '#type' => 'table',
-      '#header' => [$this->t('成員'), 'Email', $this->t('角色'), $this->t('狀態'), ''],
+      '#header' => [$this->t('Member'), 'Email', $this->t('Roles'), $this->t('Status'), ''],
       '#rows' => $user_rows,
-      '#empty' => $this->t('尚無成員'),
+      '#empty' => $this->t('No members yet'),
       '#attributes' => ['class' => ['eln-qs-table']],
     ];
 
     // =========================================================================
     // SECTION 4: Notebooks & content
     // =========================================================================
-    $form['section_content'] = $this->sectionCard('content', '📝', $this->t('筆記本與內容'), $this->t('建立筆記本、撰寫實驗紀錄，或管理既有內容。'), $is_open('content'));
+    $form['section_content'] = $this->sectionCard('content', '📝', $this->t('Notebooks & content'), $this->t('Create notebooks, write lab records, or manage existing content.'), $is_open('content'));
 
     $action_cards = [
-      ['/node/add/forum', '🧪', $this->t('新增實驗紀錄'), $this->t('撰寫步驟、數據與圖表')],
-      ['/forum', '📓', $this->t('瀏覽筆記本'), $this->t('查看所有研究專題')],
-      ['/admin/content', '🗂️', $this->t('管理全部內容'), $this->t('篩選、發布、編輯、刪除')],
-      ['/admin/structure/forum', '🏗️', $this->t('筆記本架構'), $this->t('調整層級與排序')],
+      ['/node/add/forum', '🧪', $this->t('New lab record'), $this->t('Record steps, data and charts')],
+      ['/forum', '📓', $this->t('Browse notebooks'), $this->t('See all research projects')],
+      ['/admin/content', '🗂️', $this->t('Manage all content'), $this->t('Filter, publish, edit, delete')],
+      ['/admin/structure/forum', '🏗️', $this->t('Notebook structure'), $this->t('Adjust levels and order')],
     ];
     $cards_html = '';
     foreach ($action_cards as [$href, $icon, $title, $desc]) {
@@ -612,24 +630,24 @@ final class ElnQuickSetupForm extends FormBase {
       '#markup' => '<div class="eln-qs-action-cards">' . $cards_html . '</div>',
     ];
 
-    $form['section_content']['new_notebook_box'] = $this->panel('📁', $this->t('新增筆記本'));
+    $form['section_content']['new_notebook_box'] = $this->panel('📁', $this->t('New notebook'));
     $form['section_content']['new_notebook_box']['grid'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['eln-qs-grid-3']],
       'notebook_name' => [
         '#type' => 'textfield',
-        '#title' => $this->t('名稱'),
-        '#placeholder' => $this->t('CRISPR 基因編輯專案'),
+        '#title' => $this->t('Name'),
+        '#placeholder' => $this->t('CRISPR gene-editing project'),
       ],
       'notebook_desc' => [
         '#type' => 'textfield',
-        '#title' => $this->t('簡介'),
-        '#placeholder' => $this->t('導向 RNA 設計與轉染效率'),
+        '#title' => $this->t('Description'),
+        '#placeholder' => $this->t('Guide RNA design and transfection efficiency'),
       ],
       'notebook_parent' => [
         '#type' => 'select',
-        '#title' => $this->t('放在哪個分類下'),
-        '#options' => [0 => $this->t('— 最上層 —')] + $notebook_options,
+        '#title' => $this->t('Parent category'),
+        '#options' => [0 => $this->t('— Top level —')] + $notebook_options,
         '#default_value' => 0,
       ],
     ];
@@ -637,7 +655,7 @@ final class ElnQuickSetupForm extends FormBase {
       '#type' => 'actions',
       'create_notebook' => [
         '#type' => 'submit',
-        '#value' => '➕ ' . $this->t('建立筆記本'),
+        '#value' => '➕ ' . $this->t('Create notebook'),
         '#submit' => ['::submitCreateNotebook'],
         '#limit_validation_errors' => [['notebook_name'], ['notebook_desc'], ['notebook_parent']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
@@ -659,34 +677,34 @@ final class ElnQuickSetupForm extends FormBase {
         ['data' => ['#markup' => sprintf('<a href="%s"><strong>%s</strong></a><br><small class="eln-qs-muted">📓 %s</small>', $node->toUrl()->toString(), htmlspecialchars((string) $node->label()), htmlspecialchars((string) $notebook_label))]],
         $node->getOwner() ? $node->getOwner()->getDisplayName() : '—',
         \Drupal::service('date.formatter')->format($node->getChangedTime(), 'short'),
-        ['data' => ['#markup' => $node->isPublished() ? '<span class="eln-qs-chip eln-qs-chip--safe">' . $this->t('已發布') . '</span>' : '<span class="eln-qs-chip eln-qs-chip--warn">' . $this->t('草稿') . '</span>']],
-        ['data' => ['#markup' => sprintf('<a href="/node/%1$d/edit" class="eln-qs-table-action" title="%2$s">✏️</a> <a href="/node/%1$d/delete" class="eln-qs-table-action eln-qs-table-action--danger" title="%3$s">🗑️</a>', (int) $node->id(), $this->t('編輯'), $this->t('刪除'))]],
+        ['data' => ['#markup' => $node->isPublished() ? '<span class="eln-qs-chip eln-qs-chip--safe">' . $this->t('Published') . '</span>' : '<span class="eln-qs-chip eln-qs-chip--warn">' . $this->t('Draft') . '</span>']],
+        ['data' => ['#markup' => sprintf('<a href="/node/%1$d/edit" class="eln-qs-table-action" title="%2$s">✏️</a> <a href="/node/%1$d/delete" class="eln-qs-table-action eln-qs-table-action--danger" title="%3$s">🗑️</a>', (int) $node->id(), $this->t('Edit'), $this->t('Delete'))]],
       ];
     }
 
-    $form['section_content']['list'] = $this->panel('🕒', $this->t('最近更新'));
+    $form['section_content']['list'] = $this->panel('🕒', $this->t('Recently updated'));
     $form['section_content']['list']['recent_nodes'] = [
       '#type' => 'table',
-      '#header' => [$this->t('標題'), $this->t('作者'), $this->t('更新時間'), $this->t('狀態'), ''],
+      '#header' => [$this->t('Title'), $this->t('Author'), $this->t('Updated'), $this->t('Status'), ''],
       '#rows' => $node_rows,
-      '#empty' => $this->t('目前尚無實驗紀錄'),
+      '#empty' => $this->t('No lab records yet'),
       '#attributes' => ['class' => ['eln-qs-table']],
     ];
 
     // =========================================================================
     // SECTION 5: Backup / restore / transfer
     // =========================================================================
-    $form['section_backup'] = $this->sectionCard('backup', '💾', $this->t('備份與還原'), $this->t('定期備份資料庫，需要時可還原或搬到新主機。'), $is_open('backup'));
+    $form['section_backup'] = $this->sectionCard('backup', '💾', $this->t('Backup & restore'), $this->t('Back up the database regularly; restore it or move to a new server when needed.'), $is_open('backup'));
 
     $form['section_backup']['row'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['eln-qs-grid-2', 'eln-qs-grid--top']],
     ];
 
-    $form['section_backup']['row']['backup_box'] = $this->panel('📦', $this->t('建立備份'));
+    $form['section_backup']['row']['backup_box'] = $this->panel('📦', $this->t('Create backup'));
     $form['section_backup']['row']['backup_box']['backup_tag'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('備註（選填）'),
+      '#title' => $this->t('Note (optional)'),
       '#placeholder' => 'milestone_20261118',
       '#maxlength' => 40,
     ];
@@ -694,14 +712,14 @@ final class ElnQuickSetupForm extends FormBase {
       '#type' => 'actions',
       'create_db_backup' => [
         '#type' => 'submit',
-        '#value' => '🗄️ ' . $this->t('備份資料庫'),
+        '#value' => '🗄️ ' . $this->t('Back up database'),
         '#submit' => ['::submitCreateDatabaseBackup'],
         '#limit_validation_errors' => [['backup_tag']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
       ],
       'create_config_backup' => [
         '#type' => 'submit',
-        '#value' => '⚙️ ' . $this->t('匯出系統設定'),
+        '#value' => '⚙️ ' . $this->t('Export system configuration'),
         '#submit' => ['::submitCreateConfigBackup'],
         '#limit_validation_errors' => [['backup_tag']],
         '#attributes' => ['class' => ['eln-qs-btn-secondary']],
@@ -723,27 +741,27 @@ final class ElnQuickSetupForm extends FormBase {
         ['data' => ['#markup' => ($is_db ? '🗄️ ' : '⚙️ ') . htmlspecialchars($fname)]],
         $size_mb,
         $mtime,
-        ['data' => ['#markup' => sprintf('<a href="%s" class="eln-qs-table-action" title="%s">⬇️</a>', $dl_url, $this->t('下載'))]],
+        ['data' => ['#markup' => sprintf('<a href="%s" class="eln-qs-table-action" title="%s">⬇️</a>', $dl_url, $this->t('Download'))]],
       ];
     }
 
-    $form['section_backup']['row']['restore_box'] = $this->panel('🔄', $this->t('還原資料庫'));
+    $form['section_backup']['row']['restore_box'] = $this->panel('🔄', $this->t('Restore database'));
     $form['section_backup']['row']['restore_box']['#attributes']['class'][] = 'eln-qs-panel--danger';
     if (!empty($backup_options)) {
       $form['section_backup']['row']['restore_box']['restore_filename'] = [
         '#type' => 'select',
-        '#title' => $this->t('選擇備份檔'),
+        '#title' => $this->t('Choose a backup file'),
         '#options' => $backup_options,
       ];
       $form['section_backup']['row']['restore_box']['confirm_restore'] = [
         '#type' => 'checkbox',
-        '#title' => '⚠️ ' . $this->t('我了解目前的資料會被覆蓋'),
+        '#title' => '⚠️ ' . $this->t('I understand the current data will be overwritten'),
       ];
       $form['section_backup']['row']['restore_box']['actions'] = [
         '#type' => 'actions',
         'restore_db' => [
           '#type' => 'submit',
-          '#value' => '🔄 ' . $this->t('開始還原'),
+          '#value' => '🔄 ' . $this->t('Start restore'),
           '#submit' => ['::submitRestoreDatabaseBackup'],
           '#limit_validation_errors' => [['restore_filename'], ['confirm_restore']],
           '#attributes' => ['class' => ['eln-qs-btn-danger']],
@@ -753,32 +771,32 @@ final class ElnQuickSetupForm extends FormBase {
     }
     else {
       $form['section_backup']['row']['restore_box']['empty'] = [
-        '#markup' => '<p class="eln-qs-empty">📭 ' . $this->t('還沒有可用的資料庫備份。') . '</p>',
+        '#markup' => '<p class="eln-qs-empty">📭 ' . $this->t('No database backup is available yet.') . '</p>',
       ];
     }
 
-    $form['section_backup']['files'] = $this->panel('🗃️', $this->t('備份檔案'));
+    $form['section_backup']['files'] = $this->panel('🗃️', $this->t('Backup files'));
     $form['section_backup']['files']['backups_table'] = [
       '#type' => 'table',
-      '#header' => [$this->t('檔案'), $this->t('大小'), $this->t('建立時間'), ''],
+      '#header' => [$this->t('File'), $this->t('Size'), $this->t('Created'), ''],
       '#rows' => $backup_rows,
-      '#empty' => $this->t('尚無備份，請先按「備份資料庫」。'),
+      '#empty' => $this->t('No backups yet; click “Back up database” first.'),
       '#attributes' => ['class' => ['eln-qs-table']],
     ];
 
     $form['section_backup']['transfer_guide'] = [
       '#type' => 'details',
-      '#title' => '🚚 ' . $this->t('搬移到新主機（指令參考）'),
+      '#title' => '🚚 ' . $this->t('Move to a new server (command reference)'),
       '#open' => FALSE,
       '#attributes' => ['class' => ['eln-qs-advanced']],
       'guide' => [
         '#markup' => '
           <div class="eln-qs-steps eln-qs-steps--2">
-            <div class="eln-qs-step"><span class="eln-qs-step-num">1</span><div><strong>' . $this->t('舊主機：匯出') . '</strong>
+            <div class="eln-qs-step"><span class="eln-qs-step-num">1</span><div><strong>' . $this->t('Old server: export') . '</strong>
 <pre><code>docker exec eln-system mysqldump -u root drupal | gzip > aieln_db_backup.sql.gz
 docker commit eln-system eln-all-in-one:transfer
 docker save eln-all-in-one:transfer | gzip > aieln_container_image.tar.gz</code></pre></div></div>
-            <div class="eln-qs-step"><span class="eln-qs-step-num">2</span><div><strong>' . $this->t('新主機：載入並啟動') . '</strong>
+            <div class="eln-qs-step"><span class="eln-qs-step-num">2</span><div><strong>' . $this->t('New server: load and start') . '</strong>
 <pre><code>gunzip -c aieln_container_image.tar.gz | docker load
 docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
           </div>',
@@ -788,34 +806,34 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     // =========================================================================
     // SECTION 6: Email notifications
     // =========================================================================
-    $form['section_mail'] = $this->sectionCard('mail', '📧', $this->t('Email 通知'), $this->t('用 Gmail 寄送貼文分享、站內訊息與密碼重設通知。'), $is_open('mail'));
+    $form['section_mail'] = $this->sectionCard('mail', '📧', $this->t('Email notifications'), $this->t('Send post shares, private messages and password resets through Gmail.'), $is_open('mail'));
 
     $form['section_mail']['gmail_guide'] = [
       '#weight' => 110,
       '#type' => 'details',
-      '#title' => $this->t('如何取得 Gmail 應用程式密碼？'),
+      '#title' => $this->t('How do I get a Gmail app password?'),
       '#open' => FALSE,
       '#attributes' => ['class' => ['eln-qs-advanced']],
       'steps' => [
         '#markup' => '
           <div class="eln-qs-steps">
-            <div class="eln-qs-step"><span class="eln-qs-step-num">1</span><div><strong>' . $this->t('開啟兩步驟驗證') . '</strong><small>' . $this->t('Google 帳戶 → 安全性') . '</small></div></div>
-            <div class="eln-qs-step"><span class="eln-qs-step-num">2</span><div><strong>' . $this->t('建立應用程式密碼') . '</strong><small>' . $this->t('名稱填 AiELN，取得 16 碼密碼') . '</small></div></div>
-            <div class="eln-qs-step"><span class="eln-qs-step-num">3</span><div><strong>' . $this->t('填入下方並測試') . '</strong><small>' . $this->t('儲存後按「寄測試信」') . '</small></div></div>
+            <div class="eln-qs-step"><span class="eln-qs-step-num">1</span><div><strong>' . $this->t('Turn on 2-Step Verification') . '</strong><small>' . $this->t('Google Account → Security') . '</small></div></div>
+            <div class="eln-qs-step"><span class="eln-qs-step-num">2</span><div><strong>' . $this->t('Create an app password') . '</strong><small>' . $this->t('Name it AiELN to get a 16-character password') . '</small></div></div>
+            <div class="eln-qs-step"><span class="eln-qs-step-num">3</span><div><strong>' . $this->t('Enter it below and test') . '</strong><small>' . $this->t('Save, then click “Send test email”') . '</small></div></div>
           </div>',
       ],
     ];
 
-    $form['section_mail']['switches'] = $this->panel('🎚️', $this->t('開關'), 'eln-qs-grid-2');
+    $form['section_mail']['switches'] = $this->panel('🎚️', $this->t('Switches'), 'eln-qs-grid-2');
     $form['section_mail']['switches']['smtp_enabled'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('啟用 Email 寄信'),
+      '#title' => $this->t('Enable sending email'),
       '#default_value' => $mail_enabled,
       '#wrapper_attributes' => ['class' => ['eln-qs-switch']],
     ];
     $form['section_mail']['switches']['pm_email_notify'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('站內訊息 / 貼文分享時寄 Email'),
+      '#title' => $this->t('Email on private messages / post shares'),
       '#default_value' => (bool) ($pm_cfg->get('enable_notifications') ?? FALSE),
       '#wrapper_attributes' => ['class' => ['eln-qs-switch']],
     ];
@@ -824,46 +842,46 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       '#type' => 'container',
       '#attributes' => ['class' => ['eln-qs-grid-2', 'eln-qs-grid--top']],
     ];
-    $form['section_mail']['row']['account'] = $this->panel('👤', $this->t('寄件帳號'));
+    $form['section_mail']['row']['account'] = $this->panel('👤', $this->t('Sender account'));
     $form['section_mail']['row']['account']['smtp_username'] = [
       '#type' => 'email',
-      '#title' => $this->t('Gmail 帳號'),
+      '#title' => $this->t('Gmail account'),
       '#default_value' => $mail_cfg->get('username') ?: '',
       '#placeholder' => 'yourlab.aieln@gmail.com',
     ];
     $form['section_mail']['row']['account']['smtp_password'] = [
       '#type' => 'password',
-      '#title' => $this->t('應用程式密碼'),
-      '#description' => $has_saved_pass ? $this->t('✅ 已儲存，不變更請留空') : $this->t('16 碼，不含空格'),
+      '#title' => $this->t('App password'),
+      '#description' => $has_saved_pass ? $this->t('✅ Saved; leave blank to keep it') : $this->t('16 characters, no spaces'),
     ];
     $form['section_mail']['row']['account']['smtp_from_name'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('寄件者名稱'),
+      '#title' => $this->t('Sender name'),
       '#default_value' => $mail_cfg->get('from_name') ?: 'AiELN Lab Notification',
     ];
 
     $form['section_mail']['row']['server'] = [
       '#type' => 'details',
-      '#title' => $this->t('進階 SMTP 設定'),
+      '#title' => $this->t('Advanced SMTP settings'),
       '#open' => FALSE,
       '#attributes' => ['class' => ['eln-qs-advanced']],
     ];
     $form['section_mail']['row']['server']['smtp_host'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('SMTP 主機'),
+      '#title' => $this->t('SMTP host'),
       '#default_value' => $mail_cfg->get('host') ?: 'smtp.gmail.com',
       '#placeholder' => 'smtp.gmail.com',
     ];
     $form['section_mail']['row']['server']['smtp_port'] = [
       '#type' => 'number',
-      '#title' => $this->t('連接埠'),
+      '#title' => $this->t('Port'),
       '#default_value' => (int) ($mail_cfg->get('port') ?: 587),
     ];
     $form['section_mail']['row']['server']['smtp_encryption'] = [
       '#type' => 'select',
-      '#title' => $this->t('加密方式'),
+      '#title' => $this->t('Encryption'),
       '#options' => [
-        'tls' => 'TLS（587，Gmail 推薦）',
+        'tls' => (string) $this->t('TLS (587, recommended for Gmail)'),
         'ssl' => 'SSL（465）',
       ],
       '#default_value' => $mail_cfg->get('encryption') ?: 'tls',
@@ -874,17 +892,17 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       '#weight' => 100,
       'save_mail' => [
         '#type' => 'submit',
-        '#value' => '💾 ' . $this->t('儲存'),
+        '#value' => '💾 ' . $this->t('Save'),
         '#submit' => ['::submitSaveMailSettings'],
         '#limit_validation_errors' => [['smtp_enabled'], ['pm_email_notify'], ['smtp_host'], ['smtp_port'], ['smtp_encryption'], ['smtp_from_name'], ['smtp_username'], ['smtp_password']],
         '#attributes' => ['class' => ['button--primary', 'eln-qs-submit']],
       ],
     ];
 
-    $form['section_mail']['test_box'] = $this->panel('✉️', $this->t('測試已儲存的寄信設定'), 'eln-qs-inline-form');
+    $form['section_mail']['test_box'] = $this->panel('✉️', $this->t('Test the saved email settings'), 'eln-qs-inline-form');
     $form['section_mail']['test_box']['smtp_test_to'] = [
       '#type' => 'email',
-      '#title' => $this->t('收件者'),
+      '#title' => $this->t('Recipient'),
       '#default_value' => $this->currentUser()->getEmail() ?: '',
       '#placeholder' => 'your.email@example.com',
     ];
@@ -892,7 +910,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       '#type' => 'actions',
       'send_test_mail' => [
         '#type' => 'submit',
-        '#value' => '✉️ ' . $this->t('寄測試信'),
+        '#value' => '✉️ ' . $this->t('Send test email'),
         '#submit' => ['::submitSendTestEmail'],
         '#limit_validation_errors' => [['smtp_test_to']],
         '#attributes' => ['class' => ['eln-qs-btn-secondary']],
@@ -1046,7 +1064,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitLabInfo(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有修改系統基本資訊的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to change the site\'s basic information.'));
       return;
     }
 
@@ -1062,9 +1080,10 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       ->set('website', trim((string) $form_state->getValue('lab_website')))
       ->set('brief', trim((string) $form_state->getValue('lab_brief')))
       ->set('show_brief_on_forum', (bool) $form_state->getValue('show_brief_on_forum'))
+      ->set('idle_timeout_minutes', max(0, min(480, (int) $form_state->getValue('idle_timeout_minutes'))))
       ->save();
 
-    $this->operationFeedback($form_state, TRUE, $this->t('已儲存實驗室資訊。'));
+    $this->operationFeedback($form_state, TRUE, $this->t('Lab information saved.'));
   }
 
   /**
@@ -1072,7 +1091,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitLlmSettings(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer ai providers') && !$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有變更 AI 模型設定的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to change AI model settings.'));
       return;
     }
 
@@ -1133,7 +1152,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       ->condition('collection', '%ai_assistant%', 'LIKE')
       ->execute();
 
-    $this->operationFeedback($form_state, TRUE, $this->t('已儲存對話設定：@provider / @model。', [
+    $this->operationFeedback($form_state, TRUE, $this->t('Chat settings saved: @provider / @model.', [
       '@provider' => $provider,
       '@model' => $model,
     ]));
@@ -1151,12 +1170,12 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       $t0 = microtime(TRUE);
       $provider = \Drupal::service('ai.provider')->createInstance($provider_id);
       $input = new \Drupal\ai\OperationType\Chat\ChatInput([
-        new \Drupal\ai\OperationType\Chat\ChatMessage('user', '請用繁體中文回覆「AiELN LLM 連線正常」七個字。'),
+        new \Drupal\ai\OperationType\Chat\ChatMessage('user', 'Reply with exactly this sentence and nothing else: AiELN LLM connection OK.'),
       ]);
       $output = $provider->chat($input, $model_id, ['eln_quick_setup_test']);
       $reply = trim($output->getNormalized()->getText());
       $ms = round((microtime(TRUE) - $t0) * 1000);
-      $msg = (string) $this->t('✅ LLM 連線測試成功！(@provider / @model，延遲 @ms ms) 模型回覆：「@reply」', [
+      $msg = (string) $this->t('✅ LLM connection test succeeded (@provider / @model, @ms ms). Model reply: “@reply”', [
         '@provider' => $provider_id,
         '@model' => $model_id,
         '@ms' => $ms,
@@ -1166,7 +1185,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       $form_state->setRebuild(TRUE);
     }
     catch (\Throwable $e) {
-      $msg = (string) $this->t('❌ LLM 連線測試失敗：@err', [
+      $msg = (string) $this->t('❌ LLM connection test failed: @err', [
         '@err' => $e->getMessage(),
       ]);
       $form_state->set('llm_test_result', ['ok' => FALSE, 'message' => $msg]);
@@ -1179,7 +1198,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitSandboxHybridSettings(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer ai providers') && !$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有變更 AI 模型設定的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to change AI model settings.'));
       return;
     }
 
@@ -1200,8 +1219,8 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     }
     $cfg->save();
 
-    $mode_label = ($mode === 'remote') ? $this->t('遠端雲端模型 (Remote)') : $this->t('地端離線模型 (Local)');
-    $this->operationFeedback($form_state, TRUE, $this->t('已儲存分析設定：@mode / @model。', [
+    $mode_label = ($mode === 'remote') ? $this->t('Cloud model (remote)') : $this->t('Local model (offline)');
+    $this->operationFeedback($form_state, TRUE, $this->t('Analysis settings saved: @mode / @model.', [
       '@mode' => $mode_label,
       '@model' => ($mode === 'remote') ? $model : 'Ollama',
     ]));
@@ -1222,14 +1241,14 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     }
 
     if ($endpoint === '') {
-      $msg = (string) $this->t('❌ 請先填寫遠端 API 端點網址 (Remote Base URL)。');
+      $msg = (string) $this->t('❌ Enter the remote API base URL first.');
       $form_state->set('remote_test_result', ['ok' => FALSE, 'message' => $msg]);
       $form_state->setRebuild(TRUE);
       return;
     }
 
     if ($api_key === '') {
-      $msg = (string) $this->t('❌ 請先填寫遠端 API 金鑰 (Remote API Key)。');
+      $msg = (string) $this->t('❌ Enter the remote API key first.');
       $form_state->set('remote_test_result', ['ok' => FALSE, 'message' => $msg]);
       $form_state->setRebuild(TRUE);
       return;
@@ -1248,7 +1267,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
         'json' => [
           'model' => $model,
           'messages' => [
-            ['role' => 'user', 'content' => '請用繁體中文回覆「AiELN 遠端模型連線成功」八個字。'],
+            ['role' => 'user', 'content' => 'Reply with exactly this sentence and nothing else: AiELN remote model connection OK.'],
           ],
           'max_tokens' => 60,
           'temperature' => 0.1,
@@ -1258,7 +1277,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       $data = json_decode((string) $response->getBody(), TRUE);
       $reply = trim((string) ($data['choices'][0]['message']['content'] ?? 'OK'));
       $ms = round((microtime(TRUE) - $t0) * 1000);
-      $msg = (string) $this->t('✅ 遠端大模型連線成功！(@model，延遲 @ms ms) 模型回覆：「@reply」', [
+      $msg = (string) $this->t('✅ Remote model connection succeeded (@model, @ms ms). Model reply: “@reply”', [
         '@model' => $model,
         '@ms' => $ms,
         '@reply' => $reply,
@@ -1267,7 +1286,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       $form_state->setRebuild(TRUE);
     }
     catch (\Throwable $e) {
-      $msg = (string) $this->t('❌ 遠端模型連線測試失敗：@err', [
+      $msg = (string) $this->t('❌ Remote model connection test failed: @err', [
         '@err' => $e->getMessage(),
       ]);
       $form_state->set('remote_test_result', ['ok' => FALSE, 'message' => $msg]);
@@ -1280,7 +1299,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitCreateUser(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer users')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有建立使用者的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to create users.'));
       return;
     }
 
@@ -1293,13 +1312,13 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     $notebooks = array_filter((array) $form_state->getValue('assign_notebooks'));
 
     if ($username === '' || $mail === '' || $pass === '') {
-      $this->operationFeedback($form_state, FALSE, $this->t('請填寫完整的「登入帳號」、「電子郵件」與「初始登入密碼」。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('Enter a username, an email address and an initial password.'));
       return;
     }
 
     $existing = $this->entityTypeManager()->getStorage('user')->loadByProperties(['name' => $username]);
     if (!empty($existing)) {
-      $this->operationFeedback($form_state, FALSE, $this->t('帳號名稱「@name」已存在，請使用其他名稱。', ['@name' => $username]));
+      $this->operationFeedback($form_state, FALSE, $this->t('The username “@name” already exists; choose another.', ['@name' => $username]));
       return;
     }
 
@@ -1335,11 +1354,11 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       }
     }
 
-    $this->operationFeedback($form_state, TRUE, $this->t('已建立成員「@name」。角色：@roles @nb', [
+    $this->operationFeedback($form_state, TRUE, $this->t('Member “@name” created. Roles: @roles @nb', [
       '@name' => $username,
       '@uid' => $user->id(),
       '@roles' => !empty($roles) ? implode(', ', array_keys($roles)) : 'authenticated',
-      '@nb' => !empty($assigned_names) ? '，並加入筆記本：' . implode('、', $assigned_names) : '',
+      '@nb' => !empty($assigned_names) ? (string) $this->t('; added to notebooks: @list', ['@list' => implode(', ', $assigned_names)]) : '',
     ]));
   }
 
@@ -1348,7 +1367,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitCreateNotebook(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer taxonomy') && !$this->currentUser()->hasPermission('administer forums') && !$this->currentUser()->hasPermission('administer nodes')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有建立筆記本分類的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to create notebooks.'));
       return;
     }
 
@@ -1357,7 +1376,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     $parent = (int) ($form_state->getValue('notebook_parent') ?: 0);
 
     if ($name === '') {
-      $this->operationFeedback($form_state, FALSE, $this->t('請輸入新筆記本名稱。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('Enter a name for the new notebook.'));
       return;
     }
 
@@ -1375,7 +1394,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     }
     $term->save();
 
-    $this->operationFeedback($form_state, TRUE, $this->t('已建立筆記本「@name」。', [
+    $this->operationFeedback($form_state, TRUE, $this->t('Notebook “@name” created.', [
       '@name' => $name,
       '@tid' => $term->id(),
     ]));
@@ -1386,7 +1405,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitCreateDatabaseBackup(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有執行系統備份的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to run system backups.'));
       return;
     }
 
@@ -1419,14 +1438,14 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     if ($ret === 0 && is_file($filepath) && filesize($filepath) > 100) {
       $size_mb = number_format(filesize($filepath) / 1048576, 2);
       $dl_url = Url::fromRoute('eln_ai_config.backup_download', ['filename' => $filename])->toString();
-      $this->operationFeedback($form_state, TRUE, $this->t('備份完成：@file（@size MB） <a href="@url">下載備份</a>', [
+      $this->operationFeedback($form_state, TRUE, $this->t('Backup complete: @file (@size MB) <a href="@url">Download backup</a>', [
         '@file' => $filename,
         '@size' => $size_mb,
         '@url' => $dl_url,
       ]));
     }
     else {
-      $this->operationFeedback($form_state, FALSE, $this->t('備份建立失敗：@out', ['@out' => implode("\n", $output)]));
+      $this->operationFeedback($form_state, FALSE, $this->t('Backup failed: @out', ['@out' => implode("\n", $output)]));
     }
   }
 
@@ -1435,7 +1454,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitCreateConfigBackup(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有匯出系統設定的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to export system configuration.'));
       return;
     }
 
@@ -1458,7 +1477,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
 
     if (is_file($filepath)) {
       $dl_url = Url::fromRoute('eln_ai_config.backup_download', ['filename' => $filename])->toString();
-      $this->operationFeedback($form_state, TRUE, $this->t('設定已匯出：@file <a href="@url">下載設定</a>', [
+      $this->operationFeedback($form_state, TRUE, $this->t('Configuration exported: @file <a href="@url">Download configuration</a>', [
         '@file' => $filename,
         '@url' => $dl_url,
       ]));
@@ -1470,19 +1489,19 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitRestoreDatabaseBackup(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有執行系統還原的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to restore the system.'));
       return;
     }
 
     if (!$form_state->getValue('confirm_restore')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('請先勾選「我了解還原將會以此備份覆寫目前的資料庫內容」確認框。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('Tick “I understand this backup will overwrite the current database” first.'));
       return;
     }
 
     $filename = basename((string) $form_state->getValue('restore_filename'));
     $filepath = dirname(DRUPAL_ROOT) . '/private/backups/' . $filename;
     if (!is_file($filepath)) {
-      $this->operationFeedback($form_state, FALSE, $this->t('找不到指定的備份檔案。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('The selected backup file was not found.'));
       return;
     }
 
@@ -1516,10 +1535,10 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     exec($cmd, $output, $ret);
     if ($ret === 0) {
       drupal_flush_all_caches();
-      $this->operationFeedback($form_state, TRUE, $this->t('✅ 已成功從備份檔「@file」還原系統資料庫並重整快取！', ['@file' => $filename]));
+      $this->operationFeedback($form_state, TRUE, $this->t('✅ Database restored from “@file” and caches rebuilt.', ['@file' => $filename]));
     }
     else {
-      $this->operationFeedback($form_state, FALSE, $this->t('還原失敗：@out', ['@out' => implode("\n", $output)]));
+      $this->operationFeedback($form_state, FALSE, $this->t('Restore failed: @out', ['@out' => implode("\n", $output)]));
     }
   }
 
@@ -1528,7 +1547,7 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitSaveMailSettings(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有修改寄信伺服器設定的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to change the email server settings.'));
       return;
     }
 
@@ -1569,8 +1588,8 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
       ->set('notify_by_default', $enabled && $pm_notify)
       ->save();
 
-    $this->operationFeedback($form_state, TRUE, $this->t('已儲存寄信設定（@state）。', [
-      '@state' => $enabled ? $this->t('已啟用') : $this->t('已停用'),
+    $this->operationFeedback($form_state, TRUE, $this->t('Email settings saved (@state).', [
+      '@state' => $enabled ? $this->t('Enabled') : $this->t('Disabled'),
     ]));
   }
 
@@ -1579,19 +1598,19 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
    */
   public function submitSendTestEmail(array &$form, FormStateInterface $form_state): void {
     if (!$this->currentUser()->hasPermission('administer site configuration')) {
-      $this->operationFeedback($form_state, FALSE, $this->t('您沒有寄送測試信的權限。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('You do not have permission to send test emails.'));
       return;
     }
 
     $to = trim((string) $form_state->getValue('smtp_test_to'));
     if ($to === '') {
-      $this->operationFeedback($form_state, FALSE, $this->t('請先輸入測試收件者 Email。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('Enter a test recipient email first.'));
       return;
     }
 
     $mail_cfg = $this->config('eln_ai_config.mail');
     if (!$mail_cfg->get('enabled') || empty($mail_cfg->get('username')) || empty($mail_cfg->get('password'))) {
-      $this->operationFeedback($form_state, FALSE, $this->t('請先啟用寄信、填妥帳號與應用程式密碼，並儲存設定。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('Enable sending, fill in the account and app password, and save the settings first.'));
       return;
     }
 
@@ -1603,10 +1622,10 @@ docker compose -f llm-service/docker-compose.yml up -d</code></pre></div></div>
     ], NULL, TRUE);
 
     if (!empty($result['result'])) {
-      $this->operationFeedback($form_state, TRUE, $this->t('✅ 測試信已成功寄送至 @to！請檢查收件匣。', ['@to' => $to]));
+      $this->operationFeedback($form_state, TRUE, $this->t('✅ Test email sent to @to. Check the inbox.', ['@to' => $to]));
     }
     else {
-      $this->operationFeedback($form_state, FALSE, $this->t('寄送失敗。請確認帳號、應用程式密碼與 SMTP 連線；詳情請查看系統紀錄。'));
+      $this->operationFeedback($form_state, FALSE, $this->t('Sending failed. Check the account, app password and SMTP connection; see the system log for details.'));
     }
   }
 

@@ -15,7 +15,7 @@
 
 ## 🧬 Overview
 
-**AiELN** (*AI-First Electronic Lab Notebook*) is a turnkey, privacy-preserving electronic lab notebook and research collaboration platform built on **Drupal 11**, combining structured project notebooks, strict member-level access control, interactive scientific charting, and a **Hybrid AI Research Assistant ("Little Star / 小星")** in a single self-contained container.
+**AiELN** (*AI-First Electronic Lab Notebook*) is a turnkey, privacy-preserving electronic lab notebook and research collaboration platform built on **Drupal 11**, combining structured project notebooks, strict member-level access control, interactive scientific charting, and a **Hybrid AI Research Assistant ("Stella / 小星 / きらり")** in a single self-contained container.
 
 Developed by the **Lab of Systems Biology and Network Biology (LSBNB)**, Institute of Information Science, Academia Sinica, Taiwan.
 

@@ -1,4 +1,5 @@
 form:
+  version: '2026.12.02.2'
   css:
     theme:
       css/private_message_enhance.css: {}
@@ -7,3 +8,38 @@ form:
   dependencies:
     - core/once
     - core/drupal
+
+share_box:
+  version: '2026.12.02.1'
+  css:
+    theme:
+      css/share-node.css: {}
+  js:
+    js/share-node.js: {}
+  dependencies:
+    - core/once
+    - core/drupal
+
+message_center:
+  version: '2026.12.02.1'
+  css:
+    theme:
+      css/message-center.css: {}
+  js:
+    js/message-center.js: {}
+  dependencies:
+    - core/once
+    - core/drupal
+    - core/drupalSettings
+
+waterball:
+  version: '2026.12.02.1'
+  css:
+    theme:
+      css/waterball.css: {}
+  js:
+    js/waterball.js: {}
+  dependencies:
+    - core/once
+    - core/drupal
+    - core/drupalSettings

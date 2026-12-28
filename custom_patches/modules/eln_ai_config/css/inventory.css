@@ -1,0 +1,86 @@
+/* Inventory uses its own flat layout, independent of the setup dashboard. */
+.eln-inventory {
+  --inventory-ink: #152b40;
+  --inventory-muted: #64748b;
+  --inventory-line: #e2e8f0;
+  --inventory-accent: #0f766e;
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+  padding: 1rem;
+  border: 1px solid var(--inventory-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--inventory-ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", sans-serif;
+}
+.eln-inventory *, .eln-inventory *::before, .eln-inventory *::after { box-sizing: border-box; }
+.eln-inventory svg { display: block; flex-shrink: 0; }
+.eln-inventory .eln-inventory-toolbar { display: flex; gap: .75rem; align-items: center; margin-bottom: 1rem; }
+.eln-inventory .eln-inventory-tabs { display: flex; flex-shrink: 0; gap: 3px; padding: 4px; border-radius: 9px; background: #f1f5f9; }
+.eln-inventory .eln-inventory-tabs a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 40px; padding: .45rem .85rem; border: 0; border-radius: 6px;
+  color: var(--inventory-muted); text-decoration: none; white-space: nowrap;
+}
+.eln-inventory .eln-inventory-tabs a[aria-current="page"] { background: #fff; color: var(--inventory-accent); font-weight: 650; box-shadow: 0 1px 3px #152b4010; }
+.eln-inventory .eln-inventory-tabs a:hover { color: var(--inventory-accent); background: #f0fdfa; }
+.eln-inventory .eln-inventory-search {
+  display: flex; align-items: center; flex: 1 1 12rem; min-width: 0; max-width: 28rem;
+  gap: 2px; margin: 0 0 0 auto; padding: 3px;
+  border: 1px solid #cbd5e1; border-radius: 8px; background: #fff;
+}
+.eln-inventory .eln-inventory-search:focus-within { border-color: var(--inventory-accent); box-shadow: 0 0 0 2px #0f766e20; }
+.eln-inventory .eln-inventory-search input[type="search"] {
+  flex: 1 1 auto; width: 100%; min-width: 0; min-height: 38px; margin: 0; padding: .4rem .65rem;
+  border: 0; border-radius: 4px; outline: 0; box-shadow: none; background: transparent;
+  color: var(--inventory-ink); font: inherit; -webkit-appearance: none; appearance: none;
+}
+.eln-inventory .eln-inventory-search input::placeholder { color: var(--inventory-muted); opacity: 1; }
+/* The explicit reset link is keyboard accessible and only appears for a query. */
+.eln-inventory input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+.eln-inventory .eln-inventory-icon-button {
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+  width: 40px; height: 40px; min-width: 40px; margin: 0; padding: 9px;
+  border: 0; border-radius: 6px; background: transparent; background-image: none;
+  box-shadow: none; color: var(--inventory-muted); text-decoration: none; cursor: pointer; line-height: 1;
+}
+.eln-inventory .eln-inventory-icon-button:hover { color: var(--inventory-accent); background: #f0fdfa; }
+#page-wrapper .eln-inventory a.eln-inventory-add,
+.eln-inventory .eln-inventory-add { width: 46px; height: 46px; border-radius: 8px; color: #fff !important; background: var(--inventory-accent); }
+#page-wrapper .eln-inventory a.eln-inventory-add:hover,
+.eln-inventory .eln-inventory-add:hover { color: #fff !important; background: #115e59; }
+.eln-inventory .eln-inventory-add svg { color: #fff !important; stroke: #fff !important; stroke-width: 2.2; }
+.eln-inventory .eln-inventory-delete:hover { color: #b91c1c; background: #fef2f2; }
+.eln-inventory a:focus-visible, .eln-inventory button:focus-visible { outline: 2px solid var(--inventory-accent); outline-offset: 3px; }
+.eln-inventory .eln-inventory-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 200px; border-top: 1px solid var(--inventory-line); color: var(--inventory-muted); }
+.eln-inventory .eln-inventory-empty > svg { width: 36px; height: 36px; color: #94a3b8; stroke-width: 1.2; }
+.eln-inventory .eln-inventory-empty p { margin: 0; }
+.eln-inventory .eln-inventory-table { width: 100%; margin: 0; border: 0; border-collapse: collapse; table-layout: fixed; }
+.eln-inventory .eln-inventory-table th, .eln-inventory .eln-inventory-table td { padding: .8rem 1rem; border: 0; border-bottom: 1px solid var(--inventory-line); text-align: start; vertical-align: middle; overflow-wrap: anywhere; }
+.eln-inventory .eln-inventory-table th { background: #f8fafc; color: var(--inventory-muted); font-size: 12px; font-weight: 600; text-transform: none; }
+.eln-inventory .eln-inventory-table tr { background: #fff; }
+.eln-inventory .eln-inventory-table tbody tr:hover { background: #f8fafc; }
+.eln-inventory .eln-inventory-table th:first-child { width: 30%; }
+.eln-inventory .eln-inventory-table td:first-child a { color: var(--inventory-ink); text-decoration: none; font-weight: 600; }
+.eln-inventory .eln-inventory-table td:first-child a:hover { color: var(--inventory-accent); text-decoration: underline; }
+.eln-inventory .eln-inventory-table:has(.eln-inventory-operations) th:last-child, .eln-inventory .eln-inventory-operations { width: 110px; padding-inline: .4rem; }
+.eln-inventory .eln-inventory-row-actions { display: flex; gap: 2px; justify-content: flex-end; margin: 0; padding: 0; list-style: none; }
+.eln-inventory .eln-inventory-row-actions li { display: block; margin: 0; padding: 0; list-style: none; }
+.eln-inventory .eln-inventory-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 640px) {
+  .eln-inventory { padding: .75rem; }
+  .eln-inventory .eln-inventory-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; }
+  .eln-inventory .eln-inventory-tabs { justify-self: start; }
+  .eln-inventory .eln-inventory-search { order: 3; grid-column: 1 / -1; width: 100%; max-width: none; margin: 0; }
+  .eln-inventory .eln-inventory-add { justify-self: end; }
+  .eln-inventory .eln-inventory-empty { min-height: 160px; }
+  .eln-inventory .eln-inventory-table, .eln-inventory .eln-inventory-table tbody { display: block; width: 100%; }
+  .eln-inventory .eln-inventory-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .eln-inventory .eln-inventory-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem .6rem; padding: .8rem .25rem; border-top: 1px solid var(--inventory-line); }
+  .eln-inventory .eln-inventory-table td { display: block; min-width: 0; width: auto; padding: 0; border: 0; }
+  .eln-inventory .eln-inventory-table td:first-child { grid-column: 1; grid-row: 1; align-self: center; }
+  .eln-inventory .eln-inventory-table td[data-label]:not(:first-child) { grid-column: 1 / -1; color: var(--inventory-muted); font-size: 13px; }
+  .eln-inventory .eln-inventory-table td[data-label]:not(:first-child)::before { content: attr(data-label) "："; }
+  .eln-inventory .eln-inventory-table .eln-inventory-operations { grid-column: 2; grid-row: 1; width: auto; padding: 0; }
+}

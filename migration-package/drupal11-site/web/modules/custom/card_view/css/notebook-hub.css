@@ -1,0 +1,45 @@
+/* Compact filters; keep search and the selected subset active together. */
+.gn-notebook-hub .gn-tab { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; }
+.gn-notebook-hub .gn-tab svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gn-notebook-hub .gn-tab:focus-visible, .gn-notebook-hub .gn-view-btn:focus-visible { outline: 2px solid #0f766e; outline-offset: 3px; }
+.gn-notebook-hub .gn-notebook-card[data-gn-item][hidden], .gn-notebook-hub .gn-filter-empty[hidden] { display: none !important; }
+.gn-notebook-hub .gn-filter-empty { margin: 0; padding: 3rem 1rem; text-align: center; color: #64748b; }
+@media (max-width: 640px) {
+  .gn-notebook-hub .gn-topbar-right { width: 100%; flex-wrap: nowrap; }
+  .gn-notebook-hub .gn-search-box { flex: 1; min-width: 0; }
+  .gn-notebook-hub .gn-search-input { width: 100%; min-width: 0; }
+  .gn-notebook-hub .gn-view-toggle { flex-shrink: 0; }
+}
+
+/* The notebook index has one header inside its content surface. */
+body.eln-notebook-index:has(.forum-list-cards) :is(#page-title, #breadcrumb) { display: none !important; }
+body.eln-notebook-index:has(.forum-list-cards) #main-container > .solo-inner { padding-top: 10px !important; }
+body.eln-notebook-index .forums-card-view.gn-notebook-hub { padding: 0; }
+body.eln-notebook-index .forum-list-cards.gn-notebook-hub { padding: 0 0 12px; }
+.gn-notebook-hub .gn-topbar-left { display: flex; align-items: center; gap: 1.1rem; min-width: 0; }
+.gn-notebook-hub .gn-toolbar-title { margin: 0 !important; padding: 0 !important; font-size: 22px !important; font-weight: 700; line-height: 1.3; color: #173047; }
+.gn-notebook-hub .gn-topbar--index { margin-bottom: 14px; padding-bottom: 12px; gap: 12px; }
+.gn-notebook-hub .gn-topbar--index .gn-tabs { gap: 2px; }
+.gn-notebook-hub .gn-topbar--index .gn-tab { padding-inline: 10px; }
+.gn-notebook-hub .gn-topbar--index .gn-topbar-right { flex-wrap: nowrap; margin-left: auto; }
+.gn-notebook-hub .gn-new-post { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 12px; border-radius: 7px; background: #0f766e; color: #fff !important; font-size: 14px; font-weight: 600; text-decoration: none !important; white-space: nowrap; }
+.gn-notebook-hub .gn-new-post svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.gn-notebook-hub .gn-new-post:hover { background: #115e59; }
+.gn-notebook-hub .gn-new-post:focus-visible { outline: 2px solid #0f766e; outline-offset: 3px; }
+body.eln-notebook-index .forum-list-cards .gn-notebook-card,
+body.eln-notebook-index .forum-list-cards .gn-notebook-card-link { min-height: 148px !important; }
+body.eln-notebook-index .forum-list-cards .gn-notebook-card-link { padding: 16px !important; }
+body.eln-notebook-index .forum-list-cards .gn-notebook-top { margin-bottom: 12px; }
+@media (max-width: 760px) {
+  .gn-notebook-hub .gn-topbar--index { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .gn-notebook-hub .gn-topbar--index :is(.gn-topbar-left, .gn-topbar-right) { display: contents; }
+  .gn-notebook-hub .gn-topbar--index .gn-toolbar-title { grid-column: 1; grid-row: 1; }
+  .gn-notebook-hub .gn-topbar--index .gn-new-post { grid-column: 2; grid-row: 1; }
+  .gn-notebook-hub .gn-topbar--index .gn-tabs { grid-column: 1 / -1; grid-row: 2; }
+  .gn-notebook-hub .gn-topbar--index .gn-search-box { grid-column: 1; grid-row: 3; width: 100%; min-width: 0; }
+  .gn-notebook-hub .gn-topbar--index .gn-search-input { width: 100%; min-width: 0; }
+  .gn-notebook-hub .gn-topbar--index .gn-view-toggle { grid-column: 2; grid-row: 3; justify-self: end; }
+}
+
+body.eln-notebook-index .forum-list-cards > .gn-recent-grid { padding-top: 0 !important; }
+body.eln-notebook-index #page-wrapper #sidebar-box-main a.gn-new-post { color: #fff !important; text-decoration: none !important; }

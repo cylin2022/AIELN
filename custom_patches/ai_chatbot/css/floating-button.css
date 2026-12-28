@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9985;
+  z-index: 14990;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   user-select: none;
   overflow: hidden;
@@ -25,7 +25,7 @@
   content: '';
   width: 44px;
   height: 44px;
-  background-image: url('/modules/contrib/ai/modules/ai_chatbot/assets/aieln-avatar.png');
+  background-image: var(--ai-bot-avatar, url('/modules/contrib/ai/modules/ai_chatbot/assets/aieln-avatar.png'));
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;

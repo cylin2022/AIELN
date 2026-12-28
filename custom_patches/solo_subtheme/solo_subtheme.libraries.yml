@@ -1,5 +1,5 @@
 solo-subtheme-global:
-  version: '2026.11.17.5'
+  version: '2026.11.21.3'
   css:
     theme:
       css/solo-subtheme-style.css: {}

@@ -58,6 +58,12 @@ echo "Stopping temporary MariaDB instance..."
 mariadb-admin shutdown --socket=/run/mysqld/mysqld.sock
 wait $MARIADB_PID 2>/dev/null || true
 
+# Load the attended web-update settings when supplied with the project.
+SETTINGS_FILE="/var/www/html/web/sites/default/settings.php"
+if [ -f /var/www/html/web/sites/default/settings.web-updates.php ] && [ -f "$SETTINGS_FILE" ] && ! grep -q 'settings.web-updates.php' "$SETTINGS_FILE"; then
+    printf '\nrequire __DIR__ . "/settings.web-updates.php";\n' >> "$SETTINGS_FILE"
+fi
+
 # 3. Fix Drupal files permissions
 mkdir -p /var/www/html/web/sites/default/files
 chown -R www-data:www-data /var/www/html/web/sites/default/files

@@ -5,8 +5,13 @@
  * Hook implementations for Private Message Enhance module.
  */
 
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\Url;
 use Drupal\private_message\Entity\PrivateMessageThread;
+use Drupal\private_message\Entity\PrivateMessageThreadInterface;
 
 /**
  * Implements hook_form_alter().
@@ -14,44 +19,43 @@ use Drupal\private_message\Entity\PrivateMessageThread;
  * Alters the private message form to use a multi-select user list.
  */
 function private_message_enhance_form_alter(&$form, FormStateInterface $form_state, $form_id) {
-  // Target the private message create form
   if ($form_id === 'private_message_add_form') {
-    // Only alter if there's no existing thread (i.e., creating a new message)
+    $form['#attached']['library'][] = 'private_message_enhance/form';
+
+    if (isset($form['actions']['submit']['#value'])) {
+      $form['actions']['submit']['#value'] = t('Send message');
+    }
+
+    // Only alter recipient widget when creating a brand-new thread.
     $thread = $form_state->get('thread');
     if ($thread) {
-      // This is an existing thread, don't alter
       return;
     }
-    
-    // Load all active users to create a select list
+
     $users = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties([
       'status' => 1,
     ]);
-    
+
     $current_user = \Drupal::currentUser();
     $options = [];
-    
+
     foreach ($users as $user) {
-      // Exclude anonymous and current user
       if ($user->id() > 0 && $user->id() != $current_user->id()) {
-        // Check if user can use private messages
         if ($user->hasPermission('use private messaging system')) {
           $options[$user->id()] = $user->getDisplayName();
         }
       }
     }
-    
-    // Sort alphabetically
+
     asort($options);
-    
-    // Get default value from URL parameter if present
+
     $default_values = [];
     $recipient_id = \Drupal::request()->query->get('recipient');
     if ($recipient_id && isset($options[$recipient_id])) {
       $default_values[] = $recipient_id;
     }
-    
-    // Replace the entire members field with checkboxes
+
+    $selected_init = count($default_values);
     $form['members'] = [
       '#type' => 'checkboxes',
       '#title' => t('To'),
@@ -59,24 +63,18 @@ function private_message_enhance_form_alter(&$form, FormStateInterface $form_sta
       '#default_value' => $default_values,
       '#required' => TRUE,
       '#description' => t('Select one or more recipients.'),
-      '#prefix' => '<div class="pm-recipients-wrapper"><div class="pm-recipients-header"><span class="header-title">' . t('To') . ' <span class="form-required">*</span></span><span class="selected-count" id="pm-selected-count">0 selected</span></div><div class="pm-recipients-content">',
+      '#prefix' => '<div class="pm-recipients-wrapper"><div class="pm-recipients-header"><span class="header-title">' . t('To') . ' <span class="form-required">*</span></span><span class="selected-count" id="pm-selected-count">' . t('@count selected', ['@count' => $selected_init]) . '</span></div><div class="pm-recipients-content">',
       '#suffix' => '</div></div>',
       '#weight' => -10,
     ];
-    
-    // Remove the default validateMembers handler and use our own
-    // We need to find and replace the ::validateMembers callback
+
     if (isset($form['#validate'])) {
-      $form['#validate'] = array_filter($form['#validate'], function($callback) {
+      $form['#validate'] = array_filter($form['#validate'], function ($callback) {
         return !is_array($callback) || $callback[1] !== 'validateMembers';
       });
     }
-    
-    // Add our custom validation and submit handlers
+
     array_unshift($form['#validate'], 'private_message_enhance_members_validate');
-    
-    // Attach CSS and JS libraries
-    $form['#attached']['library'][] = 'private_message_enhance/form';
   }
 }
 
@@ -85,31 +83,26 @@ function private_message_enhance_form_alter(&$form, FormStateInterface $form_sta
  */
 function private_message_enhance_members_validate(&$form, FormStateInterface $form_state) {
   $members = $form_state->getValue('members');
-  
+
   if (!empty($members) && is_array($members)) {
-    // Filter out unchecked options (value = 0)
     $selected_uids = array_filter($members);
-    
+
     if (empty($selected_uids)) {
       $form_state->setErrorByName('members', t('Please select at least one recipient.'));
       return;
     }
-    
-    // Load the user entities and set them on the pmt_entity
+
     $user_storage = \Drupal::entityTypeManager()->getStorage('user');
     $user_entities = $user_storage->loadMultiple(array_values($selected_uids));
-    
-    // Get or create the pmt_entity (PrivateMessageThread entity)
+
     $pmt_entity = $form_state->get('pmt_entity');
     if (!$pmt_entity) {
       $pmt_entity = PrivateMessageThread::create();
       $form_state->set('pmt_entity', $pmt_entity);
     }
-    
-    // Set the members on the entity
+
     $pmt_entity->set('members', $user_entities);
-    
-    // Validate members have correct permissions
+
     $current_user = \Drupal::currentUser();
     foreach ($user_entities as $user) {
       if (!$user->hasPermission('use private messaging system')) {
@@ -121,8 +114,7 @@ function private_message_enhance_members_validate(&$form, FormStateInterface $fo
         return;
       }
     }
-    
-    // Check not sending to self only
+
     if (count($user_entities) === 1) {
       $only_user = reset($user_entities);
       if ($only_user->id() == $current_user->id()) {
@@ -134,13 +126,372 @@ function private_message_enhance_members_validate(&$form, FormStateInterface $fo
 }
 
 /**
+ * Implements hook_ENTITY_TYPE_view_alter() for private_message_thread.
+ *
+ * Replaces the bare text-only thread layout with a modern inbox toolbar,
+ * thread switcher pills, icon action buttons, and participant chips.
+ */
+function private_message_enhance_private_message_thread_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface|string|null $display = NULL): void {
+  if (!$entity instanceof PrivateMessageThreadInterface) {
+    return;
+  }
+
+  $build['#attached']['library'][] = 'private_message_enhance/form';
+
+  if (isset($build['private_messages'])) {
+    $build['private_messages']['#label_display'] = 'hidden';
+  }
+
+  $current_user = \Drupal::currentUser();
+  $current_uid = (int) $current_user->id();
+
+  // Extract delete / clear-history URLs before hiding raw text links.
+  $delete_url = NULL;
+  if (isset($build['delete_link']) && $entity->access('delete', $current_user)) {
+    $delete_url = Url::fromRoute('entity.private_message_thread.delete_form', ['private_message_thread' => $entity->id()])->toString();
+    $build['delete_link']['#access'] = FALSE;
+  }
+  $clear_url = NULL;
+  if (isset($build['clear_history_link']) && $entity->access('clear_personal_history', $current_user)) {
+    $clear_url = Url::fromRoute('entity.private_message_thread.clear_personal_history_form', ['private_message_thread' => $entity->id()])->toString();
+    $build['clear_history_link']['#access'] = FALSE;
+  }
+
+  // Build participant display chips cleanly instead of raw "You".
+  $participant_names = [];
+  foreach ($entity->getMembers() as $member) {
+    if (!$member) {
+      continue;
+    }
+    if ((int) $member->id() === $current_uid) {
+      $participant_names[] = [
+        'label' => (string) t('You'),
+        'is_self' => TRUE,
+      ];
+    }
+    else {
+      $participant_names[] = [
+        'label' => $member->getDisplayName(),
+        'is_self' => FALSE,
+      ];
+    }
+  }
+  if (isset($build['members'])) {
+    $build['members']['#access'] = FALSE;
+  }
+
+  $has_inactive_notice = isset($build['no_active_users']);
+  if ($has_inactive_notice) {
+    $build['no_active_users']['#access'] = FALSE;
+  }
+
+  // Build recent thread switcher pills for this user.
+  $thread_pills = [];
+  try {
+    $storage = \Drupal::entityTypeManager()->getStorage('private_message_thread');
+    $tids = $storage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('members', $current_uid)
+      ->sort('updated', 'DESC')
+      ->range(0, 12)
+      ->execute();
+    foreach ($storage->loadMultiple($tids) as $t) {
+      if (!$t instanceof PrivateMessageThreadInterface || !$t->access('view', $current_user)) {
+        continue;
+      }
+      $others = [];
+      foreach ($t->getMembers() as $m) {
+        if ($m && (int) $m->id() !== $current_uid) {
+          $others[] = $m->getDisplayName();
+        }
+      }
+      $title = $others ? implode(', ', $others) : (string) t('Saved note (@me)', ['@me' => $current_user->getDisplayName()]);
+      $thread_pills[] = [
+        'id' => (int) $t->id(),
+        'title' => $title,
+        'count' => count($t->getMessages()),
+        'url' => Url::fromRoute('entity.private_message_thread.canonical', ['private_message_thread' => $t->id()])->toString(),
+        'active' => ((int) $t->id() === (int) $entity->id()),
+      ];
+    }
+  }
+  catch (\Throwable $e) {
+    // Keep rendering thread safely even if query fails.
+  }
+
+  $create_url = Url::fromRoute('private_message.private_message_create')->toString();
+
+  if (!\Drupal\private_message_enhance\Controller\MessageCenterController::$announcementsRendered) {
+    $build['eln_site_announcements'] = _private_message_enhance_build_announcements_card() + ['#weight' => -100];
+  }
+
+  $build['eln_pm_header'] = [
+    '#weight' => -50,
+    '#type' => 'inline_template',
+    '#template' => '
+      <div class="eln-pm-header-shell">
+        <div class="eln-pm-section-heading">
+          <div class="eln-pm-section-title-wrap">
+            {{ inbox_icon }}
+            <h2>{{ personal_title }}</h2>
+            <span class="eln-pm-scope-badge eln-pm-scope-badge--private">{{ scope_badge }}</span>
+          </div>
+        </div>
+        <div class="eln-pm-top-bar">
+          <div class="eln-pm-threads-nav" role="navigation" aria-label="{{ threads_label }}">
+            <span class="eln-pm-threads-title"><span>{{ threads_label }}</span></span>
+            {% for pill in thread_pills %}
+              <a href="{{ pill.url }}" class="eln-pm-thread-pill{{ pill.active ? " is-active" : "" }}">
+                <span class="eln-pm-pill-name">{{ pill.title }}</span>
+                <span class="eln-pm-pill-count">{{ pill.count }}</span>
+              </a>
+            {% endfor %}
+          </div>
+          <div class="eln-pm-top-actions">
+            <a href="{{ create_url }}" class="eln-pm-btn eln-pm-btn--primary">{{ compose_icon }}<span>{{ new_msg_label }}</span></a>
+            {% if clear_url %}
+              <a href="{{ clear_url }}" class="eln-pm-btn" title="{{ clear_label }}">{{ clear_icon }}<span>{{ clear_label }}</span></a>
+            {% endif %}
+            {% if delete_url %}
+              <a href="{{ delete_url }}" class="eln-pm-btn eln-pm-btn--danger" title="{{ delete_label }}">{{ trash_icon }}<span>{{ delete_label }}</span></a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="eln-pm-participants-bar">
+          <span class="eln-pm-participants-label">{{ users_icon }}<span>{{ participants_label }}</span></span>
+          <div class="eln-pm-participants-chips">
+            {% for p in participants %}
+              <span class="eln-pm-user-chip{{ p.is_self ? " is-self" : "" }}">{{ p.label }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if has_inactive_notice %}
+          <div class="eln-pm-inactive-banner" role="status">
+            {{ info_icon }}
+            <span>{{ inactive_notice_text }}</span>
+          </div>
+        {% endif %}
+      </div>
+    ',
+    '#context' => [
+      'personal_title' => t('Personal Messages'),
+      'scope_badge' => t('Private · Participants only'),
+      'threads_label' => t('Conversations'),
+      'new_msg_label' => t('New Message'),
+      'clear_label' => t('Clear history'),
+      'delete_label' => t('Delete thread'),
+      'participants_label' => t('Participants'),
+      'inactive_notice_text' => t('You cannot send a reply because there are no other active members in this conversation.'),
+      'has_inactive_notice' => $has_inactive_notice,
+      'participants' => $participant_names,
+      'thread_pills' => $thread_pills,
+      'create_url' => $create_url,
+      'clear_url' => $clear_url,
+      'delete_url' => $delete_url,
+      'inbox_icon' => _private_message_enhance_svg('inbox'),
+      'compose_icon' => _private_message_enhance_svg('compose'),
+      'clear_icon' => _private_message_enhance_svg('clear'),
+      'trash_icon' => _private_message_enhance_svg('trash'),
+      'users_icon' => _private_message_enhance_svg('users'),
+      'info_icon' => _private_message_enhance_svg('info'),
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_view_alter() for private_message.
+ *
+ * Strips the mistranslated "From" label ("原始網址") and stray follow links.
+ */
+function private_message_enhance_private_message_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface|string|null $display = NULL): void {
+  if (isset($build['owner'])) {
+    $build['owner']['#label_display'] = 'hidden';
+  }
+  unset($build['block_user']);
+}
+
+/**
+ * Implements hook_page_attachments().
+ *
+ * Attaches the lightweight site-wide instant Waterball widget & unread badge
+ * for logged-in members allowed to use private messages.
+ */
+function private_message_enhance_page_attachments(array &$attachments): void {
+  if (PHP_SAPI === 'cli') {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  if ($account->isAnonymous() || !$account->hasPermission('use private messaging system')) {
+    return;
+  }
+  $route_name = (string) \Drupal::routeMatch()->getRouteName();
+  if (in_array($route_name, ['user.login', 'user.logout', 'user.register', 'user.pass', 'system.403', 'system.404'], TRUE)) {
+    return;
+  }
+
+  $attachments['#cache']['contexts'][] = 'user.permissions';
+  $attachments['#attached']['library'][] = 'private_message_enhance/waterball';
+  $attachments['#attached']['drupalSettings']['elnWaterball'] = [
+    'csrfToken' => \Drupal::csrfToken()->get(\Drupal\private_message_enhance\Controller\MessageApiController::CSRF_VALUE),
+    'currentUid' => (int) $account->id(),
+    'currentName' => (string) $account->getDisplayName(),
+    'pollUrl' => Url::fromRoute('private_message_enhance.api_poll')->toString(),
+    'bootstrapUrl' => Url::fromRoute('private_message_enhance.api_bootstrap')->toString(),
+    'sendUrl' => Url::fromRoute('private_message_enhance.api_waterball_send')->toString(),
+    'dismissBase' => Url::fromUserInput('/api/eln/messages/waterball/')->toString(),
+    'messagesUrl' => Url::fromRoute('private_message.private_message_page')->toString(),
+  ];
+}
+
+/**
+ * Returns static inline SVG icons for the Private Message toolbar.
+ */
+function _private_message_enhance_svg(string $name): Markup {
+  $paths = [
+    'inbox' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    'megaphone' => '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    'compose' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    'clear' => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    'trash' => '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1 14h12l1-14"/><path d="M10 10v6M14 10v6"/>',
+    'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    'info' => '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  ];
+  $inner = $paths[$name] ?? '';
+  return Markup::create('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>');
+}
+
+/**
+ * Builds the public Site Announcements card backed by the `news` content type.
+ *
+ * Visible to all authenticated members; only administrators or users permitted
+ * to create/administer news content see management controls.
+ */
+function _private_message_enhance_build_announcements_card(): array {
+  $current_user = \Drupal::currentUser();
+  $can_post = $current_user->hasPermission('create news content') || $current_user->hasPermission('administer nodes');
+
+  $items = [];
+  try {
+    $node_storage = \Drupal::entityTypeManager()->getStorage('node');
+    $nids = $node_storage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('type', 'news')
+      ->condition('status', 1)
+      ->sort('sticky', 'DESC')
+      ->sort('created', 'DESC')
+      ->range(0, 5)
+      ->execute();
+
+    $date_formatter = \Drupal::service('date.formatter');
+    foreach ($node_storage->loadMultiple($nids) as $node) {
+      $summary = '';
+      if ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+        $raw = (string) ($node->get('body')->summary ?: $node->get('body')->value);
+        $clean = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($raw), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        if ($clean !== '') {
+          $summary = mb_strimwidth($clean, 0, 120, '…', 'UTF-8');
+        }
+      }
+      $items[] = [
+        'title' => (string) $node->label(),
+        'url' => $node->toUrl()->toString(),
+        'date' => $date_formatter->format((int) $node->getCreatedTime(), 'custom', 'Y/m/d'),
+        'summary' => $summary,
+        'edit_url' => $node->access('update', $current_user)
+          ? $node->toUrl('edit-form', ['query' => ['destination' => '/private-messages']])->toString()
+          : NULL,
+        'delete_url' => $node->access('delete', $current_user)
+          ? $node->toUrl('delete-form', ['query' => ['destination' => '/private-messages']])->toString()
+          : NULL,
+      ];
+    }
+  }
+  catch (\Throwable $e) {
+    // Keep rendering the Message Center cleanly if query fails.
+  }
+
+  $post_url = $can_post
+    ? Url::fromRoute('node.add', ['node_type' => 'news'], ['query' => ['destination' => '/private-messages']])->toString()
+    : NULL;
+  $all_url = Url::fromUserInput('/news')->toString();
+
+  return [
+    '#type' => 'inline_template',
+    '#template' => '
+      <section class="eln-pm-announcements-card" aria-label="{{ title }}">
+        <header class="eln-pm-ann-header">
+          <div class="eln-pm-section-title-wrap">
+            {{ megaphone_icon }}
+            <h2>{{ title }}</h2>
+            <span class="eln-pm-scope-badge eln-pm-scope-badge--public">{{ scope_badge }}</span>
+          </div>
+          <div class="eln-pm-top-actions">
+            <a href="{{ all_url }}" class="eln-pm-btn">{{ all_label }}</a>
+            {% if post_url %}
+              <a href="{{ post_url }}" class="eln-pm-btn eln-pm-btn--ann">{{ compose_icon }}<span>{{ post_label }}</span></a>
+            {% endif %}
+          </div>
+        </header>
+        {% if items %}
+          <ul class="eln-pm-ann-list">
+            {% for item in items %}
+              <li class="eln-pm-ann-row">
+                <span class="eln-pm-ann-date">{{ item.date }}</span>
+                <div class="eln-pm-ann-main">
+                  <a href="{{ item.url }}" class="eln-pm-ann-title">{{ item.title }}</a>
+                  {% if item.summary %}
+                    <p class="eln-pm-ann-summary">{{ item.summary }}</p>
+                  {% endif %}
+                </div>
+                {% if item.edit_url or item.delete_url %}
+                  <div class="eln-pm-ann-row-actions">
+                    {% if item.edit_url %}
+                      <a href="{{ item.edit_url }}" class="eln-pm-ann-edit">{{ edit_label }}</a>
+                    {% endif %}
+                    {% if item.delete_url %}
+                      <a href="{{ item.delete_url }}" class="eln-pm-ann-delete">{{ delete_label }}</a>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="eln-pm-ann-empty">{{ empty_label }}</p>
+        {% endif %}
+      </section>
+    ',
+    '#context' => [
+      'title' => t('Site Announcements'),
+      'scope_badge' => t('All members · System & admin notices'),
+      'all_label' => t('All announcements'),
+      'post_label' => t('Post announcement'),
+      'edit_label' => t('Edit'),
+      'delete_label' => t('Delete'),
+      'empty_label' => t('No site announcements yet.'),
+      'all_url' => $all_url,
+      'post_url' => $post_url,
+      'items' => $items,
+      'megaphone_icon' => _private_message_enhance_svg('megaphone'),
+      'compose_icon' => _private_message_enhance_svg('compose'),
+    ],
+    '#cache' => [
+      'tags' => ['node_list:news'],
+      'contexts' => ['user.permissions', 'languages:language_interface'],
+    ],
+  ];
+}
+
+/**
  * Implements hook_ENTITY_TYPE_view() for node entities.
  *
  * Adds an inline "Send this Post / Album to Lab Members" box at the bottom of
  * Forum posts and Photo Albums so logged-in users can share the link + note
  * directly via Private Messages.
  */
-function private_message_enhance_node_view(array &$build, \Drupal\Core\Entity\EntityInterface $entity, \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display, $view_mode): void {
+function private_message_enhance_node_view(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display, $view_mode): void {
   if ($view_mode !== 'full' || !in_array($entity->bundle(), ['forum', 'my_album'], TRUE)) {
     return;
   }

@@ -1,0 +1,9 @@
+permissions:
+  css:
+    theme:
+      css/forum-permissions.css: {}
+  js:
+    js/forum-permissions.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

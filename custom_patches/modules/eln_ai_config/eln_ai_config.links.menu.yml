@@ -1,0 +1,14 @@
+eln_ai_config.settings:
+  title: 'AiELN AI Model Settings'
+  description: 'Select and verify the model used by the AiELN assistant.'
+  parent: ai.admin_config_infrastructure
+  route_name: eln_ai_config.settings
+  weight: -50
+
+# The management center is accessed through the header Quick Setup menu.
+
+eln_ai_config.inventory:
+  title: 'Assets & supplies'
+  route_name: eln_ai_config.inventory
+  menu_name: main
+  weight: 25

@@ -306,7 +306,7 @@ class BookmarkController extends ControllerBase {
 
     // Organize bookmarks by folder.
     $organized = [
-      0 => ['id' => 0, 'name' => 'Uncategorized', 'bookmarks' => []],
+      0 => ['id' => 0, 'name' => (string) $this->t('Uncategorized'), 'bookmarks' => []],
     ];
     foreach ($folders as $folder) {
       $organized[$folder->id] = [
@@ -323,7 +323,7 @@ class BookmarkController extends ControllerBase {
       
       // Load the entity to get title
       $entity = $this->entityTypeManager->getStorage($entity_type)->load($entity_id);
-      if (!$entity) {
+      if (!$entity || !$entity->access('view')) {
         continue;
       }
 
@@ -423,7 +423,7 @@ class BookmarkController extends ControllerBase {
       }
 
       // Get folder name
-      $folder_name = 'Uncategorized';
+      $folder_name = (string) $this->t('Uncategorized');
       if ($folder_id > 0) {
         $folder = $this->database->select('bookmark_folder', 'f')
           ->fields('f', ['name'])

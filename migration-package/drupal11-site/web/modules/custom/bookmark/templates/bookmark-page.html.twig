@@ -1,14 +1,18 @@
 {#
 /**
  * @file
- * Template for the bookmarks page with folder support and card view.
+ * Modernized template for the My Bookmarks page with folder cards and vector icons.
  */
 #}
 <div class="bookmark-page forums-card-view">
   <div class="bookmark-toolbar">
-    <button class="btn-add-folder" id="addFolderBtn">
-      <span class="btn-icon">📁</span>
-      {{ 'New Folder'|t }}
+    <div class="bookmark-toolbar-info">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <span>{{ 'Organize saved experiment records and notebooks into folders'|t }}</span>
+    </div>
+    <button type="button" class="btn-add-folder" id="addFolderBtn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+      <span>{{ 'New Folder'|t }}</span>
     </button>
   </div>
 
@@ -26,59 +30,58 @@
   {% if has_content or has_folders %}
     <div class="bookmark-folders">
       {% for folder in folders %}
-        {# Show folder if it has bookmarks OR if it's a user-created folder (not uncategorized) #}
         {% if folder.bookmarks|length > 0 or folder.id != 0 %}
           <div class="bookmark-folder{% if folder.id == 0 %} uncategorized{% endif %}" data-folder-id="{{ folder.id }}">
             <div class="folder-header" title="{{ 'Click to toggle'|t }}">
-              <span class="folder-icon">📁</span>
+              <span class="folder-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+              <span class="folder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </span>
               <h2 class="folder-name">{{ folder.name }}</h2>
-              <span class="folder-count">{{ folder.bookmarks|length }} {{ folder.bookmarks|length == 1 ? 'item' : 'items' }}</span>
+              <span class="folder-count">{{ folder.bookmarks|length }} {{ (folder.bookmarks|length == 1 ? 'item' : 'items')|t }}</span>
               {% if folder.id != 0 %}
                 <div class="folder-actions">
-                  <button class="folder-rename" data-id="{{ folder.id }}" title="Rename">✏️</button>
-                  <button class="folder-delete" data-id="{{ folder.id }}" title="Delete">🗑️</button>
+                  <button type="button" class="folder-rename" data-id="{{ folder.id }}" title="{{ 'Rename'|t }}" aria-label="{{ 'Rename'|t }}">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  <button type="button" class="folder-delete" data-id="{{ folder.id }}" title="{{ 'Delete'|t }}" aria-label="{{ 'Delete'|t }}">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1 14h12l1-14"/><path d="M10 10v6M14 10v6"/></svg>
+                  </button>
                 </div>
               {% endif %}
             </div>
             <div class="folder-bookmarks card-grid-container" data-folder-id="{{ folder.id }}">
               {% if folder.bookmarks|length == 0 %}
                 <div class="folder-empty-hint">
-                  <p>{{ 'Drag bookmarks here or bookmark pages to add them.'|t }}</p>
+                  <p>{{ 'Drag bookmarks here or click the bookmark icon on any experiment record to add it.'|t }}</p>
                 </div>
               {% endif %}
               {% for bookmark in folder.bookmarks %}
                 <article class="content-card bookmark-card" data-type="{{ bookmark.entity_type }}" data-id="{{ bookmark.id }}" data-folder-id="{{ bookmark.folder_id }}" draggable="true">
-                  <a href="{{ bookmark.path }}">
-                    <div class="card-image">
-                      <span class="card-image-placeholder">
-                        {% if bookmark.entity_type == 'taxonomy_term' %}📁{% elseif bookmark.entity_type == 'node' %}📄{% else %}🔗{% endif %}
-                      </span>
+                  <a href="{{ bookmark.path }}" class="bookmark-card-link">
+                    <div class="bookmark-card-head">
                       <span class="card-type-badge">
-                        <span class="badge-icon">
-                          {% if bookmark.entity_type == 'taxonomy_term' %}📁{% elseif bookmark.entity_type == 'node' %}📄{% else %}🔗{% endif %}
-                        </span>
                         {% if bookmark.entity_type == 'taxonomy_term' %}
-                          {{ 'Category'|t }}
+                          {{ 'Notebook'|t }}
                         {% elseif bookmark.entity_type == 'node' %}
-                          {{ 'Page'|t }}
+                          {{ 'Record'|t }}
                         {% else %}
                           {{ 'Link'|t }}
                         {% endif %}
                       </span>
                     </div>
-                    <div class="card-content">
-                      <h3 class="card-title">{{ bookmark.title }}</h3>
-                      <div class="card-meta">
-                        <span class="card-meta-item">
-                          <span class="icon">🔗</span>
-                          {{ bookmark.path|slice(0, 30) }}{% if bookmark.path|length > 30 %}...{% endif %}
-                        </span>
-                      </div>
+                    <h3 class="card-title">{{ bookmark.title }}</h3>
+                    <div class="card-meta">
+                      <span class="card-meta-item">{{ bookmark.path|slice(0, 42) }}{% if bookmark.path|length > 42 %}…{% endif %}</span>
                     </div>
                   </a>
                   <div class="bookmark-card-actions">
-                    <span class="bookmark-drag" title="Drag to reorder">⋮⋮</span>
-                    <button class="bookmark-remove" data-id="{{ bookmark.id }}" title="Remove bookmark">✕</button>
+                    <span class="bookmark-drag" title="{{ 'Drag to reorder'|t }}">⋮⋮</span>
+                    <button type="button" class="bookmark-remove" data-id="{{ bookmark.id }}" title="{{ 'Remove bookmark'|t }}" aria-label="{{ 'Remove bookmark'|t }}">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
                   </div>
                 </article>
               {% endfor %}
@@ -88,10 +91,12 @@
       {% endfor %}
     </div>
   {% else %}
-    <div class="forum-empty-message">
-      <div class="empty-icon">⭐</div>
-      <p>{{ 'You have no bookmarks yet.'|t }}</p>
-      <p>{{ 'Click the ☆ button on any page to bookmark it.'|t }}</p>
+    <div class="bookmark-empty-state">
+      <div class="bookmark-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      </div>
+      <h3>{{ 'You have no bookmarks yet.'|t }}</h3>
+      <p>{{ 'Click the circular bookmark icon on any experiment record or notebook to save it here.'|t }}</p>
     </div>
   {% endif %}
 </div>
@@ -105,8 +110,8 @@
       <input type="text" id="folderName" placeholder="{{ 'Enter folder name'|t }}">
     </div>
     <div class="form-actions">
-      <button class="btn-cancel" id="modalCancel">{{ 'Cancel'|t }}</button>
-      <button class="btn-save" id="modalSave">{{ 'Save'|t }}</button>
+      <button type="button" class="btn-cancel" id="modalCancel">{{ 'Cancel'|t }}</button>
+      <button type="button" class="btn-save" id="modalSave">{{ 'Save'|t }}</button>
     </div>
   </div>
 </div>

@@ -78,6 +78,13 @@ def run_in_disposable_sandbox(code: str, csv_content: str, timeout: int = 25) ->
             "--memory", MEMORY_LIMIT,
             "--cpus", CPU_LIMIT,
             "--pids-limit", "64",
+            # OpenBLAS/OpenMP otherwise start one thread per host core (40),
+            # which exceeds --pids-limit and breaks `import scipy.stats`.
+            # The container only gets 1 CPU, so extra threads add nothing.
+            "-e", "OPENBLAS_NUM_THREADS=1",
+            "-e", "OMP_NUM_THREADS=1",
+            "-e", "MKL_NUM_THREADS=1",
+            "-e", "NUMEXPR_NUM_THREADS=1",
             "--cap-drop", "ALL",
             "--user", "10001:10001",
             "-v", f"{work_dir}:/work:rw",

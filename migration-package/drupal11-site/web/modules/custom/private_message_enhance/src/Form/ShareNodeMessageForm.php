@@ -79,7 +79,10 @@ class ShareNodeMessageForm extends FormBase {
 
     if (empty($options)) {
       $form['share_box']['no_recipients'] = [
-        '#markup' => '<p style="color:#64748b;font-size:13.5px;margin:6px 0;">No other lab members currently have access to this ' . strtolower((string) $label) . '.</p>',
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#attributes' => ['style' => 'color:#64748b;font-size:13.5px;margin:6px 0;'],
+        '#value' => $this->t('No other lab members currently have access to this @type.', ['@type' => $label]),
       ];
       return $form;
     }
@@ -88,13 +91,27 @@ class ShareNodeMessageForm extends FormBase {
       '#type' => 'inline_template',
       '#template' => '
         <div class="eln-share-preview">
-          <span class="eln-share-preview-badge">LINK INCLUDED</span>
+          <span class="eln-share-preview-badge">{{ "LINK INCLUDED"|t }}</span>
           <span class="eln-share-preview-title">{{ title }}</span>
         </div>
       ',
       '#context' => [
         'title' => $node->getTitle(),
       ],
+    ];
+
+    $form['share_box']['recipients_header'] = [
+      '#type' => 'inline_template',
+      '#template' => '
+        <div class="eln-share-recipients-head">
+          <span class="eln-share-recipients-title">{{ "Recipients (click to select)"|t }}</span>
+          <div class="eln-share-recipients-tools">
+            <span class="eln-share-selected-badge">{{ "@count selected"|t({"@count": 0}) }}</span>
+            <button type="button" class="eln-share-tool-btn" data-share-action="all">{{ "Select all"|t }}</button>
+            <button type="button" class="eln-share-tool-btn" data-share-action="clear">{{ "Clear"|t }}</button>
+          </div>
+        </div>
+      ',
     ];
 
     $form['share_box']['recipients'] = [
@@ -109,14 +126,24 @@ class ShareNodeMessageForm extends FormBase {
       '#type' => 'textarea',
       '#title' => $this->t('Note (Optional)'),
       '#rows' => 2,
-      '#placeholder' => $this->t('Write a short message to include with this link...'),
+      '#placeholder' => $this->t('Write a short message (leave blank to send "FYI")...'),
     ];
 
-    $form['share_box']['actions'] = [
+    $form['share_box']['footer'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['eln-share-footer']],
+    ];
+    $form['share_box']['footer']['hint'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'span',
+      '#attributes' => ['class' => ['eln-share-hint']],
+      '#value' => $this->t('Blank note defaults to "FYI" with sender & recipient names.'),
+    ];
+    $form['share_box']['footer']['actions'] = [
       '#type' => 'actions',
       '#attributes' => ['class' => ['eln-share-actions']],
     ];
-    $form['share_box']['actions']['submit'] = [
+    $form['share_box']['footer']['actions']['submit'] = [
       '#type' => 'submit',
       '#value' => $this->t('Send via Messages'),
       '#attributes' => [
@@ -124,161 +151,7 @@ class ShareNodeMessageForm extends FormBase {
       ],
     ];
 
-    $form['#attached']['html_head'][] = [
-      [
-        '#type' => 'html_tag',
-        '#tag' => 'style',
-        '#value' => '
-          .eln-share-node-box {
-            margin-top: 22px !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 14px !important;
-            background: #ffffff !important;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
-            overflow: hidden;
-          }
-          .eln-share-node-box > summary {
-            padding: 12px 18px !important;
-            background: #f8fafc !important;
-            border-bottom: 1px solid #e2e8f0;
-            font-weight: 700 !important;
-            color: #0f172a !important;
-            cursor: pointer;
-            font-size: 14.5px !important;
-            list-style-position: inside;
-          }
-          .eln-share-node-box:not([open]) > summary {
-            border-bottom: none;
-          }
-          .eln-share-node-box > .details-wrapper {
-            padding: 16px 18px !important;
-          }
-          .eln-share-preview {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            margin-bottom: 14px;
-            border-radius: 8px;
-            background: #f0fdfa;
-            border: 1px solid #99f6e4;
-            font-size: 13px;
-            color: #0f172a;
-          }
-          .eln-share-preview-badge {
-            flex: 0 0 auto;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            color: #0f766e;
-            background: #ccfbf1;
-            padding: 2px 8px;
-            border-radius: 999px;
-          }
-          .eln-share-preview-title {
-            font-weight: 600;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-          .eln-share-recipients-grid fieldset {
-            border: none !important;
-            background: transparent !important;
-            padding: 0 !important;
-            margin: 0 0 14px !important;
-          }
-          .eln-share-recipients-grid fieldset > legend {
-            font-size: 13px !important;
-            font-weight: 700 !important;
-            color: #334155 !important;
-            padding: 0 !important;
-            margin-bottom: 8px !important;
-          }
-          .eln-share-recipients-grid .form-checkboxes {
-            display: flex !important;
-            flex-wrap: wrap !important;
-            gap: 8px !important;
-            margin: 0 !important;
-          }
-          .eln-share-recipients-grid .form-type-checkbox {
-            margin: 0 !important;
-            padding: 7px 14px !important;
-            border: 1.5px solid #cbd5e1 !important;
-            border-radius: 999px !important;
-            background: #f8fafc !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 8px !important;
-            cursor: pointer;
-            transition: all 0.15s ease;
-          }
-          .eln-share-recipients-grid .form-type-checkbox:hover {
-            border-color: #14b8a6 !important;
-            background: #f0fdfa !important;
-          }
-          .eln-share-recipients-grid .form-type-checkbox:has(input:checked) {
-            border-color: #0d9488 !important;
-            background: #ccfbf1 !important;
-            box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
-          }
-          .eln-share-recipients-grid .form-type-checkbox input[type="checkbox"] {
-            flex: 0 0 15px !important;
-            width: 15px !important;
-            height: 15px !important;
-            margin: 0 !important;
-            accent-color: #0d9488;
-            cursor: pointer;
-          }
-          .eln-share-recipients-grid .form-type-checkbox label {
-            margin: 0 !important;
-            font-size: 13.5px !important;
-            font-weight: 600 !important;
-            color: #0f172a !important;
-            white-space: nowrap !important;
-            cursor: pointer;
-          }
-          .eln-share-node-box .form-type-textarea label {
-            font-size: 13px !important;
-            font-weight: 700 !important;
-            color: #334155 !important;
-            margin-bottom: 6px !important;
-            display: block;
-          }
-          .eln-share-node-box textarea {
-            border: 1.5px solid #cbd5e1 !important;
-            border-radius: 10px !important;
-            padding: 10px 12px !important;
-            font-size: 14px !important;
-            background: #f8fafc !important;
-          }
-          .eln-share-node-box textarea:focus {
-            background: #ffffff !important;
-            border-color: #14b8a6 !important;
-            outline: none !important;
-          }
-          .eln-share-actions {
-            display: flex !important;
-            justify-content: flex-end !important;
-            margin-top: 12px !important;
-          }
-          .eln-share-submit-btn {
-            background: linear-gradient(135deg, #0d9488, #0284c7) !important;
-            color: #ffffff !important;
-            border: none !important;
-            border-radius: 999px !important;
-            padding: 9px 22px !important;
-            font-size: 14px !important;
-            font-weight: 600 !important;
-            cursor: pointer !important;
-            box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25) !important;
-          }
-          .eln-share-submit-btn:hover {
-            filter: brightness(1.06);
-          }
-        ',
-      ],
-      'eln_share_node_css',
-    ];
+    $form['#attached']['library'][] = 'private_message_enhance/share_box';
 
     return $form;
   }
@@ -299,13 +172,14 @@ class ShareNodeMessageForm extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $nid = (int) $form_state->getValue('node_id');
     $node = \Drupal::entityTypeManager()->getStorage('node')->load($nid);
-    if (!$node instanceof NodeInterface) {
+    if (!$node instanceof NodeInterface || !$node->access('view', $this->currentUser())) {
       $this->messenger()->addError($this->t('Unable to locate the content to share.'));
       return;
     }
 
     $selected_uids = array_values(array_filter((array) $form_state->getValue('recipients', [])));
     $note = trim((string) $form_state->getValue('note'));
+    $effective_note = $note !== '' ? $note : 'FYI';
     $sender = User::load($this->currentUser()->id());
     if (!$sender) {
       return;
@@ -314,12 +188,10 @@ class ShareNodeMessageForm extends FormBase {
     $node_url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
     $safe_title = Html::escape($node->getTitle());
     $safe_url = Html::escape($node_url);
-    $type_label = $node->bundle() === 'my_album' ? 'Album' : 'Post';
-
-    $html_body = '<p><strong>Shared ' . $type_label . ':</strong> <a href="' . $safe_url . '">' . $safe_title . '</a></p>';
-    if ($note !== '') {
-      $html_body .= '<p>' . nl2br(Html::escape($note)) . '</p>';
-    }
+    $type_label = $node->bundle() === 'my_album' ? $this->t('Album') : $this->t('Post');
+    $shared_heading = Html::escape((string) $this->t('Shared @type:', ['@type' => $type_label]));
+    $sender_name = (string) $sender->getDisplayName();
+    $safe_note = nl2br(Html::escape($effective_note));
 
     /** @var \Drupal\private_message\Service\PrivateMessageServiceInterface $pm_service */
     $pm_service = \Drupal::service('private_message.service');
@@ -327,11 +199,23 @@ class ShareNodeMessageForm extends FormBase {
     $sent_names = [];
 
     foreach ($recipients as $recipient) {
-      if (!$recipient->isActive() || !$recipient->hasPermission('use private messaging system')) {
+      if (
+        !$recipient->isActive()
+        || !$recipient->hasPermission('use private messaging system')
+        || !$node->access('view', $recipient)
+      ) {
         continue;
       }
       $thread = $pm_service->getThreadForMembers([$sender, $recipient]);
       if ($thread) {
+        $recipient_name = (string) $recipient->getDisplayName();
+        $from_to_line = Html::escape((string) $this->t('From @sender → @recipient', [
+          '@sender' => $sender_name,
+          '@recipient' => $recipient_name,
+        ]));
+        $html_body = '<p><strong>' . $shared_heading . '</strong> <a href="' . $safe_url . '">' . $safe_title . '</a></p>'
+          . '<p><em>' . $from_to_line . '</em></p>'
+          . '<p>' . $safe_note . '</p>';
         $pm = PrivateMessage::create([
           'owner' => $sender->id(),
           'message' => [
@@ -342,7 +226,7 @@ class ShareNodeMessageForm extends FormBase {
         $pm->save();
         $thread->addMessage($pm);
         $thread->save();
-        $sent_names[] = $recipient->getDisplayName();
+        $sent_names[] = $recipient_name;
       }
     }
 

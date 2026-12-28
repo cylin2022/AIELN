@@ -21,7 +21,8 @@
   const STREAMING_ENABLED = settings.streamingEnabled !== false;
   const STREAMING_CHUNK_DURATION = settings.streamingChunkDuration || 1.5;
   const WHISPER_MODEL = settings.whisperModel || 'Xenova/whisper-tiny';
-  const DEFAULT_LANGUAGE = settings.defaultLanguage || 'zh';
+  const UI_LANG_MAP = { 'ja': 'ja', 'en': 'en', 'zh-hant': 'zh', 'zh-hans': 'zh' };
+  const DEFAULT_LANGUAGE = UI_LANG_MAP[settings.language] || settings.defaultLanguage || 'zh';
   const CONVERT_TO_TRADITIONAL = settings.convertToTraditional !== false;
   const SHOW_BACKEND_SELECTOR = settings.showBackendSelector || false;
 
@@ -108,7 +109,7 @@
         }
 
       } catch (error) {
-        this.callbacks.onError('Microphone access denied: ' + error.message);
+        this.callbacks.onError(Drupal.t('Microphone access denied: !err', { '!err': error.message }));
       }
     }
 
@@ -121,14 +122,14 @@
       // If no audio chunks yet, show listening status (but don't skip for final)
       if (this.audioChunks.length === 0) {
         if (!isFinal && this.isRecording) {
-          this.callbacks.onStatus('🎤 Listening...');
+          this.callbacks.onStatus(Drupal.t('🎤 Listening...'));
         }
         return;
       }
 
       // Need at least 4 chunks (~2 seconds) for reliable transcription
       if (!isFinal && this.audioChunks.length < 4) {
-        this.callbacks.onStatus('🎤 Recording...');
+        this.callbacks.onStatus(Drupal.t('🎤 Recording...'));
         return;
       }
 
@@ -184,7 +185,7 @@
                 this.callbacks.onFinalResult(text);
                 this.resetBuffer();
                 // Show that we're still recording after auto-save
-                this.callbacks.onStatus('🎤 Auto-saved! Still recording...', 2000);
+                this.callbacks.onStatus(Drupal.t('🎤 Auto-saved! Still recording...'), 2000);
                 // Ensure isTranscribing is reset before returning
                 this.isTranscribing = false;
                 return;
@@ -199,16 +200,16 @@
             this.callbacks.onPartialResult(text);
           }
         } else if (isFinal) {
-          this.callbacks.onStatus('No speech detected', 2000);
+          this.callbacks.onStatus(Drupal.t('No speech detected'), 2000);
         } else if (this.audioChunks.length > 0) {
           // No text detected but we have audio - still recording
-          this.callbacks.onStatus('🎤 Listening...');
+          this.callbacks.onStatus(Drupal.t('🎤 Listening...'));
         }
 
       } catch (error) {
         console.error('Transcription error:', error);
         if (isFinal) {
-          this.callbacks.onError('Transcription error: ' + error.message);
+          this.callbacks.onError(Drupal.t('Transcription error: !err', { '!err': error.message }));
         }
       } finally {
         this.isTranscribing = false;
@@ -252,7 +253,7 @@
                 }
               };
               self.mediaRecorder.start(500);
-              self.callbacks.onStatus('🎤 Recording...');
+              self.callbacks.onStatus(Drupal.t('🎤 Recording...'));
               // Resume transcription after MediaRecorder is stable
               setTimeout(function() {
                 self.isRestarting = false;
@@ -323,7 +324,7 @@
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       
       if (!SpeechRecognition) {
-        this.callbacks.onError('Web Speech API not supported in this browser');
+        this.callbacks.onError(Drupal.t('Web Speech API not supported in this browser'));
         return;
       }
 
@@ -353,7 +354,7 @@
       };
 
       this.recognition.onerror = (event) => {
-        this.callbacks.onError('Speech recognition error: ' + event.error);
+        this.callbacks.onError(Drupal.t('Speech recognition error: !err', { '!err': event.error }));
       };
 
       this.recognition.onend = () => {
@@ -426,14 +427,14 @@
         this.isRecording = true;
         this.callbacks.onStart();
       } catch (error) {
-        this.callbacks.onError('Microphone access denied: ' + error.message);
+        this.callbacks.onError(Drupal.t('Microphone access denied: !err', { '!err': error.message }));
       }
     }
 
     async transcribe() {
       if (this.audioChunks.length === 0) return;
 
-      this.callbacks.onStatus('🔄 Loading model...');
+      this.callbacks.onStatus(Drupal.t('🔄 Loading model...'));
 
       try {
         // Check if Transformers.js is loaded
@@ -444,18 +445,18 @@
         const pipelineFn = window.Transformers?.pipeline || window.pipeline;
         
         if (!this.pipeline) {
-          this.callbacks.onStatus('📥 Downloading Whisper model (first time only)...');
+          this.callbacks.onStatus(Drupal.t('📥 Downloading Whisper model (first time only)...'));
           this.pipeline = await pipelineFn('automatic-speech-recognition', WHISPER_MODEL, {
             progress_callback: (progress) => {
               if (progress.status === 'downloading') {
                 const pct = Math.round((progress.loaded / progress.total) * 100);
-                this.callbacks.onStatus('📥 Downloading: ' + pct + '%');
+                this.callbacks.onStatus(Drupal.t('📥 Downloading: @pct%', { '@pct': pct }));
               }
             }
           });
         }
 
-        this.callbacks.onStatus('🔄 Transcribing...');
+        this.callbacks.onStatus(Drupal.t('🔄 Transcribing...'));
 
         // Convert audio chunks to audio data
         const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
@@ -475,13 +476,13 @@
         if (result && result.text) {
           this.callbacks.onFinalResult(result.text.trim());
         } else {
-          this.callbacks.onStatus('No speech detected');
+          this.callbacks.onStatus(Drupal.t('No speech detected'));
         }
 
         audioContext.close();
       } catch (error) {
         console.error('Browser Whisper error:', error);
-        this.callbacks.onError('Transcription error: ' + error.message);
+        this.callbacks.onError(Drupal.t('Transcription error: !err', { '!err': error.message }));
       }
     }
 
@@ -541,13 +542,13 @@
     button.type = 'button';
     button.className = 'ck-speech-button';
     button.textContent = '🎤';
-    button.title = 'Click to start voice input';
+    button.title = Drupal.t('Click to start voice input');
 
     const langButton = document.createElement('button');
     langButton.type = 'button';
     langButton.className = 'ck-speech-lang-button';
     langButton.textContent = LANGUAGES[DEFAULT_LANGUAGE]?.display || '繁';
-    langButton.title = 'Switch language (current: ' + (LANGUAGES[DEFAULT_LANGUAGE]?.title || '繁體中文') + ')';
+    langButton.title = Drupal.t('Switch language (current: @lang)', { '@lang': LANGUAGES[DEFAULT_LANGUAGE]?.title || '繁體中文' });
     
     const status = document.createElement('div');
     status.className = 'ck-speech-status';
@@ -567,7 +568,7 @@
       onStart: () => {
         button.classList.add('listening');
         button.textContent = '⏹️';
-        showStatus('🎤 Recording... (click to stop)');
+        showStatus(Drupal.t('🎤 Recording... (click to stop)'));
         editable.focus();
       },
       onStop: () => {
@@ -584,7 +585,7 @@
         if (text && text.trim()) {
           editable.focus();
           insertText(text.trim());
-          showStatus('✓ Inserted: ' + text.substring(0, 25) + (text.length > 25 ? '...' : ''), 3000);
+          showStatus(Drupal.t('✓ Inserted: !text', { '!text': text.substring(0, 25) + (text.length > 25 ? '...' : '') }), 3000);
         }
         partialText = '';
       },
@@ -722,9 +723,9 @@
       
       const langInfo = LANGUAGES[currentLang];
       langButton.textContent = langInfo.display;
-      langButton.title = 'Switch language (current: ' + langInfo.title + ')';
-      button.title = 'Click to start voice input (' + langInfo.title + ')';
-      showStatus('Language: ' + langInfo.title, 1500);
+      langButton.title = Drupal.t('Switch language (current: @lang)', { '@lang': langInfo.title });
+      button.title = Drupal.t('Click to start voice input (@lang)', { '@lang': langInfo.title });
+      showStatus(Drupal.t('Language: @lang', { '@lang': langInfo.title }), 1500);
       
       if (handler) {
         handler.setLanguage(currentLang);
@@ -739,24 +740,24 @@
         case 'local_whisper':
           health = await LocalWhisperHandler.checkHealth();
           if (health.available) {
-            button.title = 'Voice input ready (Whisper ' + health.model + ')';
+            button.title = Drupal.t('Voice input ready (Whisper @model)', { '@model': health.model });
           } else {
-            button.title = 'Whisper server not available - click to try anyway';
+            button.title = Drupal.t('Whisper server not available - click to try anyway');
           }
           break;
         case 'browser_whisper':
           health = await BrowserWhisperHandler.checkHealth();
           button.title = health.available ? 
-            'Voice input ready (Browser Whisper)' : 
-            'Loading Transformers.js...';
+            Drupal.t('Voice input ready (Browser Whisper)') : 
+            Drupal.t('Loading Transformers.js...');
           break;
         case 'web_speech_api':
           health = await WebSpeechHandler.checkHealth();
           if (health.available) {
-            button.title = 'Voice input ready (Web Speech API)';
+            button.title = Drupal.t('Voice input ready (Web Speech API)');
           } else {
             button.disabled = true;
-            button.title = 'Web Speech API not supported';
+            button.title = Drupal.t('Web Speech API not supported');
             button.textContent = '🎤❌';
           }
           break;

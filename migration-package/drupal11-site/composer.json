@@ -11,7 +11,8 @@
     "repositories": [
         {
             "type": "composer",
-            "url": "https://packages.drupal.org/8"
+            "url": "https://packages.drupal.org/8",
+            "tuf": true
         }
     ],
     "require": {
@@ -27,6 +28,7 @@
         "drupal/ai_provider_ollama": "^1.2@RC",
         "drupal/ai_provider_openai": "^1.0",
         "drupal/ai_vdb_provider_pinecone": "^1.1@beta",
+        "drupal/automatic_updates": "^4.1",
         "drupal/bootstrap5": "^4.0",
         "drupal/bootstrap_barrio": "^5.5",
         "drupal/calendar_plus": "^1.0@beta",
@@ -65,7 +67,8 @@
         "drupal/speech_to_text": "^1.0",
         "drupal/vani": "^11.0",
         "drush/drush": "^13.6",
-        "league/commonmark": "^2.7"
+        "league/commonmark": "^2.7",
+        "php-tuf/composer-integration": "^1.0@alpha"
     },
     "conflict": {
         "drupal/drupal": "*"
@@ -149,6 +152,17 @@
         "patches": {
             "drupal/ai_provider_litellm": {
                 "Allow generic OpenAI-compatible hosts ending in /v1 to list models": "patches/ai_provider_litellm-openai-compatible-v1-host.patch"
+            },
+            "drupal/core": {
+                "Events machine-name widget compatible with Drupal 11": "patches/drupal-core-event-machine-name.patch"
+            }
+        },
+        "composer-exit-on-patch-failure": true,
+        "patches-ignore": {
+            "drupal/event": {
+                "drupal/core": {
+                    "Issue 2685749: Add a Machine Name widget to core.": "https://www.drupal.org/files/issues/2024-10-22/machine-name-widget-2685749-141.patch"
+                }
             }
         }
     }

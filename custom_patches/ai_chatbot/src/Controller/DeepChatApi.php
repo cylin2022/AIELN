@@ -20,6 +20,7 @@ use Drupal\ai_assistant_api\Data\UserMessage;
 use Drupal\ai_assistant_api\Entity\AiAssistant;
 use Drupal\ai_chatbot\Service\MessagesButtons;
 use Drupal\ai_chatbot\EventSubscriber\AiAgentSystemPromptSubscriber;
+use Drupal\ai_chatbot\Utility\TraditionalChineseNormalizer;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,6 +46,13 @@ class DeepChatApi extends ControllerBase {
    * @var bool
    */
   protected bool $showStructuredResults = FALSE;
+
+  /**
+   * Active UI language code for this request.
+   *
+   * @var string
+   */
+  protected string $activeUiLang = '';
 
   /**
    * Constructs a new DeepChatApi object.
@@ -92,6 +100,14 @@ class DeepChatApi extends ControllerBase {
     $content = $request->getContent();
     $data = Json::decode($content);
 
+    // Propagate the selected UI language to the system prompt & output normalizer.
+    $requested_lang = (isset($data['ui_lang']) && is_string($data['ui_lang'])) ? trim($data['ui_lang']) : '';
+    $ui_lang = in_array($requested_lang, ['en', 'zh-hant', 'ja'], TRUE)
+      ? $requested_lang
+      : \Drupal::languageManager()->getCurrentLanguage()->getId();
+    $this->activeUiLang = $ui_lang;
+    AiAgentSystemPromptSubscriber::$uiLangcode = $ui_lang;
+
     // Retrieve the assistant_id from request payload.
     if (!isset($data['assistant_id'])) {
       // Assistant ID is required.
@@ -113,8 +129,9 @@ class DeepChatApi extends ControllerBase {
     }
 
     // Optionally, set the thread_id if provided.
-    if (isset($data['thread_id'])) {
+    if (isset($data['thread_id']) && is_string($data['thread_id']) && preg_match('/^[a-zA-Z0-9_-]{8,64}$/', $data['thread_id'])) {
       $this->aiAssistantClient->setThreadsKey($data['thread_id']);
+      $this->aiAssistantClient->setCurrentThreadsKey($data['thread_id']);
     }
 
     // Set the context if provided.
@@ -290,7 +307,10 @@ class DeepChatApi extends ControllerBase {
    * Returns a normal response.
    */
   public function createResponse($normalizedResponse): JsonResponse {
-    $assistantResponseText = $normalizedResponse->getText();
+    $assistantResponseText = TraditionalChineseNormalizer::normalizeIfZhHant(
+      $normalizedResponse->getText(),
+      $this->activeUiLang
+    );
     // Set the assistant message for logging or further processing.
     // Only if it does not contain tools.
     if (empty($normalizedResponse->getTools())) {
@@ -359,7 +379,8 @@ class DeepChatApi extends ControllerBase {
     $response->headers->set('Cache-Control', 'no-cache');
     $response->headers->set('Connection', 'keep-alive');
 
-    $response->setCallback(function () use ($streamedMessages) {
+    $activeLang = $this->activeUiLang;
+    $response->setCallback(function () use ($streamedMessages, $activeLang) {
       $saveMessage = '';
 
       // Disable PHP output buffering.
@@ -374,16 +395,18 @@ class DeepChatApi extends ControllerBase {
       $this->aiAssistantClient->startSession();
       foreach ($streamedMessages as $chunk) {
         $saveMessage .= $chunk->getText();
+        $displayMessage = TraditionalChineseNormalizer::normalizeIfZhHant($saveMessage, $activeLang);
         // Send each chunk.
-        $this->createSseMessage($saveMessage, TRUE);
+        $this->createSseMessage($displayMessage, TRUE);
         ob_flush();
       }
 
-      $this->aiAssistantClient->setAssistantMessage($saveMessage);
+      $finalMessage = TraditionalChineseNormalizer::normalizeIfZhHant($saveMessage, $activeLang);
+      $this->aiAssistantClient->setAssistantMessage($finalMessage);
       ob_flush();
 
       $extra = $this->moduleHandler()->invokeAll('deepchat_prepend_message', [
-        $saveMessage,
+        $finalMessage,
         'text',
         $this->aiAssistantClient->getAssistant()->id(),
         $this->aiAssistantClient->getThreadsKey(),
@@ -397,7 +420,7 @@ class DeepChatApi extends ControllerBase {
       $this->createSseMessage($this->renderStructuredResults());
 
       // Check for failure and add retry button.
-      if ($this->isFailureResponse($saveMessage)) {
+      if ($this->isFailureResponse($finalMessage)) {
         $retry_button = '<div class="chat-retry-container" style="margin-top: 12px; display: block;"><button type="button" class="chat-retry-button" style="all: revert; display: inline-flex; align-items: center; justify-content: center; padding: 10px 20px; background-color: #4a90d9; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; line-height: 1; color: #ffffff; text-align: center; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: background-color 0.2s;" onmouseover="this.style.backgroundColor=\'#3a7bc8\'" onmouseout="this.style.backgroundColor=\'#4a90d9\'" onclick="const el = document.querySelector(\'deep-chat\'); if (el) { el.submitUserMessage({text: \'Retry with General Knowledge\'}); }">🔄 Retry with General Knowledge</button></div>';
         $this->createSseMessage($retry_button);
       }
@@ -440,8 +463,15 @@ class DeepChatApi extends ControllerBase {
    *   The rewritten message.
    */
   public function rewriteMarkdownMessage(string $message): string {
+    // Unwrap accidental backticks around Markdown links (e.g. `[Title](/ja/node/1963)`)
+    // or standalone internal Drupal entity URLs so CommonMark renders clickable <a> tags.
+    $message = preg_replace('/`+\s*(\[[^\]\r\n]+\]\([^\)\s]+\))\s*`+/u', '$1', $message) ?? $message;
+    $message = preg_replace('/`+(\[[^\]\r\n]+\])`+\s*\(([^\)\s]+)\)/u', '$1($2)', $message) ?? $message;
+    $message = preg_replace('/(\[[^\]\r\n]+\])\s*`+\(([^\)\s]+)\)`+/u', '$1($2)', $message) ?? $message;
+    $message = preg_replace('/`+(\/(?:(?:ja|zh-hant|en)\/)?(?:node|taxonomy\/term|forum)\/\d+)`+/u', '[$1]($1)', $message) ?? $message;
+
     // Find any link from a markdown message an iterate them.
-    $pattern = '/\[(.*?)\]\((.*?)\)/';
+    $pattern = '/\[([^\]\r\n]+)\]\(([^\)\s]+)\)/u';
     preg_match_all($pattern, $message, $matches, PREG_SET_ORDER);
     foreach ($matches as $match) {
       $link = trim($match[2]);

@@ -1,0 +1,2191 @@
+# eln_ai_config interface translations (ja).
+# Generated/merged by i18n/i18n_tool.py; English is the source string.
+# Japanese entries are machine drafts pending native-speaker review.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid " (managed automatically)"
+msgstr "（システムが自動管理）"
+
+msgid "+ New Folder"
+msgstr "+ 新しいフォルダ"
+
+msgid "0 = stable and precise; higher values vary more"
+msgstr "0 = 安定・正確、値が大きいほど多様"
+
+msgid "1 member"
+msgid_plural "@count members"
+msgstr[0] "メンバー @count 人"
+
+msgid "1 new"
+msgid_plural "@count new"
+msgstr[0] "新着 @count 件"
+
+msgid "1 note"
+msgid_plural "@count notes"
+msgstr[0] "記録 @count 件"
+
+msgid "1 notebook"
+msgid_plural "@count notebooks"
+msgstr[0] "実験ノート @count 冊"
+
+msgid "1 photo"
+msgid_plural "@count photos"
+msgstr[0] "@count 枚"
+
+msgid "1 record"
+msgid_plural "@count records"
+msgstr[0] "記録 @count 件"
+
+msgid "1 reply"
+msgid_plural "@count replies"
+msgstr[0] "返信 @count 件"
+
+msgid "1 row"
+msgid_plural "@count rows"
+msgstr[0] "@count 行"
+
+msgid "1 source"
+msgid_plural "@count sources"
+msgstr[0] "資料 @count 件"
+
+msgid "16 characters, no spaces"
+msgstr "16 文字、スペースなし"
+
+msgid "; added to notebooks: @list"
+msgstr "、実験ノートに追加：@list"
+
+msgid "@action: @title"
+msgstr "@action：@title"
+
+msgid "@model (deep reasoning)"
+msgstr "@model（高度な推論）"
+
+msgid "@model (default)"
+msgstr "@model（デフォルト）"
+
+msgid "@model (fast, recommended)"
+msgstr "@model（高速・推奨）"
+
+msgid "@model (multilingual)"
+msgstr "@model（多言語）"
+
+msgid "@ms ms"
+msgstr "@ms ms"
+
+msgid "@provider (local / LAN)"
+msgstr "@provider（ローカル / LAN）"
+
+msgid "@records · @notebooks"
+msgstr "@records · @notebooks"
+
+msgid "A file with this name already exists:"
+msgstr "同じ名前のファイルが既に存在します："
+
+msgid "A model writes the code; the analysis runs in a local sandbox."
+msgstr "モデルがコードを生成し、ローカルのサンドボックスで解析を実行します。"
+
+msgid "A pre-update backup is already running. Please try again later."
+msgstr "更新前バックアップが実行中です。しばらくしてから再試行してください。"
+
+msgid "AI Assistant (Click to open, drag to move)"
+msgstr "きらり（クリックで開く、ドラッグで移動）"
+
+msgid "AI Assistant Quick Actions"
+msgstr "きらり クイックアクション"
+
+msgid "AI models"
+msgstr "AI モデル"
+
+msgid "AI provider, model & RAG settings"
+msgstr "AI プロバイダー・モデル・RAG 設定"
+
+msgid "AI reply copied"
+msgstr "AI の回答をコピーしました"
+
+msgid "AI reply inserted into the ELN editor"
+msgstr "AI の回答を ELN エディターに挿入しました"
+
+msgid "AI reply inserted into the form field"
+msgstr "AI の回答をフォーム欄に挿入しました"
+
+msgid "AI window position and size reset"
+msgstr "AI ウィンドウの位置とサイズをリセットしました"
+
+msgid "API endpoint"
+msgstr "API エンドポイント"
+
+msgid "API key"
+msgstr "API キー"
+
+msgid "About text formats"
+msgstr "テキスト形式について"
+
+msgid "Active"
+msgstr "有効"
+
+msgid "Active AI model"
+msgstr "使用中の AI モデル"
+
+msgid "Add Folder"
+msgstr "フォルダを追加"
+
+msgid "Add album"
+msgstr "アルバムを追加"
+
+msgid "Add asset"
+msgstr "資産を追加"
+
+msgid "Add member"
+msgstr "メンバーを追加"
+
+msgid "Add member accounts, assign roles and give notebook access."
+msgstr "メンバーアカウントの追加、ロールの割り当て、実験ノートへのアクセス付与を行います。"
+
+msgid "Add supply"
+msgstr "消耗品を追加"
+
+msgid "Add to bookmarks"
+msgstr "ブックマークに追加"
+
+msgid "Adjust levels and order"
+msgstr "階層と並び順を調整"
+
+msgid "Administrator"
+msgstr "システム管理者"
+
+msgid "Advanced SMTP settings"
+msgstr "SMTP の詳細設定"
+
+msgid "Advanced settings and AI tools (optional)"
+msgstr "詳細設定と AI ツール（任意）"
+
+msgid "Advanced: AI assistant system prompt"
+msgstr "詳細設定：AI アシスタントのシステムプロンプト"
+
+msgid "Advanced: host, search and prompt"
+msgstr "詳細設定：ホスト・検索・プロンプト"
+
+msgid "AiELN Quick Setup & Management Center"
+msgstr "AiELN クイック設定・管理センター"
+
+msgid "AiELN system updates"
+msgstr "AiELN システム更新"
+
+msgid "Album"
+msgstr "アルバム"
+
+msgid "Album browser"
+msgstr "アルバム一覧"
+
+msgid "Album scope"
+msgstr "アルバムの範囲"
+
+msgid "Albums"
+msgstr "アルバム"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "All members"
+msgstr "全メンバー"
+
+msgid "All settings, accounts and backups"
+msgstr "すべての設定・アカウント・バックアップ"
+
+msgid "An error occurred while fetching messages. Please try again."
+msgstr "メッセージの取得中にエラーが発生しました。もう一度お試しください。"
+
+msgid "Analyse experiment"
+msgstr "実験を解析"
+
+msgid "Analyse the ELN experiment I have open: point out missing experimental details and potential issues, and suggest next steps."
+msgstr "いま開いている ELN の実験内容を解析し、補足すべき実験の詳細や注意点を指摘して、次のステップを提案してください。"
+
+msgid "Analysis settings saved: @mode / @model."
+msgstr "解析設定を保存しました：@mode / @model。"
+
+msgid "Analyze current experiment and suggest improvements"
+msgstr "開いている実験内容を解析して改善点や次のステップを提案"
+
+msgid "App password"
+msgstr "アプリパスワード"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Ask AI"
+msgstr "AI に質問"
+
+msgid "Ask a question or describe what you need for your lab records..."
+msgstr "質問や実験記録についての要望を入力してください..."
+
+msgid "Ask the AI to explain or analyse the selection"
+msgstr "選択した内容を AI に解説・解析してもらいます"
+
+msgid "Ask the AI to polish or translate this record"
+msgstr "この実験記録を AI に推敲または翻訳してもらいます"
+
+msgid "Ask the AI to summarise the selected content"
+msgstr "選択した実験内容を AI に要約してもらいます"
+
+msgid "Asset and supply categories"
+msgstr "資産・消耗品の分類"
+
+msgid "Asset search"
+msgstr "資産検索"
+
+msgid "Assets"
+msgstr "資産"
+
+msgid "Assets & supplies"
+msgstr "資産・消耗品"
+
+msgid "Assets & supplies: manage"
+msgstr "資産・消耗品：管理"
+
+msgid "Assets & supplies: view only"
+msgstr "資産・消耗品：閲覧のみ"
+
+msgid "Author"
+msgstr "作成者"
+
+msgid "Author, publishing status, revisions and AI writing help. Skip this for ordinary posts."
+msgstr "作成者、公開状態、改訂履歴、AI による文章支援。通常の投稿では省略できます。"
+
+msgid "Automatically include current ELN page/editor content as context"
+msgstr "開いている ELN ページ／エディターの内容を自動的に文脈として連携"
+
+msgid "Avatar"
+msgstr "アバター"
+
+msgid "Back up and choose updates"
+msgstr "バックアップして更新を選択"
+
+msgid "Back up database"
+msgstr "データベースをバックアップ"
+
+msgid "Back up the database regularly; restore it or move to a new server when needed."
+msgstr "データベースを定期的にバックアップし、必要に応じて復元や新サーバーへの移行を行います。"
+
+msgid "Backing up the database and code; you can choose updates when it finishes…"
+msgstr "データベースとコードをバックアップしています。完了後に更新を選択できます…"
+
+msgid "Backup & restore"
+msgstr "バックアップと復元"
+
+msgid "Backup complete: @file (@size MB) <a href=\"@url\">Download backup</a>"
+msgstr "バックアップ完了：@file（@size MB） <a href=\"@url\">バックアップをダウンロード</a>"
+
+msgid "Backup failed: @out"
+msgstr "バックアップに失敗しました：@out"
+
+msgid "Backup files"
+msgstr "バックアップファイル"
+
+msgid "Basic details"
+msgstr "基本情報"
+
+msgid "Before installing, run “Back up and choose updates” on the System updates page. Backups older than two hours must be redone."
+msgstr "インストールの前に「システム更新」で「バックアップして更新を選択」を実行してください。2 時間以上前のバックアップは作り直す必要があります。"
+
+msgid "Better statistics and plots (recommended)"
+msgstr "統計と作図の品質が高い（推奨）"
+
+msgid "Blocked"
+msgstr "停止中"
+
+msgid "Bookmark"
+msgstr "ブックマーク"
+
+msgid "Bookmark added to @folder."
+msgstr "「@folder」にブックマークを追加しました。"
+
+msgid "Bookmark added."
+msgstr "ブックマークに追加しました。"
+
+msgid "Bookmark moved."
+msgstr "ブックマークを移動しました。"
+
+msgid "Bookmark removed"
+msgstr "ブックマークを解除しました"
+
+msgid "Bookmark removed."
+msgstr "ブックマークを解除しました。"
+
+msgid "Bookmarked to @folder"
+msgstr "「@folder」にブックマークしました"
+
+msgid "Browse notebooks"
+msgstr "実験ノートを見る"
+
+msgid "CRISPR gene-editing project"
+msgstr "CRISPR ゲノム編集プロジェクト"
+
+msgid "CSV sandbox analysis"
+msgstr "CSV サンドボックス解析"
+
+msgid "CSV sandbox analysis and chart complete!"
+msgstr "CSV サンドボックスでの統計解析とグラフ作成が完了しました！"
+
+msgid "Calendar"
+msgstr "カレンダー"
+
+msgid "Call the cloud model with the endpoint and key entered"
+msgstr "入力したエンドポイントとキーでクラウドモデルを呼び出します"
+
+msgid "Calling agents.."
+msgstr "検索・処理中…"
+
+msgid "Can only search and view records"
+msgstr "記録の検索と閲覧のみ可能"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Card view"
+msgstr "カード表示"
+
+msgid "Categories"
+msgstr "カテゴリ"
+
+msgid "Category"
+msgstr "カテゴリ"
+
+msgid "Chat and notebook search"
+msgstr "チャットと実験ノート検索"
+
+msgid "Chat model"
+msgstr "チャットモデル"
+
+msgid "Chat settings saved: @provider / @model."
+msgstr "チャット設定を保存しました：@provider / @model。"
+
+msgid "Check complete: version information retrieved for @count item(s). See the results below."
+msgstr "確認完了：@count 件の項目のバージョン情報を取得しました。下の結果をご覧ください。"
+
+msgid "Check for updates"
+msgstr "アップデートを確認"
+
+msgid "Check for updates and version info"
+msgstr "アップデートとバージョン情報の確認"
+
+msgid "Check versions and updates"
+msgstr "バージョンと更新を確認"
+
+msgid "Checking for system updates"
+msgstr "システム更新を確認中"
+
+msgid "Checks for new versions of core, modules and themes; checking does not install anything."
+msgstr "コア・モジュール・テーマの新しいバージョンを確認します。確認だけではインストールされません。"
+
+msgid "Choose a CSV or TSV file first"
+msgstr "先に CSV または TSV ファイルを選択してください"
+
+msgid "Choose a backup file"
+msgstr "バックアップファイルを選択"
+
+msgid "Choose the models used for questions and notebook search."
+msgstr "質問応答と実験ノート検索に使うモデルを設定します。"
+
+msgid "Choose the notebooks this member can join; also tick Project Leader to let them manage a notebook. Access to a parent notebook applies to its sub-notebooks."
+msgstr "参加できる実験ノートを選択します。管理も任せる場合はプロジェクトリーダーにもチェックを入れてください。親ノートの権限は子ノートにも適用されます。"
+
+msgid "Clear History"
+msgstr "会話履歴をクリア"
+
+msgid "Clear quoted selection"
+msgstr "引用テキストをクリア"
+
+msgid "Clear search"
+msgstr "検索をクリア"
+
+msgid "Click the ☆ button on any page to bookmark it."
+msgstr "任意のページの「☆」ボタンを押すとブックマークできます。"
+
+msgid "Click to start voice input"
+msgstr "クリックして音声入力を開始"
+
+msgid "Click to start voice input (@lang)"
+msgstr "クリックして音声入力を開始（@lang）"
+
+msgid "Click to toggle"
+msgstr "クリックして開閉"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Cloud model"
+msgstr "クラウドモデル"
+
+msgid "Cloud model (remote)"
+msgstr "クラウドモデル（リモート）"
+
+msgid "Cloud service"
+msgstr "クラウドサービス"
+
+msgid "Code and file backup complete."
+msgstr "コードとファイルのバックアップが完了しました。"
+
+msgid "Collection"
+msgstr "コレクション"
+
+msgid "Complete the database backup first; the update has not started."
+msgstr "先にデータベースのバックアップを完了してください。更新は開始されていません。"
+
+msgid "Configuration exported: @file <a href=\"@url\">Download configuration</a>"
+msgstr "設定をエクスポートしました：@file <a href=\"@url\">設定をダウンロード</a>"
+
+msgid "Configure chat search and data analysis separately."
+msgstr "チャット検索とデータ解析を個別に設定します。"
+
+msgid "Contact"
+msgstr "連絡先"
+
+msgid "Contact Us"
+msgstr "お問い合わせ"
+
+msgid "Contact email"
+msgstr "連絡先メール"
+
+msgid "Contacting agents.."
+msgstr "きらりに接続中…"
+
+msgid "Contacting agents..."
+msgstr "きらりに接続中…"
+
+msgid "Content editor"
+msgstr "コンテンツ編集者"
+
+msgid "Converting the chart and inserting it into the editor..."
+msgstr "グラフを変換してエディターに挿入しています..."
+
+msgid "Could not be confirmed; please check again"
+msgstr "確認できませんでした。もう一度確認してください"
+
+msgid "Could not connect to the local science sandbox service (@url): @err"
+msgstr "ローカルの科学サンドボックスサービス (@url) に接続できません：@err"
+
+msgid "Could not create the private backup directory; the update has not started."
+msgstr "非公開バックアップ用ディレクトリを作成できませんでした。更新は開始されていません。"
+
+msgid "Create & manage notebooks and records"
+msgstr "実験ノートと記録の作成・管理"
+
+msgid "Create Forum Post"
+msgstr "実験記録を作成"
+
+msgid "Create an album and upload photos"
+msgstr "アルバムを作成して写真をアップロード"
+
+msgid "Create an app password"
+msgstr "アプリパスワードを作成"
+
+msgid "Create backup"
+msgstr "バックアップを作成"
+
+msgid "Create event"
+msgstr "イベントを作成"
+
+msgid "Create member"
+msgstr "メンバーを作成"
+
+msgid "Create notebook"
+msgstr "実験ノートを作成"
+
+msgid "Create notebooks, write lab records, or manage existing content."
+msgstr "実験ノートの作成、実験記録の作成、既存コンテンツの管理を行います。"
+
+msgid "Create the first note"
+msgstr "最初の記録を作成"
+
+msgid "Create users with the right permissions"
+msgstr "ユーザーを作成して権限を設定"
+
+msgid "Created"
+msgstr "作成日時"
+
+msgid "Creating pre-update backup"
+msgstr "更新前バックアップを作成中"
+
+msgid "Creativity (temperature)"
+msgstr "創造性 (Temperature)"
+
+msgid "Custodian"
+msgstr "保管担当者"
+
+msgid "Custom (OpenAI-compatible)"
+msgstr "カスタム（OpenAI 互換）"
+
+msgid "Custom image width in pixels"
+msgstr "画像の幅をピクセル単位で指定"
+
+msgid "Data analysis (CSV)"
+msgstr "データ解析 (CSV)"
+
+msgid "Database and code backups are complete. Choose the packages to update."
+msgstr "データベースとコードのバックアップが完了しました。更新するパッケージを選択してください。"
+
+msgid "Database backup complete."
+msgstr "データベースのバックアップが完了しました。"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Delete / Cancel"
+msgstr "アカウントの削除・停止"
+
+msgid "Delete / cancel account"
+msgstr "アカウントの削除・停止"
+
+msgid "Delete Folder"
+msgstr "フォルダを削除"
+
+msgid "Delete album"
+msgstr "アルバムを削除"
+
+msgid "Delete album: @title"
+msgstr "アルバムを削除：@title"
+
+msgid "Delete reply"
+msgstr "返信を削除"
+
+msgid "Delete this folder? Bookmarks will be moved to Uncategorized."
+msgstr "このフォルダを削除しますか？中のブックマークは「未分類」に移動されます。"
+
+msgid "Describe the analysis (e.g. compare two groups with a t-test and draw a box plot; leave blank for automatic analysis)"
+msgstr "解析内容を入力（例：2 群を t 検定で比較し箱ひげ図を作成。空欄なら自動解析）"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "Dictate the title (needs browser support and microphone permission)"
+msgstr "タイトルを音声入力（ブラウザの対応とマイクの許可が必要）"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "Download PDF"
+msgstr "PDF をダウンロード"
+
+msgid "Downloading image..."
+msgstr "画像をダウンロード中…"
+
+msgid "Draft"
+msgstr "下書き"
+
+msgid "Drag bookmarks here or bookmark pages to add them."
+msgstr "ブックマークをここにドラッグするか、各ページでブックマークして追加します。"
+
+msgid "Drag to move window (double-click to maximize)"
+msgstr "ドラッグで移動（ダブルクリックで最大化）"
+
+msgid "ELN Content Interaction"
+msgstr "ELN コンテンツ連携"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Edit Folder"
+msgstr "フォルダを編集"
+
+msgid "Edit album"
+msgstr "アルバムを編集"
+
+msgid "Edit album: @title"
+msgstr "アルバムを編集：@title"
+
+msgid "Edit reply"
+msgstr "返信を編集"
+
+msgid "Email notifications"
+msgstr "メール通知"
+
+msgid "Email on private messages / post shares"
+msgstr "メッセージ・投稿共有時にメールを送信"
+
+msgid "Email settings saved (@state)."
+msgstr "メール設定を保存しました（@state）。"
+
+msgid "Enable sending email"
+msgstr "メール送信を有効にする"
+
+msgid "Enable sending, fill in the account and app password, and save the settings first."
+msgstr "先にメール送信を有効にし、アカウントとアプリパスワードを入力して設定を保存してください。"
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Encryption"
+msgstr "暗号化方式"
+
+msgid "Enter a name for the new notebook."
+msgstr "新しい実験ノートの名前を入力してください。"
+
+msgid "Enter a test recipient email first."
+msgstr "先にテストメールの宛先を入力してください。"
+
+msgid "Enter a username, an email address and an initial password."
+msgstr "ログイン ID、メールアドレス、初期パスワードを入力してください。"
+
+msgid "Enter folder name"
+msgstr "フォルダ名を入力"
+
+msgid "Enter it below and test"
+msgstr "下に入力してテスト"
+
+msgid "Error adding bookmark"
+msgstr "ブックマークの追加に失敗しました"
+
+msgid "Error removing bookmark"
+msgstr "ブックマークの解除に失敗しました"
+
+msgid "Error saving folder"
+msgstr "フォルダの保存に失敗しました"
+
+msgid "Every item with version data is up to date."
+msgstr "バージョン情報を取得できた項目はすべて最新です。"
+
+msgid "Everyone"
+msgstr "全員"
+
+msgid "Explain / analyse"
+msgstr "解説・解析"
+
+msgid "Explain and analyse the following selected ELN experiment content or data in detail:"
+msgstr "選択した以下の ELN の実験内容またはデータを詳しく解説・解析してください："
+
+msgid "Export system configuration"
+msgstr "システム設定をエクスポート"
+
+msgid "Failed to download image: @err"
+msgstr "画像のダウンロードに失敗しました：@err"
+
+msgid "Fetching version information; results will appear when done…"
+msgstr "バージョン情報を取得しています。完了すると結果が表示されます…"
+
+msgid "File"
+msgstr "ファイル"
+
+msgid "File Already Exists"
+msgstr "同名のファイルが既に存在します"
+
+msgid "File too large: @name (Max @max MB)"
+msgstr "ファイルサイズが大きすぎます：@name（上限 @max MB）"
+
+msgid "File type not allowed: .@ext"
+msgstr "許可されていないファイル形式です：.@ext"
+
+msgid "File uploaded to @url"
+msgstr "ファイルを @url にアップロードしました"
+
+msgid "File uploaded: @name"
+msgstr "ファイルをアップロードしました：@name"
+
+msgid "Fills in the endpoint and model automatically"
+msgstr "エンドポイントとモデルを自動入力します"
+
+msgid "Filter by name"
+msgstr "名前で絞り込み"
+
+msgid "Filter notes…"
+msgstr "記録を絞り込み…"
+
+msgid "Filter, publish, edit, delete"
+msgstr "絞り込み・公開・編集・削除"
+
+msgid "Folder Name"
+msgstr "フォルダ名"
+
+msgid "Folder created."
+msgstr "フォルダを作成しました。"
+
+msgid "Folder deleted."
+msgstr "フォルダを削除しました。"
+
+msgid "Folder renamed."
+msgstr "フォルダ名を変更しました。"
+
+msgid "Forum"
+msgstr "実験ノート"
+
+msgid "Forum post"
+msgstr "実験記録"
+
+msgid "Full database & configuration snapshot"
+msgstr "データベースと設定の完全スナップショット"
+
+msgid "Full name"
+msgstr "氏名"
+
+msgid "Full update report"
+msgstr "アップデートの詳細レポート"
+
+msgid "Generated Python script"
+msgstr "生成された Python スクリプト"
+
+msgid "Generating the analysis script and starting the isolated local Docker sandbox (Pandas / SciPy / Plotly)..."
+msgstr "解析スクリプトを生成し、隔離されたローカル Docker サンドボックス（Pandas / SciPy / Plotly）を起動しています..."
+
+msgid "Gmail account"
+msgstr "Gmail アカウント"
+
+msgid "Google Account → Security"
+msgstr "Google アカウント → セキュリティ"
+
+msgid "Guide RNA design and transfection efficiency"
+msgstr "ガイド RNA 設計とトランスフェクション効率"
+
+msgid "Height scales proportionally"
+msgstr "高さは縦横比を保って自動調整されます"
+
+msgid "Hi! I’m Stella"
+msgstr "こんにちは！きらりです"
+
+msgid "Hold Ctrl / ⌘ to select several"
+msgstr "Ctrl / ⌘ を押しながら複数選択"
+
+msgid "Home"
+msgstr "ホーム"
+
+msgid "How do I get a Gmail app password?"
+msgstr "Gmail のアプリパスワードの取得方法"
+
+msgid "Hybrid routing: code generated remotely, run in the offline local Docker sandbox"
+msgstr "ハイブリッド構成：コードはリモートで生成し、オフラインのローカル Docker サンドボックスで実行"
+
+msgid "I understand the current data will be overwritten"
+msgstr "現在のデータが上書きされることを理解しました"
+
+msgid "Image size"
+msgstr "画像サイズ"
+
+msgid "In cloud mode only column names and types are sent; raw data stay on this machine. Code runs in a container with no network, and the local model is used if the cloud connection fails."
+msgstr "クラウドモードでは列名と型のみを送信し、生データはこのマシンに残ります。コードはネットワークのないコンテナで実行され、クラウド接続に失敗した場合はローカルモデルを使用します。"
+
+msgid "Initial password"
+msgstr "初期パスワード"
+
+msgid "Insert into editor"
+msgstr "エディターに挿入"
+
+msgid "Insert the latest AI response into the ELN editor"
+msgstr "最新の AI 回答を ELN エディターに挿入"
+
+msgid "Installation and backups"
+msgstr "インストール手順とバックアップ"
+
+msgid "Installed version"
+msgstr "現在のバージョン"
+
+msgid "Institution / department"
+msgstr "所属機関・部署"
+
+msgid "Isolated local Docker science sandbox (Pandas · SciPy · Plotly)"
+msgstr "隔離されたローカル Docker 科学サンドボックス（Pandas · SciPy · Plotly）"
+
+msgid "Item"
+msgstr "項目"
+
+msgid "Items that need attention"
+msgstr "対応が必要な項目"
+
+msgid "I’m your AiELN little alien lab assistant! Drag this window anywhere, select experiment text on the page to ask me about it, or insert my replies straight into the editor."
+msgstr "AiELN の小さな宇宙人ラボアシスタントです！このウィンドウは自由にドラッグできます。ページ上の実験テキストを選択して質問したり、回答をそのままエディターに挿入したりできます。"
+
+msgid "Keep both (add number)"
+msgstr "両方残す（連番を付ける）"
+
+msgid "Keywords (Optional)"
+msgstr "キーワード（任意）"
+
+msgid "LINK INCLUDED"
+msgstr "リンク添付"
+
+msgid "Lab Gmail notification server"
+msgstr "ラボの Gmail 通知サーバー"
+
+msgid "Lab Member"
+msgstr "ラボメンバー"
+
+msgid "Lab details shown on the home page and given to the AI assistant as background."
+msgstr "ホームページに表示され、AI アシスタントの背景情報にもなるラボ情報です。"
+
+msgid "Lab info"
+msgstr "ラボ情報"
+
+msgid "Lab information saved."
+msgstr "ラボ情報を保存しました。"
+
+msgid "Lab introduction"
+msgstr "ラボ紹介"
+
+msgid "Lab members"
+msgstr "ラボメンバー"
+
+msgid "Lab name"
+msgstr "ラボ名"
+
+msgid "Lab notebooks"
+msgstr "実験ノート"
+
+msgid "Lab notes"
+msgstr "実験記録"
+
+msgid "Lab notes & sources"
+msgstr "実験記録と資料"
+
+msgid "Language: @lang"
+msgstr "言語：@lang"
+
+msgid "Large"
+msgstr "大"
+
+msgid "Last backup @d"
+msgstr "前回のバックアップ @d"
+
+msgid "Last checked: @time"
+msgstr "前回の確認：@time"
+
+msgid "Last updated"
+msgstr "最終更新"
+
+msgid "Link"
+msgstr "リンク"
+
+msgid "Link this page"
+msgstr "このページを連携"
+
+msgid "List view"
+msgstr "リスト表示"
+
+msgid "Loading Transformers.js..."
+msgstr "Transformers.js を読み込み中…"
+
+msgid "Local model"
+msgstr "ローカルモデル"
+
+msgid "Local model (offline)"
+msgstr "ローカルモデル（オフライン）"
+
+msgid "Local sandbox analysis report"
+msgstr "ローカルサンドボックス解析レポート"
+
+msgid "Location"
+msgstr "保管場所"
+
+msgid "Log out"
+msgstr "ログアウト"
+
+msgid "Manage all content"
+msgstr "すべてのコンテンツを管理"
+
+msgid "Manage notebook members and posts"
+msgstr "実験ノートのメンバーと投稿を管理"
+
+msgid "Maximize / Restore window"
+msgstr "ウィンドウの最大化／元に戻す"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Member"
+msgstr "メンバー"
+
+msgid "Member “@name” created. Roles: @roles @nb"
+msgstr "メンバー「@name」を作成しました。ロール：@roles @nb"
+
+msgid "Members"
+msgstr "メンバー"
+
+msgid "Members & permissions"
+msgstr "メンバーと権限"
+
+msgid "Messages"
+msgstr "メッセージ"
+
+msgid "Microphone access denied: !err"
+msgstr "マイクへのアクセスが拒否されました：!err"
+
+msgid "Mine"
+msgstr "マイアルバム"
+
+msgid "Ming Wang"
+msgstr "山田 花子"
+
+msgid "Minimize chat"
+msgstr "チャットを最小化"
+
+msgid "Model"
+msgstr "モデル"
+
+msgid "Model name"
+msgstr "モデル名"
+
+msgid "More options"
+msgstr "その他のオプション"
+
+msgid "Move to a new server (command reference)"
+msgstr "別サーバーへの移行（コマンド例）"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Name A–Z"
+msgstr "名前 A–Z"
+
+msgid "Name Z–A"
+msgstr "名前 Z–A"
+
+msgid "Name it AiELN to get a 16-character password"
+msgstr "名前を AiELN にして 16 文字のパスワードを取得"
+
+msgid "Never connects out; suited to confidential projects"
+msgstr "外部に接続しないため機密プロジェクト向け"
+
+msgid "New"
+msgstr "新規"
+
+msgid "New Folder"
+msgstr "新しいフォルダ"
+
+msgid "New lab record"
+msgstr "実験記録を作成"
+
+msgid "New notebook"
+msgstr "実験ノートを作成"
+
+msgid "New post"
+msgstr "新規投稿"
+
+msgid "New server: load and start"
+msgstr "新サーバー：読み込みと起動"
+
+msgid "News"
+msgstr "ニュース"
+
+msgid "No AI reply to insert yet"
+msgstr "挿入できる AI の回答はまだありません"
+
+msgid "No activity yet"
+msgstr "まだ更新はありません"
+
+msgid "No albums yet"
+msgstr "アルバムはまだありません"
+
+msgid "No assets yet"
+msgstr "資産はまだありません"
+
+msgid "No backup yet"
+msgstr "まだバックアップがありません"
+
+msgid "No backups yet; click “Back up database” first."
+msgstr "バックアップはまだありません。まず「データベースをバックアップ」を押してください。"
+
+msgid "No cover yet"
+msgstr "カバー画像なし"
+
+msgid "No database backup is available yet."
+msgstr "利用できるデータベースのバックアップはまだありません。"
+
+msgid "No editor is open on this page; the AI reply was copied to the clipboard"
+msgstr "このページにはエディターが開いていないため、AI の回答をクリップボードにコピーしました"
+
+msgid "No lab notes in this notebook yet."
+msgstr "この実験ノートにはまだ実験記録がありません。"
+
+msgid "No lab records yet"
+msgstr "実験記録はまだありません"
+
+msgid "No longer supported"
+msgstr "サポート終了"
+
+msgid "No matching albums"
+msgstr "該当するアルバムはありません"
+
+msgid "No matching records"
+msgstr "該当する記録はありません"
+
+msgid "No members yet"
+msgstr "メンバーはまだいません"
+
+msgid "No notebooks match the filter."
+msgstr "条件に一致する実験ノートはありません。"
+
+msgid "No other lab members currently have access to this @type."
+msgstr "現在この @type の閲覧権限を持つ他のラボメンバーはいません。"
+
+msgid "No photos yet"
+msgstr "写真はまだありません"
+
+msgid "No raw data left this machine: the data were read and processed only inside the offline local Docker container (--network=none). Click “📥 Insert into editor” above to add the statistics, chart and code to your ELN note."
+msgstr "生データはこのマシンの外に送信されていません。データはオフラインのローカル Docker コンテナ（--network=none）内でのみ読み込み・処理されました。上の「📥 エディターに挿入」を押すと、統計結果・グラフ・コードを ELN ノートに追加できます。"
+
+msgid "No speech detected"
+msgstr "音声が検出されませんでした"
+
+msgid "No supplies yet"
+msgstr "消耗品はまだありません"
+
+msgid "No update data yet. Click “Check for updates”."
+msgstr "更新情報がまだありません。「アップデートを確認」を押してください。"
+
+msgid "Not checked yet"
+msgstr "まだ確認していません"
+
+msgid "Not enabled"
+msgstr "無効"
+
+msgid "Not set"
+msgstr "未設定"
+
+msgid "Note (Optional)"
+msgstr "メッセージ（任意）"
+
+msgid "Note (optional)"
+msgstr "メモ（任意）"
+
+msgid "Notebook access"
+msgstr "実験ノートの権限"
+
+msgid "Notebook access (optional)"
+msgstr "実験ノートへのアクセス（任意）"
+
+msgid "Notebook access saved."
+msgstr "実験ノートの権限を保存しました。"
+
+msgid "Notebook filters"
+msgstr "実験ノートの絞り込み"
+
+msgid "Notebook structure"
+msgstr "実験ノートの構成"
+
+msgid "Notebook “@name” created."
+msgstr "実験ノート「@name」を作成しました。"
+
+msgid "Notebooks"
+msgstr "実験ノート"
+
+msgid "Notebooks & content"
+msgstr "実験ノートとコンテンツ"
+
+msgid "Notebooks are not set up yet."
+msgstr "実験ノートはまだ設定されていません。"
+
+msgid "Notebooks available"
+msgstr "参加できる実験ノート"
+
+msgid "Official Drupal update guide"
+msgstr "Drupal 公式のアップデート手順"
+
+msgid "Old server: export"
+msgstr "旧サーバー：エクスポート"
+
+msgid "Ollama host"
+msgstr "Ollama ホスト"
+
+msgid "Online Help"
+msgstr "ヘルプ"
+
+msgid "Only me"
+msgstr "自分のみ"
+
+msgid "Open AI Assistant"
+msgstr "AI アシスタント「きらり」を開く"
+
+msgid "Open album: @title"
+msgstr "アルバムを開く：@title"
+
+msgid "Open notebook"
+msgstr "実験ノートを開く"
+
+msgid "Open the Stella AI assistant"
+msgstr "AI アシスタント「きらり」を開く"
+
+msgid "Open the management center"
+msgstr "管理センターを開く"
+
+msgid "Open this lab post"
+msgstr "この実験記録を開く"
+
+msgid "Operations"
+msgstr "操作"
+
+msgid "Optional reply subject"
+msgstr "返信の件名（任意）"
+
+msgid "Original"
+msgstr "元のサイズ"
+
+msgid "Our lab uses AiELN, an AI-first electronic lab notebook that combines large language models (LLMs) with retrieval-augmented search to manage experimental data, project notebooks and literature in one place."
+msgstr "当ラボでは、大規模言語モデル (LLM) と検索拡張生成 (RAG) を組み合わせた AI ファーストの電子実験ノート AiELN を使い、実験データ・プロジェクト別の実験ノート・文献を一元管理しています。"
+
+msgid "PI"
+msgstr "PI"
+
+msgid "Page"
+msgstr "ページ"
+
+msgid "Page linking is off"
+msgstr "ページ連携をオフにしました"
+
+msgid "Parent category"
+msgstr "親カテゴリ"
+
+msgid "Paste a Gemini / OpenAI / Groq API key"
+msgstr "Gemini / OpenAI / Groq の API キーを貼り付けてください"
+
+msgid "Permissions"
+msgstr "権限設定"
+
+msgid "Photo Gallery"
+msgstr "フォトギャラリー"
+
+msgid "Pinned"
+msgstr "固定"
+
+msgid "Please select at least one recipient."
+msgstr "送信先を少なくとも 1 名選択してください。"
+
+msgid "Please select at least one user to send this link to."
+msgstr "共有先のメンバーを 1 名以上選択してください。"
+
+msgid "Polish / translate"
+msgstr "推敲・翻訳"
+
+msgid "Polish the following ELN record text into professional academic writing, and suggest a translation where helpful:"
+msgstr "以下の ELN 実験記録の文章を学術的な表現に推敲し、必要に応じて翻訳案も示してください："
+
+msgid "Port"
+msgstr "ポート"
+
+msgid "Post"
+msgstr "実験記録"
+
+msgid "Post reply"
+msgstr "返信を投稿"
+
+msgid "Postdoctoral researcher"
+msgstr "博士研究員"
+
+msgid "Pre-update backups"
+msgstr "更新前バックアップ"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Preview reply"
+msgstr "返信をプレビュー"
+
+msgid "Principal investigator (PI)"
+msgstr "研究責任者 (PI)"
+
+msgid "Print"
+msgstr "印刷"
+
+msgid "Project Leader"
+msgstr "プロジェクトリーダー"
+
+msgid "Project Leader of @forum"
+msgstr "@forum のプロジェクトリーダー"
+
+msgid "Provider"
+msgstr "プロバイダー"
+
+msgid "Publish"
+msgstr "公開"
+
+msgid "Publish announcements, events and albums"
+msgstr "お知らせ・イベント・アルバムを公開"
+
+msgid "Published"
+msgstr "公開済み"
+
+msgid "Python sandbox execution failed: @err"
+msgstr "Python サンドボックスの実行に失敗しました：@err"
+
+msgid "Quantity"
+msgstr "数量"
+
+msgid "Quick Setup"
+msgstr "クイック設定"
+
+msgid "Quick Setup & Management Center"
+msgstr "クイック設定・管理センター"
+
+msgid "Quote the selected text and ask the AI"
+msgstr "選択したテキストを引用して AI に質問します"
+
+msgid "Read the ELN page (or editor draft) I have open and give me a structured summary of the key points, key experimental conditions and conclusions."
+msgstr "いま開いている ELN ページ（またはエディターの下書き）を読み、要点・主要な実験条件・結論を構造化して要約してください。"
+
+msgid "Recent Posts"
+msgstr "最近の投稿"
+
+msgid "Recently active"
+msgstr "最近の更新"
+
+msgid "Recently added members"
+msgstr "最近追加されたメンバー"
+
+msgid "Recently updated"
+msgstr "最近の更新"
+
+msgid "Recipient"
+msgstr "宛先"
+
+msgid "Recipients (click to select)"
+msgstr "共有先メンバー（クリックして選択）"
+
+msgid "Recommended version"
+msgstr "推奨バージョン"
+
+msgid "Record Time"
+msgstr "実験日時"
+
+msgid "Record steps, data and charts"
+msgstr "手順・データ・グラフを記録"
+
+msgid "Release revoked"
+msgstr "リリース取り下げ"
+
+msgid "Remove Bookmark"
+msgstr "ブックマークを解除"
+
+msgid "Follow this user"
+msgstr "このメンバーをフォロー"
+
+msgid "Unfollow this user"
+msgstr "フォロー解除"
+
+msgid "Direct link (permalink) to this reply"
+msgstr "この返信への直接リンク（パーマリンク）"
+
+msgid "Session security"
+msgstr "セッション保護"
+
+msgid "Idle auto-logout timeout"
+msgstr "無操作時の自動ログアウト時間"
+
+msgid "Automatically logs out inactive accounts after the chosen idle period (with a 60-second countdown prompt)."
+msgstr "指定した時間操作がない場合、60秒前のカウントダウン確認を表示したうえで自動的にログアウトします。"
+
+msgid "@n minutes"
+msgstr "@n 分"
+
+msgid "@n minutes (recommended)"
+msgstr "@n 分（推奨デフォルト）"
+
+msgid "Inactivity auto-logout warning"
+msgstr "自動ログアウトの確認"
+
+msgid "No activity has been detected. To protect laboratory records, you will be logged out automatically in:"
+msgstr "一定時間操作が確認されていません。ラボの実験データを保護するため、まもなく自動的にログアウトします："
+
+msgid "seconds"
+msgstr "秒"
+
+msgid "Stay logged in"
+msgstr "ログイン状態を継続"
+
+msgid "Log out now"
+msgstr "今すぐログアウト"
+
+msgid "For laboratory data security, you were automatically logged out after @min minutes of inactivity. Please sign in again."
+msgstr "ラボのデータ保護のため、@min 分間操作がなかったことから自動的にログアウトしました。再度ログインしてください。"
+
+msgid "Session security"
+msgstr "セッション保護"
+
+msgid "Idle auto-logout timeout"
+msgstr "無操作時の自動ログアウト時間"
+
+msgid "Automatically logs out inactive accounts after the chosen idle period (with a 60-second countdown prompt)."
+msgstr "指定した時間操作がない場合、60秒前のカウントダウン確認を表示したうえで自動的にログアウトします。"
+
+msgid "@n minutes"
+msgstr "@n 分"
+
+msgid "@n minutes (recommended)"
+msgstr "@n 分（推奨デフォルト）"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Inactivity auto-logout warning"
+msgstr "自動ログアウトの確認"
+
+msgid "No activity has been detected. To protect laboratory records, you will be logged out automatically in:"
+msgstr "一定時間操作が確認されていません。ラボの実験データを保護するため、まもなく自動的にログアウトします："
+
+msgid "seconds"
+msgstr "秒"
+
+msgid "Stay logged in"
+msgstr "ログイン状態を継続"
+
+msgid "Log out now"
+msgstr "今すぐログアウト"
+
+msgid "For laboratory data security, you were automatically logged out after @min minutes of inactivity. Please sign in again."
+msgstr "ラボのデータ保護のため、@min 分間操作がなかったことから自動的にログアウトしました。再度ログインしてください。"
+
+msgid "Remove bookmark"
+msgstr "ブックマークを解除"
+
+msgid "Conversations"
+msgstr "スレッド一覧"
+
+msgid "New Message"
+msgstr "新規メッセージ"
+
+msgid "Clear history"
+msgstr "履歴を消去"
+
+msgid "Delete thread"
+msgstr "スレッドを削除"
+
+msgid "Participants"
+msgstr "参加メンバー"
+
+msgid "You"
+msgstr "あなた"
+
+msgid "Saved note (@me)"
+msgstr "自分用のメモ (@me)"
+
+msgid "You cannot send a reply because there are no other active members in this conversation."
+msgstr "このスレッドには他に有効なメンバーがいないため、返信を送信できません。"
+
+msgid "Send message"
+msgstr "メッセージを送信"
+
+msgid "@count selected"
+msgstr "@count 名選択中"
+
+msgid "Private Messages"
+msgstr "メッセージ"
+
+msgid "Create Private Message"
+msgstr "新規メッセージを作成"
+
+msgid "New chat"
+msgstr "新しい会話"
+
+msgid "Chat history"
+msgstr "会話履歴"
+
+msgid "New conversation"
+msgstr "新しい会話"
+
+msgid "Current"
+msgstr "現在"
+
+msgid "No saved conversations yet."
+msgstr "保存された会話はまだありません。"
+
+msgid "messages"
+msgstr "件のメッセージ"
+
+msgid "Delete conversation"
+msgstr "この会話を削除"
+
+msgid "Unable to load chat history."
+msgstr "会話履歴を読み込めませんでした。"
+
+msgid "Started a new conversation"
+msgstr "新しい会話を開始しました"
+
+msgid "Could not start a new conversation"
+msgstr "新しい会話を開始できませんでした"
+
+msgid "Could not open that conversation"
+msgstr "その会話を開けませんでした"
+
+msgid "Conversation deleted"
+msgstr "会話を削除しました"
+
+msgid "Could not delete conversation"
+msgstr "会話を削除できませんでした"
+
+msgid "Organize saved experiment records and notebooks into folders"
+msgstr "保存した実験記録や実験ノートをフォルダごとに整理できます"
+
+msgid "Drag bookmarks here or click the bookmark icon on any experiment record to add it."
+msgstr "ここにブックマークをドラッグするか、実験記録ページのブックマークボタンを押して追加してください。"
+
+msgid "You have no bookmarks yet."
+msgstr "ブックマークはまだありません。"
+
+msgid "Click the circular bookmark icon on any experiment record or notebook to save it here."
+msgstr "実験記録や実験ノート右上の丸いブックマークボタンを押すとここに保存されます。"
+
+msgid "Record"
+msgstr "実験記録"
+
+msgid "Session security"
+msgstr "セッション保護"
+
+msgid "Idle auto-logout timeout"
+msgstr "無操作時の自動ログアウト時間"
+
+msgid "Automatically logs out inactive accounts after the chosen idle period (with a 60-second countdown prompt)."
+msgstr "指定した時間操作がない場合、60秒前のカウントダウン確認を表示したうえで自動的にログアウトします。"
+
+msgid "@n minutes"
+msgstr "@n 分"
+
+msgid "@n minutes (recommended)"
+msgstr "@n 分（推奨デフォルト）"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "Inactivity auto-logout warning"
+msgstr "自動ログアウトの確認"
+
+msgid "No activity has been detected. To protect laboratory records, you will be logged out automatically in:"
+msgstr "一定時間操作が確認されていません。ラボの実験データを保護するため、まもなく自動的にログアウトします："
+
+msgid "seconds"
+msgstr "秒"
+
+msgid "Stay logged in"
+msgstr "ログイン状態を継続"
+
+msgid "Log out now"
+msgstr "今すぐログアウト"
+
+msgid "For laboratory data security, you were automatically logged out after @min minutes of inactivity. Please sign in again."
+msgstr "ラボのデータ保護のため、@min 分間操作がなかったことから自動的にログアウトしました。再度ログインしてください。"
+
+msgid "Remove from bookmarks"
+msgstr "ブックマークから削除"
+
+msgid "Rename Folder"
+msgstr "フォルダ名を変更"
+
+msgid "Replace existing file"
+msgstr "既存のファイルを置き換える"
+
+msgid "Reply"
+msgstr "返信"
+
+msgid "Reply to comment"
+msgstr "このコメントに返信"
+
+msgid "Reply to post"
+msgstr "投稿に返信"
+
+msgid "Replying to"
+msgstr "返信先："
+
+msgid "Reproducible Python analysis script (Pandas / SciPy / Plotly)"
+msgstr "再現可能な Python 解析スクリプト（Pandas / SciPy / Plotly）"
+
+msgid "Research"
+msgstr "研究紹介"
+
+msgid "Research focus and introduction"
+msgstr "研究テーマと紹介"
+
+msgid "Reset Window Position"
+msgstr "ウィンドウ位置をリセット"
+
+msgid "Resources"
+msgstr "リソース"
+
+msgid "Restore database"
+msgstr "データベースを復元"
+
+msgid "Restore failed: @out"
+msgstr "復元に失敗しました：@out"
+
+msgid "Retry last instruction"
+msgstr "直前の指示を再試行"
+
+msgid "Roles"
+msgstr "ロール"
+
+msgid "Roles (select any)"
+msgstr "ロール（複数選択可）"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "Run appropriate descriptive statistics and statistical tests on this CSV of experimental data (e.g. t-test / ANOVA / correlation or linear regression), and draw one clear, publication-quality Plotly trend or comparison chart on a white background."
+msgstr "この CSV 実験データに対して適切な記述統計と統計検定（t 検定 / ANOVA / 相関係数・線形回帰など）を行い、白背景の論文品質の Plotly トレンド図または比較図を 1 枚作成してください。"
+
+msgid "Running..."
+msgstr "実行中..."
+
+msgid "SMTP host"
+msgstr "SMTP ホスト"
+
+msgid "Sandbox analysis error"
+msgstr "サンドボックス解析でエラーが発生しました"
+
+msgid "Sandbox analysis failed"
+msgstr "サンドボックス解析に失敗しました"
+
+msgid "Sandbox analysis finished (@ms ms); the container has been destroyed."
+msgstr "サンドボックス解析が完了しました（@ms ms）。コンテナは破棄されました。"
+
+msgid "Sandbox service:"
+msgstr "サンドボックスサービス："
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save analysis settings"
+msgstr "解析設定を保存"
+
+msgid "Save chat settings"
+msgstr "チャット設定を保存"
+
+msgid "Save how analysis code is generated and the cloud settings"
+msgstr "解析コードの生成方法とクラウド設定を保存"
+
+msgid "Save provider, model and host settings"
+msgstr "プロバイダー・モデル・ホスト設定を保存"
+
+msgid "Save reply"
+msgstr "返信を保存"
+
+msgid "Save, then click “Send test email”"
+msgstr "保存後に「テストメールを送信」を押す"
+
+msgid "Scrollable table"
+msgstr "スクロール可能な表"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Search album names"
+msgstr "アルバム名を検索"
+
+msgid "Search albums"
+msgstr "アルバムを検索"
+
+msgid "Search albums…"
+msgstr "アルバムを検索…"
+
+msgid "Search asset names"
+msgstr "資産名で検索"
+
+msgid "Search embedding model"
+msgstr "検索用埋め込みモデル"
+
+msgid "Search notebooks"
+msgstr "実験ノートを検索"
+
+msgid "Search notebooks…"
+msgstr "実験ノートを検索…"
+
+msgid "Search supply names"
+msgstr "消耗品名で検索"
+
+msgid "Search the asset list and view asset records; does not include adding, editing or deleting."
+msgstr "資産一覧の検索と資産記録の閲覧を許可します。追加・編集・削除は含みません。"
+
+msgid "Search the supply list and view supply records; does not include adding, editing or deleting."
+msgstr "消耗品一覧の検索と消耗品記録の閲覧を許可します。追加・編集・削除は含みません。"
+
+msgid "Search, add, edit and delete"
+msgstr "検索・追加・編集・削除"
+
+msgid "Security update"
+msgstr "セキュリティ更新"
+
+msgid "See all research projects"
+msgstr "すべての研究プロジェクトを表示"
+
+msgid "Select one or more recipients."
+msgstr "送信先を 1 名以上選択してください。"
+
+msgid "Selected text quoted; type your question in the AI window"
+msgstr "選択したテキストを引用しました。AI ウィンドウに質問を入力してください"
+
+msgid "Selected text:"
+msgstr "選択したテキスト："
+
+msgid "Send one sentence to the model to check that it replies"
+msgstr "モデルに一文を送り、応答を確認します"
+
+msgid "Send post shares, private messages and password resets through Gmail."
+msgstr "投稿の共有、メッセージ、パスワード再設定の通知を Gmail で送信します。"
+
+msgid "Send test email"
+msgstr "テストメールを送信"
+
+msgid "Send via Messages"
+msgstr "メッセージで送信"
+
+msgid "Sender account"
+msgstr "送信アカウント"
+
+msgid "Sender name"
+msgstr "送信者名"
+
+msgid "Sending failed. Check the account, app password and SMTP connection; see the system log for details."
+msgstr "送信に失敗しました。アカウント、アプリパスワード、SMTP 接続を確認してください。詳細はシステムログを参照してください。"
+
+msgid "Sent link and message to: @names"
+msgstr "@names にリンクとメッセージを送信しました。"
+
+msgid "Separate multiple keywords with commas."
+msgstr "複数のキーワードはカンマ（,）で区切ってください。"
+
+msgid "Serial number"
+msgstr "シリアル番号"
+
+msgid "Share"
+msgstr "共有"
+
+msgid "Share this @type (@count members)"
+msgstr "この @type を共有（対象メンバー @count 名）"
+
+msgid "Share to Lab Members"
+msgstr "ラボメンバーに共有"
+
+msgid "Show the 15 most recently active notebooks, by last activity"
+msgstr "最終更新日時の順に、最近更新された実験ノート 15 冊を表示"
+
+msgid "Show the introduction banner on the notebook home page"
+msgstr "実験ノートのトップページに紹介バナーを表示する"
+
+msgid "Site name, tagline & lab brief"
+msgstr "サイト名・キャッチフレーズ・ラボ紹介"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Small"
+msgstr "小"
+
+msgid "Sort albums"
+msgstr "アルバムの並べ替え"
+
+msgid "Speech recognition error: !err"
+msgstr "音声認識エラー：!err"
+
+msgid "Start restore"
+msgstr "復元を開始"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Stella"
+msgstr "きらり"
+
+msgid "Stella ✨ — AiELN’s little alien lab assistant (click to chat, hold to drag)"
+msgstr "きらり ✨ — AiELN の小さな宇宙人ラボアシスタント（クリックで会話、長押しでドラッグ）"
+
+msgid "Structured results"
+msgstr "構造化結果"
+
+msgid "Summarise"
+msgstr "要約"
+
+msgid "Summarise page"
+msgstr "ページを要約"
+
+msgid "Summarise the key points of the following selected ELN content:"
+msgstr "選択した以下の ELN の内容の要点をまとめてください："
+
+msgid "Summarize the current ELN note or editor content"
+msgstr "開いている ELN 記録またはエディターの内容を要約"
+
+msgid "Supplies"
+msgstr "消耗品"
+
+msgid "Supply search"
+msgstr "消耗品検索"
+
+msgid "Switch language (current: @lang)"
+msgstr "言語を切り替え（現在：@lang）"
+
+msgid "Switches"
+msgstr "有効化設定"
+
+msgid "System prompt"
+msgstr "システムプロンプト"
+
+msgid "System updates"
+msgstr "システム更新"
+
+msgid "TLS (587, recommended for Gmail)"
+msgstr "TLS（587、Gmail 推奨）"
+
+msgid "Tagline"
+msgstr "キャッチフレーズ"
+
+msgid "Test cloud connection"
+msgstr "クラウド接続テスト"
+
+msgid "Test connection"
+msgstr "接続テスト"
+
+msgid "Test the saved email settings"
+msgstr "保存したメール設定をテスト"
+
+msgid "Testing…"
+msgstr "テスト中…"
+
+msgid "Testing… the first connection can take over 30 seconds"
+msgstr "テスト中…初回接続は 30 秒以上かかることがあります"
+
+msgid "Text format and help"
+msgstr "テキスト形式とヘルプ"
+
+msgid "Text format: @format"
+msgstr "テキスト形式：@format"
+
+msgid "The AI model did not produce a valid Python analysis script. Try again or describe the columns in more detail."
+msgstr "AI モデルが有効な Python 解析スクリプトを生成できませんでした。再試行するか、列の説明を追加してください。"
+
+msgid "The AI model timed out or could not be reached while generating the analysis code (@n attempt(s)). Please try again later."
+msgstr "AI モデルによる解析コード生成がタイムアウトまたは接続失敗しました（@n 回試行）。しばらくしてから再試行してください。"
+
+msgid "The CSV file must be 5 MB or smaller"
+msgstr "CSV ファイルは 5 MB 以下にしてください"
+
+msgid "The Drupal Update module is not enabled. Ask an administrator to enable it, then check again."
+msgstr "Drupal Update モジュールが有効になっていません。管理者が有効にしてから再度確認してください。"
+
+msgid "The backup did not complete, so no updates were installed. Please back up again."
+msgstr "バックアップが完了しなかったため、更新はインストールされていません。もう一度バックアップしてください。"
+
+msgid "The chat is still processing. Are you sure you want to leave, it might still be modifying things?"
+msgstr "まだ応答を処理中です。このページを離れてもよろしいですか？"
+
+msgid "The check could not be completed. Please try again later."
+msgstr "確認を完了できませんでした。しばらくしてから再試行してください。"
+
+msgid "The check did not fully complete (@count item(s) retrieved, @failed failed). Check again or see the full report."
+msgstr "確認が完了しませんでした（取得 @count 件、失敗 @failed 件）。再確認するか、詳細レポートをご覧ください。"
+
+msgid "The code backup is incomplete; the update has not started."
+msgstr "コードのバックアップが不完全です。更新は開始されていません。"
+
+msgid "The database backup is incomplete; the update has not started."
+msgstr "データベースのバックアップが不完全です。更新は開始されていません。"
+
+msgid "The directory @path of package @package is read-only, so the update was not applied. Ask the system maintainer to fix its permissions and try again."
+msgstr "パッケージ @package のディレクトリ @path が読み取り専用のため、更新は適用されていません。システム管理担当者に権限を調整してもらってから再試行してください。"
+
+msgid "The pre-update backup failed, so installation did not start. Check the private backup directory and free disk space."
+msgstr "更新前バックアップに失敗したため、インストールは開始されていません。非公開バックアップ用ディレクトリと空き容量を確認してください。"
+
+msgid "The sandbox analysis failed: @err"
+msgstr "サンドボックス解析でエラーが発生しました：@err"
+
+msgid "The selected backup file was not found."
+msgstr "指定したバックアップファイルが見つかりません。"
+
+msgid "The username “@name” already exists; choose another."
+msgstr "ログイン ID「@name」は既に使われています。別の ID を指定してください。"
+
+msgid "The version of @count item(s) could not be confirmed; this does not mean the system is up to date."
+msgstr "@count 件の項目のバージョンを確認できませんでした。システムが最新であるとは限りません。"
+
+msgid "Tick “I understand this backup will overwrite the current database” first."
+msgstr "先に「このバックアップで現在のデータベースが上書きされることを理解しました」にチェックを入れてください。"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Title / group"
+msgstr "役職・グループ"
+
+msgid "To"
+msgstr "宛先"
+
+msgid "Transcription error: !err"
+msgstr "文字起こしエラー：!err"
+
+msgid "Turn on 2-Step Verification"
+msgstr "2 段階認証を有効にする"
+
+msgid "Unable to locate the content to share."
+msgstr "共有するコンテンツが見つかりませんでした。"
+
+msgid "Uncategorized"
+msgstr "未分類"
+
+msgid "Unknown"
+msgstr "不明"
+
+msgid "Up to date"
+msgstr "最新です"
+
+msgid "Update available"
+msgstr "新しいバージョンあり"
+
+msgid "Updated"
+msgstr "更新日時"
+
+msgid "Upload CSV for isolated Docker Python statistical test & Plotly chart"
+msgstr "CSV をアップロードして隔離 Docker 環境で統計検定と Plotly グラフを作成"
+
+msgid "Upload failed: @err"
+msgstr "アップロードに失敗しました：@err"
+
+msgid "Uploaded: @name"
+msgstr "アップロード完了：@name"
+
+msgid "User @name does not have permission to use private messages."
+msgstr "ユーザー @name にはメッセージ機能を使用する権限がありません。"
+
+msgid "User @name is not active."
+msgstr "ユーザー @name は有効ではありません。"
+
+msgid "User Guide"
+msgstr "ユーザーガイド"
+
+msgid "Username"
+msgstr "ログイン ID"
+
+msgid "Version History"
+msgstr "改訂履歴"
+
+msgid "View"
+msgstr "表示"
+
+msgid "View and download backups"
+msgstr "バックアップの表示とダウンロード"
+
+msgid "View assets"
+msgstr "資産の閲覧"
+
+msgid "View mode"
+msgstr "表示形式"
+
+msgid "View supplies"
+msgstr "消耗品の閲覧"
+
+msgid "Voice input ready (Browser Whisper)"
+msgstr "音声入力の準備完了（ブラウザ Whisper）"
+
+msgid "Voice input ready (Web Speech API)"
+msgstr "音声入力の準備完了（Web Speech API）"
+
+msgid "Voice input ready (Whisper @model)"
+msgstr "音声入力の準備完了（Whisper @model）"
+
+msgid "Web Speech API not supported"
+msgstr "Web Speech API に対応していません"
+
+msgid "Web Speech API not supported in this browser"
+msgstr "このブラウザは Web Speech API に対応していません"
+
+msgid "Web installation is enabled. Click “Back up and choose updates”, then pick core, modules or themes; the system prepares and checks a staged copy, and an administrator confirms the installation. Afterwards, apply the database updates as prompted."
+msgstr "Web からのインストールが有効です。「バックアップして更新を選択」を押してコア・モジュール・テーマを選ぶと、ステージングコピーを準備・検査したうえで管理者がインストールを確認します。完了後、案内に従ってデータベース更新を適用してください。"
+
+msgid "Web installation is not enabled. Make a backup and ask an administrator to set up the update tool."
+msgstr "Web からのインストールは無効です。バックアップを取り、管理者に更新ツールの設定を依頼してください。"
+
+msgid "Website"
+msgstr "ウェブサイト"
+
+msgid "What is sent and how the sandbox works"
+msgstr "送信されるデータとサンドボックスについて"
+
+msgid "What would you like to do?"
+msgstr "どのように処理しますか？"
+
+msgid "Which model writes the analysis code?"
+msgstr "解析コードを生成するモデルは？"
+
+msgid "Whisper server not available - click to try anyway"
+msgstr "Whisper サーバーを利用できません。クリックで試行できます"
+
+msgid "Width in px"
+msgstr "幅 (px)"
+
+msgid "Write a short message to include with this link..."
+msgstr "リンクに添えるひとことメッセージを入力…"
+
+msgid "Write notes, use the AI assistant, upload data"
+msgstr "ノート作成、AI アシスタントの利用、データのアップロード"
+
+msgid "You can retry your last message with this button:"
+msgstr "このボタンで直前のメッセージを再試行できます："
+
+msgid "You cannot send a message to yourself only."
+msgstr "自分自身のみを宛先にすることはできません。"
+
+msgid "You do not have permission to change AI model settings."
+msgstr "AI モデル設定を変更する権限がありません。"
+
+msgid "You do not have permission to change the email server settings."
+msgstr "メールサーバー設定を変更する権限がありません。"
+
+msgid "You do not have permission to change the site's basic information."
+msgstr "サイトの基本情報を変更する権限がありません。"
+
+msgid "You do not have permission to create notebooks."
+msgstr "実験ノートを作成する権限がありません。"
+
+msgid "You do not have permission to create users."
+msgstr "ユーザーを作成する権限がありません。"
+
+msgid "You do not have permission to export system configuration."
+msgstr "システム設定をエクスポートする権限がありません。"
+
+msgid "You do not have permission to restore the system."
+msgstr "システムを復元する権限がありません。"
+
+msgid "You do not have permission to run system backups."
+msgstr "システムのバックアップを実行する権限がありません。"
+
+msgid "You do not have permission to send test emails."
+msgstr "テストメールを送信する権限がありません。"
+
+msgid "You have not created any albums yet"
+msgstr "まだアルバムを作成していません"
+
+msgid "folder"
+msgstr "フォルダ"
+
+msgid "— Top level —"
+msgstr "— 最上位 —"
+
+msgid "“Link this page” is on; the AI will read the current page"
+msgstr "「このページを連携」がオンです。AI が現在のページを読み取ります"
+
+msgid "✅ Database restored from “@file” and caches rebuilt."
+msgstr "✅ バックアップ「@file」からデータベースを復元し、キャッシュを再構築しました。"
+
+msgid "✅ LLM connection test succeeded (@provider / @model, @ms ms). Model reply: “@reply”"
+msgstr "✅ LLM 接続テストに成功しました（@provider / @model、@ms ms）。モデルの応答：「@reply」"
+
+msgid "✅ Remote model connection succeeded (@model, @ms ms). Model reply: “@reply”"
+msgstr "✅ リモートモデルへの接続に成功しました（@model、@ms ms）。モデルの応答：「@reply」"
+
+msgid "✅ Saved; leave blank to keep it"
+msgstr "✅ 保存済み。変更しない場合は空欄のままにしてください"
+
+msgid "✅ Test email sent to @to. Check the inbox."
+msgstr "✅ テストメールを @to に送信しました。受信トレイを確認してください。"
+
+msgid "✓ Inserted: !text"
+msgstr "✓ 挿入しました：!text"
+
+msgid "❌ Enter the remote API base URL first."
+msgstr "❌ 先にリモート API のベース URL を入力してください。"
+
+msgid "❌ Enter the remote API key first."
+msgstr "❌ 先にリモート API キーを入力してください。"
+
+msgid "❌ LLM connection test failed: @err"
+msgstr "❌ LLM 接続テストに失敗しました：@err"
+
+msgid "❌ Remote model connection test failed: @err"
+msgstr "❌ リモートモデルの接続テストに失敗しました：@err"
+
+msgid "🎤 Auto-saved! Still recording..."
+msgstr "🎤 自動保存しました。録音を続けています…"
+
+msgid "🎤 Listening..."
+msgstr "🎤 聞き取り中…"
+
+msgid "🎤 Recording..."
+msgstr "🎤 録音中…"
+
+msgid "🎤 Recording... (click to stop)"
+msgstr "🎤 録音中…（クリックで停止）"
+
+msgid "📥 Downloading Whisper model (first time only)..."
+msgstr "📥 Whisper モデルをダウンロード中（初回のみ）…"
+
+msgid "📥 Downloading: @pct%"
+msgstr "📥 ダウンロード中：@pct%"
+
+msgid "🔄 Loading model..."
+msgstr "🔄 モデルを読み込み中…"
+
+msgid "🔄 Transcribing..."
+msgstr "🔄 文字起こし中…"
+
+msgid "My Bookmarks"
+msgstr "ブックマーク"
+
+msgid "item"
+msgstr "件"
+
+msgid "items"
+msgstr "件"
+
+msgid "Rename"
+msgstr "名前を変更"
+
+msgid "Drag to reorder"
+msgstr "ドラッグして並び替え"
+
+
+msgid "new"
+msgstr "新着返信"
+
+msgid "New reply"
+msgstr "新着返信"
+
+msgid "Unread reply since your last visit"
+msgstr "前回の閲覧以降の新しい返信"
+
+
+msgid "Write a short message (leave blank to send \"FYI\")..."
+msgstr "任意のメッセージを入力（未入力の場合は「FYI」を自動添付します）..."
+
+msgid "Blank note defaults to \"FYI\" with sender & recipient names."
+msgstr "未入力の場合は「FYI」が自動添付され、送信者・宛先が明記されます。"
+
+msgid "Shared @type:"
+msgstr "共有された@type："
+
+msgid "From @sender → @recipient"
+msgstr "送信者：@sender → 宛先：@recipient"
+
+msgid "Select all"
+msgstr "すべて選択"
+
+msgid "Clear"
+msgstr "クリア"
+
+
+msgid "Site Announcements"
+msgstr "サイトお知らせ"
+
+msgid "All members · System & admin notices"
+msgstr "全メンバー向け・システム／連絡事項"
+
+msgid "Post announcement"
+msgstr "お知らせを投稿"
+
+msgid "All announcements"
+msgstr "すべて見る"
+
+msgid "No site announcements yet."
+msgstr "現在、サイトお知らせはありません（メンテナンスやシステム通知がここに表示されます）。"
+
+msgid "Personal Messages"
+msgstr "個人メッセージ"
+
+msgid "Private · Participants only"
+msgstr "非公開・参加者のみ閲覧可能"
+
+msgid "You do not have any private messages yet."
+msgstr "まだ個人メッセージはありません。上のボタンからメンバーへメッセージを送信できます。"
+
+msgid "Loading conversations..."
+msgstr "会話を読み込み中..."
+
+msgid "Private"
+msgstr "非公開"
+
+msgid "Filter conversations..."
+msgstr "メンバーやメッセージを検索..."
+
+msgid "No conversations yet."
+msgstr "まだ会話はありません。"
+
+msgid "Delete this thread?"
+msgstr "この会話を削除しますか？"
+
+msgid "Lab members · Instant waterball"
+msgstr "ラボメンバー・リアルタイム水球"
+
+msgid "Message @name"
+msgstr "@name とメッセージをやり取り"
+
+msgid "Toss waterball to @name"
+msgstr "@name に水球を投げる"
+
+msgid "To @name"
+msgstr "@name 宛て"
+
+msgid "Quick waterball..."
+msgstr "ひとこと水球メッセージ..."
+
+msgid "Toss"
+msgstr "送信"
+
+msgid "Waterball tossed to @name!"
+msgstr "@name に水球を送りました！"
+
+msgid "Select a conversation on the left or start a new private message with a lab member."
+msgstr "左側の会話を選ぶか、「新規」からメンバーとのやり取りを始められます。"
+
+msgid "Online"
+msgstr "オンライン"
+
+msgid "Offline"
+msgstr "オフライン"
+
+msgid "Toss waterball"
+msgstr "水球を投げる"
+
+msgid "Remove this entire conversation from your inbox?"
+msgstr "受信トレイからこの会話を削除しますか？"
+
+msgid "Confirm delete"
+msgstr "削除する"
+
+msgid "No messages in this conversation yet."
+msgstr "この会話にはまだメッセージがありません。"
+
+msgid "Delete message"
+msgstr "メッセージを削除"
+
+msgid "Delete this message?"
+msgstr "このメッセージを削除しますか？"
+
+msgid "Type a message (Enter to send, Shift+Enter for new line)..."
+msgstr "メッセージを入力（Enter で送信、Shift+Enter で改行）..."
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Select recipients"
+msgstr "宛先を選択"
+
+msgid "Write your message..."
+msgstr "送信するメッセージを入力..."
+
+msgid "Message text cannot be empty."
+msgstr "メッセージ内容を入力してください。"
+
+msgid "Waterball"
+msgstr "水球"
+
+msgid "Dismiss"
+msgstr "閉じる"
+
+msgid "Reply waterball..."
+msgstr "水球で返信..."
+
+msgid "Toss back"
+msgstr "返信"
+
+msgid "Toss Instant Waterball"
+msgstr "リアルタイム水球を送る"
+
+msgid "Inbox"
+msgstr "受信トレイ"
+
+msgid "Loading members..."
+msgstr "メンバーを読み込み中..."
+
+msgid "Write a quick message..."
+msgstr "短いメッセージを入力（Enter で即送信）..."
+
+msgid "Please pick a member first."
+msgstr "先に送信先のメンバーを選択してください。"

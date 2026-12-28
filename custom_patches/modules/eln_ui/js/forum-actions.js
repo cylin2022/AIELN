@@ -12,6 +12,7 @@
     pdf: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3"/>',
     print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'
   };
+  const stripLangPrefix = (p) => (p || '').replace(/^\/(?:ja|zh-hant|en)(?=\/|$)/, '') || '/';
   Drupal.behaviors.elnForumActions = {
     attach(context) {
       const topicsHeader = document.querySelector('.forums-card-view .forum-topics-header');
@@ -20,7 +21,7 @@
         if (!link.closest('#sidebar-box-main')) return;
         const url = new URL(link.href);
         if (url.origin !== window.location.origin) return;
-        const path = url.pathname;
+        const path = stripLangPrefix(url.pathname);
         let type;
         let name;
         if (/^\/node\/add\/forum$/.test(path)) {
@@ -127,13 +128,13 @@
         }
         else if (document.querySelector('article.node--type-forum.node--view-mode-full') && !tabsList.querySelector('a.eln-action--reply')) {
           // Ensure Reply icon always appears on forum posts even when Drupal hides comment-add link.
-          const nidMatchForReply = window.location.pathname.match(/^\/node\/(\d+)/);
+          const nidMatchForReply = stripLangPrefix(window.location.pathname).match(/^\/node\/(\d+)/);
           if (nidMatchForReply) {
             const inlineCommentForm = document.querySelector('form.comment-form, form.eln-forum-reply-form, #comment-form');
             const li = document.createElement('li');
             li.className = 'eln-action-item';
             const a = document.createElement('a');
-            a.href = inlineCommentForm ? '#comment-form' : `/comment/reply/node/${nidMatchForReply[1]}/comment_forum`;
+            a.href = inlineCommentForm ? '#comment-form' : Drupal.url(`comment/reply/node/${nidMatchForReply[1]}/comment_forum`);
             a.className = 'eln-action eln-action--reply eln-action--icon-only';
             a.setAttribute('aria-label', Drupal.t('Reply to post'));
             a.title = Drupal.t('Reply to post');
@@ -194,12 +195,12 @@
 
         // Append Version History (Revisions), Download PDF & Direct Print icon buttons on full post/album pages.
         if (isFullNode) {
-          const nidMatch = window.location.pathname.match(/^\/node\/(\d+)/);
+          const nidMatch = stripLangPrefix(window.location.pathname).match(/^\/node\/(\d+)/);
           if (nidMatch && !tabsList.querySelector('a.eln-action--revisions')) {
             const revLi = document.createElement('li');
             revLi.className = 'eln-action-item';
             const revLink = document.createElement('a');
-            revLink.href = `/node/${nidMatch[1]}/revisions`;
+            revLink.href = Drupal.url(`node/${nidMatch[1]}/revisions`);
             revLink.className = 'eln-action eln-action--revisions eln-action--icon-only';
             revLink.setAttribute('aria-label', Drupal.t('Version History'));
             revLink.title = Drupal.t('Version History');

@@ -13,6 +13,7 @@ use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Url;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\ai_chatbot\Utility\TraditionalChineseNormalizer;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Yaml\Yaml;
 
@@ -488,6 +489,7 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
 
     $block['#theme'] = 'ai_deepchat';
     $block['#attached']['library'][] = 'ai_chatbot/deepchat';
+    $block['#attached']['library'][] = 'ai_chatbot/floating-button';
 
     $user_data = $this->getUserData();
 
@@ -511,6 +513,7 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
     $block['#attached']['drupalSettings']['ai_deepchat']['collapse_minimal'] = $this->configuration['collapse_minimal'];
     $block['#attached']['drupalSettings']['ai_deepchat']['show_copy_icon'] = $this->configuration['show_copy_icon'];
     $block['#attached']['drupalSettings']['ai_deepchat']['messages'] = $this->historicalMessages();
+    $block['#attached']['drupalSettings']['ai_deepchat']['threads_csrf'] = \Drupal::csrfToken()->get('eln_chat_threads');
     $block['#attached']['drupalSettings']['ai_deepchat']['session_exists'] = $this->requestStack->getCurrentRequest()->getSession()->isStarted();
     $block['#attached']['drupalSettings']['ai_deepchat']['verbose_mode'] = $this->configuration['verbose_mode'];
     $block['#cache']['contexts'][] = 'session.exists';
@@ -537,6 +540,13 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
     $deepchat = [];
     // Some basic settings.
     $style_parameters = $this->getStyleParameters($style);
+    // AiELN i18n: style files hold the input placeholder in English; translate
+    // it per request (the cached style data stays language-neutral, and block
+    // render caching already varies by interface language).
+    if (!empty($style_parameters['textInput']['placeholder']['text'])) {
+      // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString
+      $style_parameters['textInput']['placeholder']['text'] = (string) $this->t($style_parameters['textInput']['placeholder']['text']);
+    }
     // Special solution for style.
     $style = $style_parameters['style'] ?? '';
     // Add ; if its not there.
@@ -618,6 +628,7 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
         'structured_results' => $this->configuration['show_structured_results'],
         'show_copy_icon' => $this->configuration['show_copy_icon'],
         'verbose_mode' => $this->configuration['verbose_mode'],
+        'ui_lang' => \Drupal::languageManager()->getCurrentLanguage()->getId(),
         'contexts' => [
           'current_route' => $this->currentPath->getPath(),
         ],
@@ -792,11 +803,19 @@ class DeepChatFormBlock extends BlockBase implements ContainerFactoryPluginInter
       $converter = new \League\CommonMark\CommonMarkConverter();
     }
     foreach ($session_messages as $message) {
-      // Only show messages newer then 1 day and not finished messages.
-      if (isset($message['timestamp']) && $message['timestamp'] > strtotime('-1 day')) {
+      // Keep conversation history visible for up to 90 days.
+      if (!isset($message['timestamp']) || $message['timestamp'] > strtotime('-90 days')) {
+        $msg_text = (string) ($message['message'] ?? '');
+        if ($message['role'] == 'assistant' || $message['role'] == 'ai') {
+          $msg_text = preg_replace('/`+\s*(\[[^\]\r\n]+\]\([^\)\s]+\))\s*`+/u', '$1', $msg_text) ?? $msg_text;
+          $msg_text = preg_replace('/`+(\[[^\]\r\n]+\])`+\s*\(([^\)\s]+)\)/u', '$1($2)', $msg_text) ?? $msg_text;
+          $msg_text = preg_replace('/(\[[^\]\r\n]+\])\s*`+\(([^\)\s]+)\)`+/u', '$1($2)', $msg_text) ?? $msg_text;
+          $msg_text = preg_replace('/`+(\/(?:(?:ja|zh-hant|en)\/)?(?:node|taxonomy\/term|forum)\/\d+)`+/u', '[$1]($1)', $msg_text) ?? $msg_text;
+          $msg_text = TraditionalChineseNormalizer::normalizeIfZhHant($msg_text);
+        }
         $new_message = [
           'role' => $message['role'],
-          'html' => $converter ? $converter->convert($message['message'])->__toString() : $message['message'],
+          'html' => $converter ? $converter->convert($msg_text)->__toString() : $msg_text,
         ];
         // Add the buttons.
         $buttons = [];

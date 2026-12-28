@@ -1,0 +1,71 @@
+{% macro icon(name) %}
+  {% set paths = {
+    image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m21 16-5-5L5 21"/>',
+    albums: '<rect x="6" y="6" width="15" height="15" rx="2"/><path d="M17 3H5a2 2 0 0 0-2 2v12"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+    close: '<path d="m6 6 12 12M6 18 18 6"/>',
+    edit: '<path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15l-1 6Z"/>',
+    delete: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
+  } %}
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ paths[name]|raw }}</svg>
+{% endmacro %}
+{% import _self as ui %}
+<section class="eln-album-browser" aria-label="{{ 'Album browser'|t }}">
+  <div class="eln-albums-toolbar">
+    <div class="eln-albums-heading"><h1>{{ ui.icon('albums') }}{{ 'Albums'|t }}</h1>
+      <nav class="eln-albums-tabs" aria-label="{{ 'Album scope'|t }}">
+        <a href="{{ all_url }}"{% if not mine %} aria-current="page"{% endif %}>{{ 'All'|t }}</a>
+        {% if logged_in %}<a href="{{ mine_url }}"{% if mine %} aria-current="page"{% endif %}>{{ 'Mine'|t }}</a>{% endif %}
+      </nav>
+    </div>
+    <form class="eln-albums-filter" method="get" action="{{ list_url }}" role="search" aria-label="{{ 'Search albums'|t }}">
+      <div class="eln-albums-search">
+        <label class="eln-albums-sr-only" for="eln-album-search">{{ 'Search album names'|t }}</label>
+        <input id="eln-album-search" type="search" name="q" value="{{ q }}" maxlength="200" placeholder="{{ 'Search albums…'|t }}">
+        {% if q %}<a href="{{ clear_url }}" class="eln-albums-icon-button" title="{{ 'Clear search'|t }}" aria-label="{{ 'Clear search'|t }}">{{ ui.icon('close') }}</a>{% endif %}
+        <button type="submit" class="eln-albums-icon-button" title="{{ 'Search'|t }}" aria-label="{{ 'Search'|t }}">{{ ui.icon('search') }}</button>
+      </div>
+      <label class="eln-albums-sr-only" for="eln-album-order">{{ 'Sort albums'|t }}</label>
+      <select id="eln-album-order" name="album_order" aria-label="{{ 'Sort albums'|t }}">
+        <option value="updated"{% if order == 'updated' %} selected{% endif %}>{{ 'Recently updated'|t }}</option>
+        <option value="title"{% if order == 'title' %} selected{% endif %}>{{ 'Name A–Z'|t }}</option>
+        <option value="title_desc"{% if order == 'title_desc' %} selected{% endif %}>{{ 'Name Z–A'|t }}</option>
+      </select>
+    </form>
+    {% if can_add %}<a class="eln-albums-add" href="{{ add_url }}" title="{{ 'Create an album and upload photos'|t }}">{{ ui.icon('plus') }}<span>{{ 'Add album'|t }}</span></a>{% endif %}
+  </div>
+  {% if albums %}
+    <div class="eln-albums-grid">
+      {% for album in albums %}
+        <article class="eln-album-card">
+          <a class="eln-album-main" href="{{ album.url }}" aria-label="{{ 'Open album: @title'|t({'@title': album.title}) }}">
+            <div class="eln-album-cover{% if not album.cover %} is-placeholder{% endif %}">
+              {% if album.cover %}{{ album.cover }}{% else %}{{ ui.icon('image') }}<span>{{ album.count ? 'No cover yet'|t : 'No photos yet'|t }}</span>{% endif %}
+              {% if album.count %}<span class="eln-album-count">{{ ui.icon('image') }}{% trans %}1 photo{% plural album.count %}@count photos{% endtrans %}</span>{% endif %}
+            </div>
+            <div class="eln-album-info">
+              <h2>{{ album.title }}</h2>
+              <p class="eln-album-author">{{ ui.icon('user') }}<span>{{ album.author }}</span></p>
+              <p class="eln-album-updated">{{ ui.icon('clock') }}<time datetime="{{ album.datetime }}" title="{{ 'Last updated'|t }}">{{ album.updated }}</time></p>
+            </div>
+          </a>
+          <footer class="eln-album-footer">
+            <span class="eln-album-privacy">{{ ui.icon(album.privacy_icon) }}{{ album.privacy }}</span>
+            <div class="eln-album-actions">
+              {% if album.edit_url %}<a class="eln-albums-icon-button" href="{{ album.edit_url }}" title="{{ 'Edit album'|t }}" aria-label="{{ 'Edit album: @title'|t({'@title': album.title}) }}">{{ ui.icon('edit') }}</a>{% endif %}
+              {% if album.delete_url %}<a class="eln-albums-icon-button eln-album-delete" href="{{ album.delete_url }}" title="{{ 'Delete album'|t }}" aria-label="{{ 'Delete album: @title'|t({'@title': album.title}) }}">{{ ui.icon('delete') }}</a>{% endif %}
+            </div>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="eln-albums-empty">{{ ui.icon('albums') }}<p>{{ q ? 'No matching albums'|t : (mine ? 'You have not created any albums yet'|t : 'No albums yet'|t) }}</p></div>
+  {% endif %}
+</section>

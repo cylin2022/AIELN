@@ -40,7 +40,7 @@ class SandboxAnalysisController extends ControllerBase {
     }
 
     if ($user_prompt === '') {
-      $user_prompt = '請對這份 CSV 實驗數據進行適當的描述性統計與統計檢定（如 t-test / ANOVA / 相關係數或線性迴歸），並繪製一張清楚的白底論文級 Plotly 趨勢圖或比較圖。';
+      $user_prompt = (string) t('Run appropriate descriptive statistics and statistical tests on this CSV of experimental data (e.g. t-test / ANOVA / correlation or linear regression), and draw one clear, publication-quality Plotly trend or comparison chart on a white background.');
     }
 
     // Extract safe CSV schema metadata WITHOUT revealing any raw data values or rows.
@@ -54,8 +54,10 @@ class SandboxAnalysisController extends ControllerBase {
     $provider_id = $assistant ? (string) $assistant->get('llm_provider') : 'ollama';
     $model_id = $assistant ? (string) $assistant->get('llm_model') : 'llama3_1_8b';
 
-    // When using local Ollama, prefer a stronger coding model (gemma4:26b) if loaded/available
-    // for rock-solid Pandas/SciPy/Plotly Python generation.
+    // When using local Ollama, prefer a capable coding model that is already
+    // loaded. gpt-oss-eln:20b is gpt-oss:20b with a 16K context (created on the
+    // Ollama host); it is the default because gemma4:26b loaded with a 262K
+    // context was slow and could hang.
     $ollama_direct_model = NULL;
     if ($provider_id === 'ollama') {
       $ollama_cfg = $this->config('ai_provider_ollama.settings');
@@ -66,14 +68,14 @@ class SandboxAnalysisController extends ControllerBase {
         $ps_resp = \Drupal::httpClient()->get($ollama_base . '/api/ps', ['timeout' => 3]);
         $ps_json = json_decode((string) $ps_resp->getBody(), TRUE);
         $loaded = array_column($ps_json['models'] ?? [], 'name');
-        foreach (['gemma4:26b', 'gemma4:31b', 'gemma4:latest', 'gemma4:e4b', 'llama3.1:8b'] as $candidate) {
+        foreach (['gpt-oss-eln:20b', 'gpt-oss:latest', 'gemma4-eln:26b', 'llama3.1:8b'] as $candidate) {
           if (in_array($candidate, $loaded, TRUE)) {
             $ollama_direct_model = $candidate;
             break;
           }
         }
         if (!$ollama_direct_model) {
-          $ollama_direct_model = 'gemma4:26b';
+          $ollama_direct_model = 'gpt-oss-eln:20b';
         }
       }
       catch (\Throwable $e) {
@@ -162,7 +164,7 @@ class SandboxAnalysisController extends ControllerBase {
             $used_model_name = $remote_model;
           }
           catch (\Throwable $e) {
-            \Drupal::logger('eln_ai_config')->warning('遠端模型 (@endpoint / @model) 呼叫異常：@err。自動切換至地端 Ollama 執行。', [
+            \Drupal::logger('eln_ai_config')->warning('Remote model (@endpoint / @model) call failed: @err. Falling back to local Ollama.', [
               '@endpoint' => $remote_endpoint,
               '@model' => $remote_model,
               '@err' => $e->getMessage(),
@@ -176,16 +178,39 @@ class SandboxAnalysisController extends ControllerBase {
         if ($raw_reply === '') {
           if ($ollama_direct_model) {
             $ollama_msgs = array_map(fn($m) => ['role' => $m->getRole(), 'content' => $m->getText()], $messages);
-            $resp = \Drupal::httpClient()->post($ollama_base . '/api/chat', [
-              'json' => [
-                'model' => $ollama_direct_model,
-                'messages' => $ollama_msgs,
-                'stream' => FALSE,
-                'think' => FALSE,
-                'options' => ['temperature' => 0.1],
-              ],
-              'timeout' => 90,
-            ]);
+            // gpt-oss cannot switch reasoning off (think:false is ignored and it
+            // reasons at ~medium length); "low" halves code-generation time
+            // (measured 32 s -> 16 s) without hurting the script.
+            $think = str_starts_with($ollama_direct_model, 'gpt-oss') ? 'low' : FALSE;
+            try {
+              $resp = \Drupal::httpClient()->post($ollama_base . '/api/chat', [
+                'json' => [
+                  'model' => $ollama_direct_model,
+                  'messages' => $ollama_msgs,
+                  'stream' => FALSE,
+                  'think' => $think,
+                  'options' => ['temperature' => 0.1],
+                ],
+                'timeout' => 180,
+                'connect_timeout' => 5,
+              ]);
+            }
+            catch (\GuzzleHttp\Exception\TransferException $e) {
+              // One slow or failed generation should not end the analysis:
+              // log it and try again while attempts remain.
+              \Drupal::logger('eln_ai_config')->notice('Sandbox code generation attempt @n failed (@model): @err', [
+                '@n' => $attempt,
+                '@model' => $ollama_direct_model,
+                '@err' => $e->getMessage(),
+              ]);
+              if ($attempt < 3) {
+                continue;
+              }
+              return new JsonResponse([
+                'ok' => FALSE,
+                'error' => (string) t('The AI model timed out or could not be reached while generating the analysis code (@n attempt(s)). Please try again later.', ['@n' => $attempt]),
+              ], 504);
+            }
             $ollama_data = json_decode((string) $resp->getBody(), TRUE);
             $raw_reply = (string) ($ollama_data['message']['content'] ?? '');
             if ($used_engine !== 'local_fallback') {
@@ -209,7 +234,7 @@ class SandboxAnalysisController extends ControllerBase {
         if ($code === '') {
           return new JsonResponse([
             'ok' => FALSE,
-            'error' => 'AI 模型未能產出有效的 Python 分析腳本，請重試或補充欄位說明。',
+            'error' => (string) t('The AI model did not produce a valid Python analysis script. Try again or describe the columns in more detail.'),
           ], 500);
         }
 
@@ -228,6 +253,13 @@ class SandboxAnalysisController extends ControllerBase {
           if ($err_trace === '' && empty($exec_result['plotly_spec'])) {
             $err_trace = 'The script exited 0 but did not write a valid Plotly JSON file to /work/plotly_spec.json.';
           }
+          // Keep a record of why generated code failed, so recurring causes
+          // (missing packages, sandbox limits, prompt issues) can be fixed.
+          \Drupal::logger('eln_ai_config')->notice('Sandbox attempt @n failed (@model): @err', [
+            '@n' => $attempt,
+            '@model' => $used_model_name,
+            '@err' => mb_substr($err_trace, -1500),
+          ]);
           $messages[] = new ChatMessage('assistant', "```python\n{$code}\n```");
           $messages[] = new ChatMessage('user', "The script failed in the sandbox with this error:\n```\n{$err_trace}\n```\nPlease fix the bug using clean, standard Python 3 syntax (do NOT use `:=` walrus operator) and ensure `/work/plotly_spec.json` is written. Return ONLY the corrected complete Python script inside ```python ... ```.");
         }
@@ -236,14 +268,14 @@ class SandboxAnalysisController extends ControllerBase {
     catch (\Throwable $e) {
       return new JsonResponse([
         'ok' => FALSE,
-        'error' => '沙盒分析流程發生錯誤：' . $e->getMessage(),
+        'error' => (string) t('The sandbox analysis failed: @err', ['@err' => $e->getMessage()]),
       ], 500);
     }
 
     if (empty($exec_result) || empty($exec_result['ok'])) {
       return new JsonResponse([
         'ok' => FALSE,
-        'error' => 'Python 沙盒執行失敗：' . ($exec_result['stderr'] ?? $exec_result['error'] ?? 'Unknown error'),
+        'error' => (string) t('Python sandbox execution failed: @err', ['@err' => $exec_result['stderr'] ?? $exec_result['error'] ?? 'Unknown error']),
         'python_code' => $code,
         'attempts' => $attempts,
         'engine_used' => $used_engine,
@@ -386,7 +418,7 @@ class SandboxAnalysisController extends ControllerBase {
       return is_array($decoded) ? $decoded : ['ok' => FALSE, 'error' => 'Invalid sandbox response'];
     }
     catch (\Throwable $e) {
-      return ['ok' => FALSE, 'error' => '無法連線至地端科學沙盒服務 (' . $url . ')：' . $e->getMessage()];
+      return ['ok' => FALSE, 'error' => (string) t('Could not connect to the local science sandbox service (@url): @err', ['@url' => $url, '@err' => $e->getMessage()])];
     }
   }
 

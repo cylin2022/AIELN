@@ -1,0 +1,206 @@
+/* Clean, self-contained layout for the logged-in Online Help (/help) guide. */
+.eln-online-help {
+  --help-ink: #152b40;
+  --help-muted: #475569;
+  --help-line: #e2e8f0;
+  --help-accent: #0f766e;
+  --help-accent-soft: #f0fdfa;
+  box-sizing: border-box;
+  max-width: 1160px;
+  margin: 0 auto 2.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--help-line);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--help-ink);
+  font: 14.5px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans JP", sans-serif;
+}
+
+.eln-online-help *,
+.eln-online-help *::before,
+.eln-online-help *::after {
+  box-sizing: border-box;
+}
+
+.eln-help-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.25rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+  color: #f8fafc;
+}
+
+.eln-help-hero-text {
+  flex: 1 1 20rem;
+}
+
+.eln-help-hero-text h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff !important;
+}
+
+.eln-help-hero-text p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #cbd5e1 !important;
+}
+
+.eln-help-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Unified pill-button presentation & high-specificity override against #main-container a */
+#page-wrapper .eln-online-help a.eln-help-btn,
+.eln-online-help a.eln-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  min-height: 40px;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+#page-wrapper .eln-online-help a.eln-help-btn svg,
+.eln-online-help a.eln-help-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #0d9488;
+  stroke: currentColor;
+  transition: color 0.16s ease;
+}
+
+#page-wrapper .eln-online-help a.eln-help-btn:hover,
+#page-wrapper .eln-online-help a.eln-help-btn:focus-visible,
+.eln-online-help a.eln-help-btn:hover,
+.eln-online-help a.eln-help-btn:focus-visible {
+  background: #ccfbf1 !important;
+  color: #0f766e !important;
+  border-color: #5eead4 !important;
+  text-decoration: none !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+}
+
+.eln-help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.eln-help-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--help-line);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.eln-help-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+}
+
+.eln-help-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid var(--help-line);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.eln-help-card-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--help-ink);
+}
+
+.eln-help-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--help-muted);
+}
+
+.eln-help-list li {
+  margin-bottom: 0.45rem;
+}
+
+.eln-help-list li:last-child {
+  margin-bottom: 0;
+}
+
+.eln-help-list strong {
+  color: var(--help-ink);
+}
+
+.eln-help-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+
+#page-wrapper .eln-online-help a.eln-help-chip-link,
+.eln-online-help a.eln-help-chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0f766e !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  text-decoration: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#page-wrapper .eln-online-help a.eln-help-chip-link:hover,
+#page-wrapper .eln-online-help a.eln-help-chip-link:focus-visible,
+.eln-online-help a.eln-help-chip-link:hover,
+.eln-online-help a.eln-help-chip-link:focus-visible {
+  border-color: #0f766e !important;
+  background: #f0fdfa !important;
+  color: #115e59 !important;
+  text-decoration: none !important;
+}
+
+@media (max-width: 768px) {
+  .eln-online-help {
+    padding: 0.9rem;
+  }
+  .eln-help-grid {
+    grid-template-columns: 1fr;
+  }
+}

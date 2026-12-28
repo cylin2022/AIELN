@@ -1,0 +1,117 @@
+[
+ {
+  "zh": "請幫我摘要以下選取的 ELN 內容重點：",
+  "en": "Summarise the key points of the following selected ELN content:",
+  "ja": "選択した以下の ELN の内容の要点をまとめてください："
+ },
+ {
+  "zh": "請幫我詳細解釋並分析以下選取的 ELN 實驗內容或數據：",
+  "en": "Explain and analyse the following selected ELN experiment content or data in detail:",
+  "ja": "選択した以下の ELN の実験内容またはデータを詳しく解説・分析してください："
+ },
+ {
+  "zh": "請幫我將以下 ELN 實驗紀錄文字進行專業學術潤飾（並提供中英文對照建議）：",
+  "en": "Polish the following ELN record text into professional academic writing, and suggest a translation where helpful:",
+  "ja": "以下の ELN 実験記録の文章を学術的な表現に推敲し、必要に応じて翻訳案も示してください："
+ },
+ {
+  "zh": "請讀取我目前開啟的 ELN 頁面（或編輯器草稿）內容，為我整理出結構化的重點摘要、關鍵實驗條件與結論。",
+  "en": "Read the ELN page (or editor draft) I have open and give me a structured summary of the key points, key experimental conditions and conclusions.",
+  "ja": "いま開いている ELN ページ（またはエディターの下書き）を読み、要点・主要な実験条件・結論を構造化して要約してください。"
+ },
+ {
+  "zh": "請分析我目前開啟的 ELN 實驗內容，檢查是否有可以補充的實驗細節、潛在注意事項，並提供下一步建議。",
+  "en": "Analyse the ELN experiment I have open: point out missing experimental details and potential issues, and suggest next steps.",
+  "ja": "いま開いている ELN の実験内容を分析し、補足すべき実験の詳細や注意点を指摘して、次のステップを提案してください。"
+ },
+ {
+  "zh": "運算中...",
+  "en": "Running...",
+  "ja": "実行中..."
+ },
+ {
+  "zh": "正在生成分析腳本並啟動地端隔離 Docker 沙盒（Pandas / SciPy / Plotly）...",
+  "en": "Generating the analysis script and starting the isolated local Docker sandbox (Pandas / SciPy / Plotly)...",
+  "ja": "解析スクリプトを生成し、隔離されたローカル Docker サンドボックス（Pandas / SciPy / Plotly）を起動しています..."
+ },
+ {
+  "zh": "CSV 沙盒分析",
+  "en": "CSV sandbox analysis",
+  "ja": "CSV サンドボックス解析"
+ },
+ {
+  "zh": "沙盒分析失敗",
+  "en": "Sandbox analysis failed",
+  "ja": "サンドボックス解析に失敗しました"
+ },
+ {
+  "zh": "沙盒分析發生錯誤",
+  "en": "Sandbox analysis error",
+  "ja": "サンドボックス解析でエラーが発生しました"
+ },
+ {
+  "zh": "產生的 Python 腳本",
+  "en": "Generated Python script",
+  "ja": "生成された Python スクリプト"
+ },
+ {
+  "zh": "模型",
+  "en": "Model",
+  "ja": "モデル"
+ },
+ {
+  "zh": "混合分流：遠端代碼生成 ➔ 地端 Docker 斷網沙盒執行",
+  "en": "Hybrid routing: code generated remotely, run in the offline local Docker sandbox",
+  "ja": "ハイブリッド構成：コードはリモートで生成し、オフラインのローカル Docker サンドボックスで実行"
+ },
+ {
+  "zh": "地端科學沙盒分析報告",
+  "en": "Local sandbox analysis report",
+  "ja": "ローカルサンドボックス解析レポート"
+ },
+ {
+  "zh": "@ms 毫秒",
+  "en": "@ms ms",
+  "ja": "@ms ms"
+ },
+ {
+  "zh": "可重現 Python 分析腳本（Pandas / SciPy / Plotly）",
+  "en": "Reproducible Python analysis script (Pandas / SciPy / Plotly)",
+  "ja": "再現可能な Python 解析スクリプト（Pandas / SciPy / Plotly）"
+ },
+ {
+  "zh": "零數據外流保證：真實實驗數據只在地端 Docker 斷網容器（--network=none）中讀取與運算，未傳送任何數值至外部網路；可點上方「📥 插入編輯器」將統計結果、圖表與程式碼寫入 ELN 筆記。",
+  "en": "No raw data left this machine: the data were read and processed only inside the offline local Docker container (--network=none). Click “📥 Insert into editor” above to add the statistics, chart and code to your ELN note.",
+  "ja": "生データはこのマシンの外に送信されていません。データはオフラインのローカル Docker コンテナ（--network=none）内でのみ読み込み・処理されました。上の「📥 エディターに挿入」を押すと、統計結果・グラフ・コードを ELN ノートに追加できます。"
+ },
+ {
+  "zh": "沙盒分析完成（@ms 毫秒），容器已銷毀。",
+  "en": "Sandbox analysis finished (@ms ms); the container has been destroyed.",
+  "ja": "サンドボックス解析が完了しました（@ms ms）。コンテナは破棄されました。"
+ },
+ {
+  "zh": "執行",
+  "en": "Run",
+  "ja": "実行"
+ },
+ {
+  "zh": "地端隔離 Docker 科學沙盒（Pandas · SciPy · Plotly）",
+  "en": "Isolated local Docker science sandbox (Pandas · SciPy · Plotly)",
+  "ja": "隔離されたローカル Docker 科学サンドボックス（Pandas · SciPy · Plotly）"
+ },
+ {
+  "zh": "輸入分析需求（例如：比較兩組 t-test 並畫盒鬚圖；留空自動分析）",
+  "en": "Describe the analysis (e.g. compare two groups with a t-test and draw a box plot; leave blank for automatic analysis)",
+  "ja": "解析内容を入力（例：2 群を t 検定で比較し箱ひげ図を作成。空欄なら自動解析）"
+ },
+ {
+  "zh": "關閉",
+  "en": "Close",
+  "ja": "閉じる"
+ },
+ {
+  "zh": "請輸入您的問題或實驗紀錄需求...",
+  "en": "Ask a question or describe what you need for your lab records...",
+  "ja": "質問や実験記録についての要望を入力してください..."
+ }
+]

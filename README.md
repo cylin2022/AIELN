@@ -1,4 +1,4 @@
-# AiELN
+q# AiELN
 
 AiELN 是以 Drupal 11 建置的電子實驗紀錄與研究協作系統，包含論壇式研究筆記、回應與附件、行事曆、相簿、私訊、語音輸入，以及可切換 OpenAI／Ollama 的 AI Assistant。
 

@@ -1,0 +1,72 @@
+[
+ {
+  "zh": "名稱",
+  "en": "Name",
+  "ja": "名前"
+ },
+ {
+  "zh": "位置",
+  "en": "Location",
+  "ja": "保管場所"
+ },
+ {
+  "zh": "保管人",
+  "en": "Custodian",
+  "ja": "管理者"
+ },
+ {
+  "zh": "數量",
+  "en": "Quantity",
+  "ja": "数量"
+ },
+ {
+  "zh": "序號",
+  "en": "Serial number",
+  "ja": "シリアル番号"
+ },
+ {
+  "zh": "修改",
+  "en": "Edit",
+  "ja": "編集"
+ },
+ {
+  "zh": "刪除",
+  "en": "Delete",
+  "ja": "削除"
+ },
+ {
+  "zh": "找不到符合的紀錄",
+  "en": "No matching records",
+  "ja": "該当する記録はありません"
+ },
+ {
+  "zh": "操作",
+  "en": "Operations",
+  "ja": "操作"
+ },
+ {
+  "zh": "資產與耗材分類",
+  "en": "Asset and supply categories",
+  "ja": "資産・消耗品の分類"
+ },
+ {
+  "zh": "資產",
+  "en": "Assets",
+  "ja": "資産"
+ },
+ {
+  "zh": "耗材",
+  "en": "Supplies",
+  "ja": "消耗品"
+ },
+ {
+  "zh": "搜尋",
+  "en": "Search",
+  "ja": "検索"
+ },
+ {
+  "zh": "清除搜尋",
+  "en": "Clear search",
+  "ja": "検索をクリア"
+ }
+]

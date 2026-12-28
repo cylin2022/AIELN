@@ -41,7 +41,7 @@ sticky-chatbot:
     - core/drupal
     - core/once
 toolbar-chatbot:
-  version: '2026.11.17.1'
+  version: '2026.11.27.4'
   css:
     theme:
       css/toolbar-chatbot.css: {}
@@ -52,6 +52,7 @@ toolbar-chatbot:
     - core/drupal
     - core/once
 floating-button:
+  version: '2026.11.27.5'
   css:
     theme:
       css/floating-button.css: {}

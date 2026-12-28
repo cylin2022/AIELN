@@ -1,0 +1,1047 @@
+[
+ {
+  "zh": "實驗室資訊",
+  "en": "Lab info",
+  "ja": "ラボ情報"
+ },
+ {
+  "zh": "AI 模型",
+  "en": "AI models",
+  "ja": "AI モデル"
+ },
+ {
+  "zh": "成員與權限",
+  "en": "Members & permissions",
+  "ja": "メンバーと権限"
+ },
+ {
+  "zh": "@n 位成員",
+  "en": "@n members",
+  "ja": "メンバー @n 人"
+ },
+ {
+  "zh": "筆記本與內容",
+  "en": "Notebooks & content",
+  "ja": "実験ノートとコンテンツ"
+ },
+ {
+  "zh": "@n 筆紀錄 · @m 本筆記本",
+  "en": "@n records · @m notebooks",
+  "ja": "記録 @n 件 · 実験ノート @m 冊"
+ },
+ {
+  "zh": "備份與還原",
+  "en": "Backup & restore",
+  "ja": "バックアップと復元"
+ },
+ {
+  "zh": "上次備份 @d",
+  "en": "Last backup @d",
+  "ja": "前回のバックアップ @d"
+ },
+ {
+  "zh": "尚未備份",
+  "en": "No backup yet",
+  "ja": "まだバックアップがありません"
+ },
+ {
+  "zh": "Email 通知",
+  "en": "Email notifications",
+  "ja": "メール通知"
+ },
+ {
+  "zh": "已啟用",
+  "en": "Enabled",
+  "ja": "有効"
+ },
+ {
+  "zh": "未啟用",
+  "en": "Not enabled",
+  "ja": "未設定"
+ },
+ {
+  "zh": "系統更新",
+  "en": "System updates",
+  "ja": "システム更新"
+ },
+ {
+  "zh": "檢查版本與更新",
+  "en": "Check versions and updates",
+  "ja": "バージョンと更新を確認"
+ },
+ {
+  "zh": "快速設定與管理中心",
+  "en": "Quick Setup & Management Center",
+  "ja": "クイック設定・管理センター"
+ },
+ {
+  "zh": "實驗筆記本",
+  "en": "Lab notebooks",
+  "ja": "実験ノート"
+ },
+ {
+  "zh": "新增實驗紀錄",
+  "en": "New lab record",
+  "ja": "実験記録を作成"
+ },
+ {
+  "zh": "首頁資訊與 AI 助手的實驗室背景。",
+  "en": "Lab details shown on the home page and given to the AI assistant as background.",
+  "ja": "ホームページに表示され、AI アシスタントの背景情報にもなるラボ情報です。"
+ },
+ {
+  "zh": "基本資料",
+  "en": "Basic details",
+  "ja": "基本情報"
+ },
+ {
+  "zh": "實驗室名稱",
+  "en": "Lab name",
+  "ja": "ラボ名"
+ },
+ {
+  "zh": "標語",
+  "en": "Tagline",
+  "ja": "キャッチフレーズ"
+ },
+ {
+  "zh": "所屬機構 / 系所",
+  "en": "Institution / department",
+  "ja": "所属機関・部署"
+ },
+ {
+  "zh": "主持人 (PI)",
+  "en": "Principal investigator (PI)",
+  "ja": "研究責任者 (PI)"
+ },
+ {
+  "zh": "聯絡方式",
+  "en": "Contact",
+  "ja": "連絡先"
+ },
+ {
+  "zh": "聯絡信箱",
+  "en": "Contact email",
+  "ja": "連絡先メール"
+ },
+ {
+  "zh": "網站連結",
+  "en": "Website",
+  "ja": "ウェブサイト"
+ },
+ {
+  "zh": "實驗室簡介",
+  "en": "Lab introduction",
+  "ja": "ラボ紹介"
+ },
+ {
+  "zh": "研究方向與簡介",
+  "en": "Research focus and introduction",
+  "ja": "研究テーマと紹介"
+ },
+ {
+  "zh": "在筆記本首頁顯示簡介橫幅",
+  "en": "Show the introduction banner on the notebook home page",
+  "ja": "実験ノートのトップページに紹介バナーを表示する"
+ },
+ {
+  "zh": "儲存",
+  "en": "Save",
+  "ja": "保存"
+ },
+ {
+  "zh": "分別設定對話搜尋與數據分析。",
+  "en": "Configure chat search and data analysis separately.",
+  "ja": "チャット検索とデータ解析を個別に設定します。"
+ },
+ {
+  "zh": "對話與筆記本搜尋",
+  "en": "Chat and notebook search",
+  "ja": "チャットと実験ノート検索"
+ },
+ {
+  "zh": "設定問答與筆記本搜尋使用的模型。",
+  "en": "Choose the models used for questions and notebook search.",
+  "ja": "質問応答と実験ノート検索に使うモデルを設定します。"
+ },
+ {
+  "zh": "供應商",
+  "en": "Provider",
+  "ja": "プロバイダー"
+ },
+ {
+  "zh": "對話模型",
+  "en": "Chat model",
+  "ja": "チャットモデル"
+ },
+ {
+  "zh": "搜尋向量模型",
+  "en": "Search embedding model",
+  "ja": "検索用埋め込みモデル"
+ },
+ {
+  "zh": "Ollama 主機",
+  "en": "Ollama host",
+  "ja": "Ollama ホスト"
+ },
+ {
+  "zh": "連接埠",
+  "en": "Port",
+  "ja": "ポート"
+ },
+ {
+  "zh": "創意程度 (Temperature)",
+  "en": "Creativity (temperature)",
+  "ja": "創造性 (Temperature)"
+ },
+ {
+  "zh": "0 = 穩定精確，越高越有變化",
+  "en": "0 = stable and precise; higher values vary more",
+  "ja": "0 = 安定・正確、値が大きいほど多様"
+ },
+ {
+  "zh": "進階：AI 助手系統提示詞",
+  "en": "Advanced: AI assistant system prompt",
+  "ja": "詳細設定：AI アシスタントのシステムプロンプト"
+ },
+ {
+  "zh": "系統提示詞 (System Prompt)",
+  "en": "System prompt",
+  "ja": "システムプロンプト"
+ },
+ {
+  "zh": "進階：主機、搜尋與提示詞",
+  "en": "Advanced: host, search and prompt",
+  "ja": "詳細設定：ホスト・検索・プロンプト"
+ },
+ {
+  "zh": "儲存對話設定",
+  "en": "Save chat settings",
+  "ja": "チャット設定を保存"
+ },
+ {
+  "zh": "測試連線",
+  "en": "Test connection",
+  "ja": "接続テスト"
+ },
+ {
+  "zh": "送一句話給模型，確認能正常回覆",
+  "en": "Send one sentence to the model to check that it replies",
+  "ja": "モデルに一文を送り、応答を確認します"
+ },
+ {
+  "zh": "測試中，首次連線可能超過 30 秒…",
+  "en": "Testing… the first connection can take over 30 seconds",
+  "ja": "テスト中…初回接続は 30 秒以上かかることがあります"
+ },
+ {
+  "zh": "儲存供應商、模型與主機設定",
+  "en": "Save provider, model and host settings",
+  "ja": "プロバイダー・モデル・ホスト設定を保存"
+ },
+ {
+  "zh": "數據分析 (CSV)",
+  "en": "Data analysis (CSV)",
+  "ja": "データ解析 (CSV)"
+ },
+ {
+  "zh": "模型產生程式，本機沙盒執行分析。",
+  "en": "A model writes the code; the analysis runs in a local sandbox.",
+  "ja": "モデルがコードを生成し、ローカルのサンドボックスで解析を実行します。"
+ },
+ {
+  "zh": "由哪個模型產生分析程式？",
+  "en": "Which model writes the analysis code?",
+  "ja": "解析コードを生成するモデルは？"
+ },
+ {
+  "zh": "雲端模型",
+  "en": "Cloud model",
+  "ja": "クラウドモデル"
+ },
+ {
+  "zh": "統計與繪圖品質較好（推薦）",
+  "en": "Better statistics and plots (recommended)",
+  "ja": "統計と作図の品質が高い（推奨）"
+ },
+ {
+  "zh": "地端模型",
+  "en": "Local model",
+  "ja": "ローカルモデル"
+ },
+ {
+  "zh": "完全不連外，適合機密專案",
+  "en": "Never connects out; suited to confidential projects",
+  "ja": "外部に接続しないため機密プロジェクト向け"
+ },
+ {
+  "zh": "雲端服務",
+  "en": "Cloud service",
+  "ja": "クラウドサービス"
+ },
+ {
+  "zh": "自訂（OpenAI 相容）",
+  "en": "Custom (OpenAI-compatible)",
+  "ja": "カスタム（OpenAI 互換）"
+ },
+ {
+  "zh": "選擇後自動帶入端點與模型",
+  "en": "Fills in the endpoint and model automatically",
+  "ja": "エンドポイントとモデルを自動入力します"
+ },
+ {
+  "zh": "模型名稱",
+  "en": "Model name",
+  "ja": "モデル名"
+ },
+ {
+  "zh": "API 端點",
+  "en": "API endpoint",
+  "ja": "API エンドポイント"
+ },
+ {
+  "zh": "API 金鑰",
+  "en": "API key",
+  "ja": "API キー"
+ },
+ {
+  "zh": "✅ 已儲存，不變更請留空",
+  "en": "✅ Saved; leave blank to keep it",
+  "ja": "✅ 保存済み。変更しない場合は空欄のままにしてください"
+ },
+ {
+  "zh": "貼上 Gemini / OpenAI / Groq 的 API Key",
+  "en": "Paste a Gemini / OpenAI / Groq API key",
+  "ja": "Gemini / OpenAI / Groq の API キーを貼り付けてください"
+ },
+ {
+  "zh": "資料傳送與沙盒說明",
+  "en": "What is sent and how the sandbox works",
+  "ja": "送信されるデータとサンドボックスについて"
+ },
+ {
+  "zh": "雲端模式僅傳送欄位名稱與型別；原始數據留在本機。程式於斷網容器中執行，雲端連線失敗時改用地端模型。",
+  "en": "In cloud mode only column names and types are sent; raw data stay on this machine. Code runs in a container with no network, and the local model is used if the cloud connection fails.",
+  "ja": "クラウドモードでは列名と型のみを送信し、生データはこのマシンに残ります。コードはネットワークのないコンテナで実行され、クラウド接続に失敗した場合はローカルモデルを使用します。"
+ },
+ {
+  "zh": "沙盒服務：",
+  "en": "Sandbox service:",
+  "ja": "サンドボックスサービス："
+ },
+ {
+  "zh": "（系統自動管理）",
+  "en": " (managed automatically)",
+  "ja": "（システムが自動管理）"
+ },
+ {
+  "zh": "儲存分析設定",
+  "en": "Save analysis settings",
+  "ja": "解析設定を保存"
+ },
+ {
+  "zh": "儲存分析程式的產生方式與雲端設定",
+  "en": "Save how analysis code is generated and the cloud settings",
+  "ja": "解析コードの生成方法とクラウド設定を保存"
+ },
+ {
+  "zh": "測試雲端連線",
+  "en": "Test cloud connection",
+  "ja": "クラウド接続テスト"
+ },
+ {
+  "zh": "用目前填寫的端點與金鑰呼叫雲端模型",
+  "en": "Call the cloud model with the endpoint and key entered",
+  "ja": "入力したエンドポイントとキーでクラウドモデルを呼び出します"
+ },
+ {
+  "zh": "測試中…",
+  "en": "Testing…",
+  "ja": "テスト中…"
+ },
+ {
+  "zh": "新增成員帳號、指派角色，並可直接開放筆記本。",
+  "en": "Add member accounts, assign roles and give notebook access.",
+  "ja": "メンバーアカウントの追加、ロールの割り当て、実験ノートへのアクセス付与を行います。"
+ },
+ {
+  "zh": "全部成員",
+  "en": "All members",
+  "ja": "全メンバー"
+ },
+ {
+  "zh": "權限設定",
+  "en": "Permissions",
+  "ja": "権限設定"
+ },
+ {
+  "zh": "新增成員",
+  "en": "Add member",
+  "ja": "メンバーを追加"
+ },
+ {
+  "zh": "登入帳號",
+  "en": "Username",
+  "ja": "ログイン ID"
+ },
+ {
+  "zh": "初始密碼",
+  "en": "Initial password",
+  "ja": "初期パスワード"
+ },
+ {
+  "zh": "姓名",
+  "en": "Full name",
+  "ja": "氏名"
+ },
+ {
+  "zh": "職稱 / 組別",
+  "en": "Title / group",
+  "ja": "役職・グループ"
+ },
+ {
+  "zh": "博士後研究員",
+  "en": "Postdoctoral researcher",
+  "ja": "博士研究員"
+ },
+ {
+  "zh": "實驗室成員",
+  "en": "Lab Member",
+  "ja": "ラボメンバー"
+ },
+ {
+  "zh": "寫筆記、用 AI 助手、上傳數據",
+  "en": "Write notes, use the AI assistant, upload data",
+  "ja": "ノート作成、AI アシスタントの利用、データのアップロード"
+ },
+ {
+  "zh": "計畫主持人",
+  "en": "Project Leader",
+  "ja": "プロジェクトリーダー"
+ },
+ {
+  "zh": "管理筆記本成員與貼文",
+  "en": "Manage notebook members and posts",
+  "ja": "実験ノートのメンバーと投稿を管理"
+ },
+ {
+  "zh": "內容編輯",
+  "en": "Content editor",
+  "ja": "コンテンツ編集者"
+ },
+ {
+  "zh": "發布公告、活動與相簿",
+  "en": "Publish announcements, events and albums",
+  "ja": "お知らせ・イベント・アルバムを公開"
+ },
+ {
+  "zh": "資產與耗材：僅查詢",
+  "en": "Assets & supplies: view only",
+  "ja": "資産・消耗品：閲覧のみ"
+ },
+ {
+  "zh": "僅可查詢與檢視紀錄",
+  "en": "Can only search and view records",
+  "ja": "記録の検索と閲覧のみ可能"
+ },
+ {
+  "zh": "資產與耗材：管理",
+  "en": "Assets & supplies: manage",
+  "ja": "資産・消耗品：管理"
+ },
+ {
+  "zh": "查詢、新增、修改與刪除",
+  "en": "Search, add, edit and delete",
+  "ja": "検索・追加・編集・削除"
+ },
+ {
+  "zh": "系統管理員",
+  "en": "Administrator",
+  "ja": "システム管理者"
+ },
+ {
+  "zh": "全部設定、帳號與備份",
+  "en": "All settings, accounts and backups",
+  "ja": "すべての設定・アカウント・バックアップ"
+ },
+ {
+  "zh": "角色（可複選）",
+  "en": "Roles (select any)",
+  "ja": "ロール（複数選択可）"
+ },
+ {
+  "zh": "開放筆記本（選填）",
+  "en": "Notebook access (optional)",
+  "ja": "実験ノートへのアクセス（任意）"
+ },
+ {
+  "zh": "按住 Ctrl / ⌘ 可多選",
+  "en": "Hold Ctrl / ⌘ to select several",
+  "ja": "Ctrl / ⌘ を押しながら複数選択"
+ },
+ {
+  "zh": "建立成員",
+  "en": "Create member",
+  "ja": "メンバーを作成"
+ },
+ {
+  "zh": "編輯",
+  "en": "Edit",
+  "ja": "編集"
+ },
+ {
+  "zh": "刪除 / 取消帳號",
+  "en": "Delete / cancel account",
+  "ja": "削除／アカウント停止"
+ },
+ {
+  "zh": "啟用",
+  "en": "Active",
+  "ja": "有効"
+ },
+ {
+  "zh": "停用",
+  "en": "Blocked",
+  "ja": "停止中"
+ },
+ {
+  "zh": "最近加入的成員",
+  "en": "Recently added members",
+  "ja": "最近追加されたメンバー"
+ },
+ {
+  "zh": "成員",
+  "en": "Member",
+  "ja": "メンバー"
+ },
+ {
+  "zh": "角色",
+  "en": "Roles",
+  "ja": "ロール"
+ },
+ {
+  "zh": "狀態",
+  "en": "Status",
+  "ja": "状態"
+ },
+ {
+  "zh": "尚無成員",
+  "en": "No members yet",
+  "ja": "メンバーはまだいません"
+ },
+ {
+  "zh": "建立筆記本、撰寫實驗紀錄，或管理既有內容。",
+  "en": "Create notebooks, write lab records, or manage existing content.",
+  "ja": "実験ノートの作成、実験記録の作成、既存コンテンツの管理を行います。"
+ },
+ {
+  "zh": "撰寫步驟、數據與圖表",
+  "en": "Record steps, data and charts",
+  "ja": "手順・データ・グラフを記録"
+ },
+ {
+  "zh": "瀏覽筆記本",
+  "en": "Browse notebooks",
+  "ja": "実験ノートを見る"
+ },
+ {
+  "zh": "查看所有研究專題",
+  "en": "See all research projects",
+  "ja": "すべての研究プロジェクトを表示"
+ },
+ {
+  "zh": "管理全部內容",
+  "en": "Manage all content",
+  "ja": "すべてのコンテンツを管理"
+ },
+ {
+  "zh": "篩選、發布、編輯、刪除",
+  "en": "Filter, publish, edit, delete",
+  "ja": "絞り込み・公開・編集・削除"
+ },
+ {
+  "zh": "筆記本架構",
+  "en": "Notebook structure",
+  "ja": "実験ノートの構成"
+ },
+ {
+  "zh": "調整層級與排序",
+  "en": "Adjust levels and order",
+  "ja": "階層と並び順を調整"
+ },
+ {
+  "zh": "新增筆記本",
+  "en": "New notebook",
+  "ja": "実験ノートを作成"
+ },
+ {
+  "zh": "名稱",
+  "en": "Name",
+  "ja": "名前"
+ },
+ {
+  "zh": "CRISPR 基因編輯專案",
+  "en": "CRISPR gene-editing project",
+  "ja": "CRISPR ゲノム編集プロジェクト"
+ },
+ {
+  "zh": "簡介",
+  "en": "Description",
+  "ja": "説明"
+ },
+ {
+  "zh": "導向 RNA 設計與轉染效率",
+  "en": "Guide RNA design and transfection efficiency",
+  "ja": "ガイド RNA 設計とトランスフェクション効率"
+ },
+ {
+  "zh": "放在哪個分類下",
+  "en": "Parent category",
+  "ja": "親カテゴリ"
+ },
+ {
+  "zh": "— 最上層 —",
+  "en": "— Top level —",
+  "ja": "— 最上位 —"
+ },
+ {
+  "zh": "建立筆記本",
+  "en": "Create notebook",
+  "ja": "実験ノートを作成"
+ },
+ {
+  "zh": "已發布",
+  "en": "Published",
+  "ja": "公開済み"
+ },
+ {
+  "zh": "草稿",
+  "en": "Draft",
+  "ja": "下書き"
+ },
+ {
+  "zh": "刪除",
+  "en": "Delete",
+  "ja": "削除"
+ },
+ {
+  "zh": "最近更新",
+  "en": "Recently updated",
+  "ja": "最近の更新"
+ },
+ {
+  "zh": "標題",
+  "en": "Title",
+  "ja": "タイトル"
+ },
+ {
+  "zh": "作者",
+  "en": "Author",
+  "ja": "作成者"
+ },
+ {
+  "zh": "更新時間",
+  "en": "Updated",
+  "ja": "更新日時"
+ },
+ {
+  "zh": "目前尚無實驗紀錄",
+  "en": "No lab records yet",
+  "ja": "実験記録はまだありません"
+ },
+ {
+  "zh": "定期備份資料庫，需要時可還原或搬到新主機。",
+  "en": "Back up the database regularly; restore it or move to a new server when needed.",
+  "ja": "データベースを定期的にバックアップし、必要に応じて復元や新サーバーへの移行を行います。"
+ },
+ {
+  "zh": "建立備份",
+  "en": "Create backup",
+  "ja": "バックアップを作成"
+ },
+ {
+  "zh": "備註（選填）",
+  "en": "Note (optional)",
+  "ja": "メモ（任意）"
+ },
+ {
+  "zh": "備份資料庫",
+  "en": "Back up database",
+  "ja": "データベースをバックアップ"
+ },
+ {
+  "zh": "匯出系統設定",
+  "en": "Export system configuration",
+  "ja": "システム設定をエクスポート"
+ },
+ {
+  "zh": "下載",
+  "en": "Download",
+  "ja": "ダウンロード"
+ },
+ {
+  "zh": "還原資料庫",
+  "en": "Restore database",
+  "ja": "データベースを復元"
+ },
+ {
+  "zh": "選擇備份檔",
+  "en": "Choose a backup file",
+  "ja": "バックアップファイルを選択"
+ },
+ {
+  "zh": "我了解目前的資料會被覆蓋",
+  "en": "I understand the current data will be overwritten",
+  "ja": "現在のデータが上書きされることを理解しました"
+ },
+ {
+  "zh": "開始還原",
+  "en": "Start restore",
+  "ja": "復元を開始"
+ },
+ {
+  "zh": "還沒有可用的資料庫備份。",
+  "en": "No database backup is available yet.",
+  "ja": "利用できるデータベースのバックアップはまだありません。"
+ },
+ {
+  "zh": "備份檔案",
+  "en": "Backup files",
+  "ja": "バックアップファイル"
+ },
+ {
+  "zh": "檔案",
+  "en": "File",
+  "ja": "ファイル"
+ },
+ {
+  "zh": "大小",
+  "en": "Size",
+  "ja": "サイズ"
+ },
+ {
+  "zh": "建立時間",
+  "en": "Created",
+  "ja": "作成日時"
+ },
+ {
+  "zh": "尚無備份，請先按「備份資料庫」。",
+  "en": "No backups yet; click “Back up database” first.",
+  "ja": "バックアップはまだありません。まず「データベースをバックアップ」を押してください。"
+ },
+ {
+  "zh": "搬移到新主機（指令參考）",
+  "en": "Move to a new server (command reference)",
+  "ja": "新しいサーバーへの移行（コマンド参考）"
+ },
+ {
+  "zh": "舊主機：匯出",
+  "en": "Old server: export",
+  "ja": "旧サーバー：エクスポート"
+ },
+ {
+  "zh": "新主機：載入並啟動",
+  "en": "New server: load and start",
+  "ja": "新サーバー：読み込みと起動"
+ },
+ {
+  "zh": "用 Gmail 寄送貼文分享、站內訊息與密碼重設通知。",
+  "en": "Send post shares, private messages and password resets through Gmail.",
+  "ja": "投稿の共有、メッセージ、パスワード再設定の通知を Gmail で送信します。"
+ },
+ {
+  "zh": "如何取得 Gmail 應用程式密碼？",
+  "en": "How do I get a Gmail app password?",
+  "ja": "Gmail のアプリパスワードの取得方法"
+ },
+ {
+  "zh": "開啟兩步驟驗證",
+  "en": "Turn on 2-Step Verification",
+  "ja": "2 段階認証を有効にする"
+ },
+ {
+  "zh": "Google 帳戶 → 安全性",
+  "en": "Google Account → Security",
+  "ja": "Google アカウント → セキュリティ"
+ },
+ {
+  "zh": "建立應用程式密碼",
+  "en": "Create an app password",
+  "ja": "アプリパスワードを作成"
+ },
+ {
+  "zh": "名稱填 AiELN，取得 16 碼密碼",
+  "en": "Name it AiELN to get a 16-character password",
+  "ja": "名前を AiELN にして 16 文字のパスワードを取得"
+ },
+ {
+  "zh": "填入下方並測試",
+  "en": "Enter it below and test",
+  "ja": "下に入力してテスト"
+ },
+ {
+  "zh": "儲存後按「寄測試信」",
+  "en": "Save, then click “Send test email”",
+  "ja": "保存後に「テストメールを送信」を押す"
+ },
+ {
+  "zh": "開關",
+  "en": "Switches",
+  "ja": "スイッチ"
+ },
+ {
+  "zh": "啟用 Email 寄信",
+  "en": "Enable sending email",
+  "ja": "メール送信を有効にする"
+ },
+ {
+  "zh": "站內訊息 / 貼文分享時寄 Email",
+  "en": "Email on private messages / post shares",
+  "ja": "メッセージ・投稿共有時にメールを送信"
+ },
+ {
+  "zh": "寄件帳號",
+  "en": "Sender account",
+  "ja": "送信アカウント"
+ },
+ {
+  "zh": "Gmail 帳號",
+  "en": "Gmail account",
+  "ja": "Gmail アカウント"
+ },
+ {
+  "zh": "應用程式密碼",
+  "en": "App password",
+  "ja": "アプリパスワード"
+ },
+ {
+  "zh": "16 碼，不含空格",
+  "en": "16 characters, no spaces",
+  "ja": "16 文字、スペースなし"
+ },
+ {
+  "zh": "寄件者名稱",
+  "en": "Sender name",
+  "ja": "送信者名"
+ },
+ {
+  "zh": "進階 SMTP 設定",
+  "en": "Advanced SMTP settings",
+  "ja": "SMTP の詳細設定"
+ },
+ {
+  "zh": "SMTP 主機",
+  "en": "SMTP host",
+  "ja": "SMTP ホスト"
+ },
+ {
+  "zh": "加密方式",
+  "en": "Encryption",
+  "ja": "暗号化方式"
+ },
+ {
+  "zh": "測試已儲存的寄信設定",
+  "en": "Test the saved email settings",
+  "ja": "保存したメール設定をテスト"
+ },
+ {
+  "zh": "收件者",
+  "en": "Recipient",
+  "ja": "宛先"
+ },
+ {
+  "zh": "寄測試信",
+  "en": "Send test email",
+  "ja": "テストメールを送信"
+ },
+ {
+  "zh": "您沒有修改系統基本資訊的權限。",
+  "en": "You do not have permission to change the site's basic information.",
+  "ja": "サイトの基本情報を変更する権限がありません。"
+ },
+ {
+  "zh": "已儲存實驗室資訊。",
+  "en": "Lab information saved.",
+  "ja": "ラボ情報を保存しました。"
+ },
+ {
+  "zh": "您沒有變更 AI 模型設定的權限。",
+  "en": "You do not have permission to change AI model settings.",
+  "ja": "AI モデル設定を変更する権限がありません。"
+ },
+ {
+  "zh": "已儲存對話設定：@provider / @model。",
+  "en": "Chat settings saved: @provider / @model.",
+  "ja": "チャット設定を保存しました：@provider / @model。"
+ },
+ {
+  "zh": "✅ LLM 連線測試成功！(@provider / @model，延遲 @ms ms) 模型回覆：「@reply」",
+  "en": "✅ LLM connection test succeeded (@provider / @model, @ms ms). Model reply: “@reply”",
+  "ja": "✅ LLM 接続テストに成功しました（@provider / @model、@ms ms）。モデルの応答：「@reply」"
+ },
+ {
+  "zh": "❌ LLM 連線測試失敗：@err",
+  "en": "❌ LLM connection test failed: @err",
+  "ja": "❌ LLM 接続テストに失敗しました：@err"
+ },
+ {
+  "zh": "遠端雲端模型 (Remote)",
+  "en": "Cloud model (remote)",
+  "ja": "クラウドモデル（リモート）"
+ },
+ {
+  "zh": "地端離線模型 (Local)",
+  "en": "Local model (offline)",
+  "ja": "ローカルモデル（オフライン）"
+ },
+ {
+  "zh": "已儲存分析設定：@mode / @model。",
+  "en": "Analysis settings saved: @mode / @model.",
+  "ja": "解析設定を保存しました：@mode / @model。"
+ },
+ {
+  "zh": "❌ 請先填寫遠端 API 端點網址 (Remote Base URL)。",
+  "en": "❌ Enter the remote API base URL first.",
+  "ja": "❌ 先にリモート API のベース URL を入力してください。"
+ },
+ {
+  "zh": "❌ 請先填寫遠端 API 金鑰 (Remote API Key)。",
+  "en": "❌ Enter the remote API key first.",
+  "ja": "❌ 先にリモート API キーを入力してください。"
+ },
+ {
+  "zh": "✅ 遠端大模型連線成功！(@model，延遲 @ms ms) 模型回覆：「@reply」",
+  "en": "✅ Remote model connection succeeded (@model, @ms ms). Model reply: “@reply”",
+  "ja": "✅ リモートモデルへの接続に成功しました（@model、@ms ms）。モデルの応答：「@reply」"
+ },
+ {
+  "zh": "❌ 遠端模型連線測試失敗：@err",
+  "en": "❌ Remote model connection test failed: @err",
+  "ja": "❌ リモートモデルの接続テストに失敗しました：@err"
+ },
+ {
+  "zh": "您沒有建立使用者的權限。",
+  "en": "You do not have permission to create users.",
+  "ja": "ユーザーを作成する権限がありません。"
+ },
+ {
+  "zh": "請填寫完整的「登入帳號」、「電子郵件」與「初始登入密碼」。",
+  "en": "Enter a username, an email address and an initial password.",
+  "ja": "ログイン ID、メールアドレス、初期パスワードを入力してください。"
+ },
+ {
+  "zh": "帳號名稱「@name」已存在，請使用其他名稱。",
+  "en": "The username “@name” already exists; choose another.",
+  "ja": "ログイン ID「@name」は既に使われています。別の ID を指定してください。"
+ },
+ {
+  "zh": "已建立成員「@name」。角色：@roles @nb",
+  "en": "Member “@name” created. Roles: @roles @nb",
+  "ja": "メンバー「@name」を作成しました。ロール：@roles @nb"
+ },
+ {
+  "zh": "您沒有建立筆記本分類的權限。",
+  "en": "You do not have permission to create notebooks.",
+  "ja": "実験ノートを作成する権限がありません。"
+ },
+ {
+  "zh": "請輸入新筆記本名稱。",
+  "en": "Enter a name for the new notebook.",
+  "ja": "新しい実験ノートの名前を入力してください。"
+ },
+ {
+  "zh": "已建立筆記本「@name」。",
+  "en": "Notebook “@name” created.",
+  "ja": "実験ノート「@name」を作成しました。"
+ },
+ {
+  "zh": "您沒有執行系統備份的權限。",
+  "en": "You do not have permission to run system backups.",
+  "ja": "システムのバックアップを実行する権限がありません。"
+ },
+ {
+  "zh": "備份完成：@file（@size MB） <a href=\"@url\">下載備份</a>",
+  "en": "Backup complete: @file (@size MB) <a href=\"@url\">Download backup</a>",
+  "ja": "バックアップ完了：@file（@size MB） <a href=\"@url\">バックアップをダウンロード</a>"
+ },
+ {
+  "zh": "備份建立失敗：@out",
+  "en": "Backup failed: @out",
+  "ja": "バックアップに失敗しました：@out"
+ },
+ {
+  "zh": "您沒有匯出系統設定的權限。",
+  "en": "You do not have permission to export system configuration.",
+  "ja": "システム設定をエクスポートする権限がありません。"
+ },
+ {
+  "zh": "設定已匯出：@file <a href=\"@url\">下載設定</a>",
+  "en": "Configuration exported: @file <a href=\"@url\">Download configuration</a>",
+  "ja": "設定をエクスポートしました：@file <a href=\"@url\">設定をダウンロード</a>"
+ },
+ {
+  "zh": "您沒有執行系統還原的權限。",
+  "en": "You do not have permission to restore the system.",
+  "ja": "システムを復元する権限がありません。"
+ },
+ {
+  "zh": "請先勾選「我了解還原將會以此備份覆寫目前的資料庫內容」確認框。",
+  "en": "Tick “I understand this backup will overwrite the current database” first.",
+  "ja": "先に「このバックアップで現在のデータベースが上書きされることを理解しました」にチェックを入れてください。"
+ },
+ {
+  "zh": "找不到指定的備份檔案。",
+  "en": "The selected backup file was not found.",
+  "ja": "指定したバックアップファイルが見つかりません。"
+ },
+ {
+  "zh": "✅ 已成功從備份檔「@file」還原系統資料庫並重整快取！",
+  "en": "✅ Database restored from “@file” and caches rebuilt.",
+  "ja": "✅ バックアップ「@file」からデータベースを復元し、キャッシュを再構築しました。"
+ },
+ {
+  "zh": "還原失敗：@out",
+  "en": "Restore failed: @out",
+  "ja": "復元に失敗しました：@out"
+ },
+ {
+  "zh": "您沒有修改寄信伺服器設定的權限。",
+  "en": "You do not have permission to change the email server settings.",
+  "ja": "メールサーバー設定を変更する権限がありません。"
+ },
+ {
+  "zh": "已儲存寄信設定（@state）。",
+  "en": "Email settings saved (@state).",
+  "ja": "メール設定を保存しました（@state）。"
+ },
+ {
+  "zh": "已停用",
+  "en": "Disabled",
+  "ja": "無効"
+ },
+ {
+  "zh": "您沒有寄送測試信的權限。",
+  "en": "You do not have permission to send test emails.",
+  "ja": "テストメールを送信する権限がありません。"
+ },
+ {
+  "zh": "請先輸入測試收件者 Email。",
+  "en": "Enter a test recipient email first.",
+  "ja": "先にテストメールの宛先を入力してください。"
+ },
+ {
+  "zh": "請先啟用寄信、填妥帳號與應用程式密碼，並儲存設定。",
+  "en": "Enable sending, fill in the account and app password, and save the settings first.",
+  "ja": "先にメール送信を有効にし、アカウントとアプリパスワードを入力して設定を保存してください。"
+ },
+ {
+  "zh": "✅ 測試信已成功寄送至 @to！請檢查收件匣。",
+  "en": "✅ Test email sent to @to. Check the inbox.",
+  "ja": "✅ テストメールを @to に送信しました。受信トレイを確認してください。"
+ },
+ {
+  "zh": "寄送失敗。請確認帳號、應用程式密碼與 SMTP 連線；詳情請查看系統紀錄。",
+  "en": "Sending failed. Check the account, app password and SMTP connection; see the system log for details.",
+  "ja": "送信に失敗しました。アカウント、アプリパスワード、SMTP 接続を確認してください。詳細はシステムログを参照してください。"
+ }
+]

@@ -1,0 +1,5 @@
+services:
+  private_message_enhance.route_subscriber:
+    class: Drupal\private_message_enhance\Routing\RouteSubscriber
+    tags:
+      - { name: event_subscriber }

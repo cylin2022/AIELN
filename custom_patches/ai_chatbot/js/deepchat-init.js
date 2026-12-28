@@ -56,6 +56,29 @@
         // Assign thread_id to chat.
         setThreadId(drupalSettings.ai_deepchat.thread_id);
 
+        // Switch active conversation thread dynamically without full page reload.
+        Drupal.switchDeepchatThread = (threadId, messages) => {
+          const normalized = (messages || []).map((m) => ({
+            role: (m.role === 'assistant') ? 'ai' : m.role,
+            html: m.html || '',
+          }));
+          drupalSettings.ai_deepchat.messages = normalized;
+          setThreadId(threadId);
+          deepchatElement.clearMessages(false);
+          delete deepchatElement._activeService;
+          deepchatElement.onRender();
+          setTimeout(() => {
+            if (deepchatElement.getMessages && deepchatElement.getMessages().length === 0 && normalized.length > 0) {
+              normalized.forEach((m) => {
+                deepchatElement.addMessage(m, false);
+              });
+            }
+            if (typeof deepchatElement.scrollToBottom === 'function') {
+              deepchatElement.scrollToBottom();
+            }
+          }, 40);
+        };
+
         // Function to clear messages
         Drupal.clearDeepchatMessages = (event) => {
           // Don't run parent event
@@ -137,7 +160,12 @@
           // Ensure credentials are sent.
           request.credentials = 'include';
 
-          // Attach current ELN page/editor context if available.
+          // Attach current ELN page/editor context & active thread_id if available.
+          if (request.body && typeof request.body === 'object') {
+            if (drupalSettings.ai_deepchat && drupalSettings.ai_deepchat.thread_id) {
+              request.body.thread_id = drupalSettings.ai_deepchat.thread_id;
+            }
+          }
           if (Drupal.aiElnBridge && request.body && typeof request.body === 'object') {
             const pageContext = Drupal.aiElnBridge.getPageContext();
             if (pageContext) {
@@ -260,7 +288,7 @@
                 const text = (clone.innerText || clone.textContent || '').trim();
                 navigator.clipboard.writeText(text);
                 if (Drupal.aiElnBridge && typeof Drupal.aiElnBridge.showToast === 'function') {
-                  Drupal.aiElnBridge.showToast('✓ ' + Drupal.t('已複製 AI 回覆內容'));
+                  Drupal.aiElnBridge.showToast('✓ ' + Drupal.t('AI reply copied'));
                 }
               }
             }

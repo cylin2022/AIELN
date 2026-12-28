@@ -11,6 +11,8 @@ RUN apt-get update && apt-get install -y \
     libonig-dev \
     libxml2-dev \
     libzip-dev \
+    libffi-dev \
+    rsync \
     libicu-dev \
     libjpeg-dev \
     libfreetype6-dev \
@@ -21,7 +23,7 @@ RUN apt-get update && apt-get install -y \
     mariadb-client \
     supervisor \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl opcache \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl opcache ffi \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install Composer
@@ -59,6 +61,16 @@ COPY --chown=www-data:www-data web /var/www/html/web/
 COPY --chown=www-data:www-data vendor /var/www/html/vendor/
 COPY --chown=www-data:www-data composer.json /var/www/html/
 COPY --chown=www-data:www-data composer.lock /var/www/html/
+
+# Keep the locked Composer dependencies and local patch/TUF inputs reproducible.
+COPY --chown=www-data:www-data patches /var/www/html/patches/
+COPY --chown=www-data:www-data tuf /var/www/html/tuf/
+RUN install -d -o www-data -g www-data -m 0750 \
+    /var/www/.config/composer /var/www/.cache/composer /var/www/html/private/backups
+USER www-data
+RUN COMPOSER_HOME=/var/www/.config/composer COMPOSER_CACHE_DIR=/var/www/.cache/composer \
+    composer install --no-interaction --prefer-dist --optimize-autoloader
+USER root
 
 # Create required directories
 RUN mkdir -p /var/www/html/web/sites/default/files \

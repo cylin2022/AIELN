@@ -176,10 +176,23 @@
   }
 
   function enhancePostLinks(shadowRoot) {
-    // 1. Ensure existing links to /node/ or /forum/ navigate directly in current window
+    // 0. Unwrap any inline <code>[Title](/ja/node/123)</code> elements into real <a> links.
+    shadowRoot.querySelectorAll('code:not(pre > code):not([data-eln-code-checked])').forEach((codeEl) => {
+      codeEl.setAttribute('data-eln-code-checked', '1');
+      const raw = (codeEl.textContent || '').trim();
+      const mdLink = raw.match(/^\[([^\]]+)\]\((\/(?:(?:ja|zh-hant|en)\/)?(?:node|forum|taxonomy\/term)\/\d+[^\s)]*)\)$/i);
+      if (mdLink) {
+        const a = document.createElement('a');
+        a.href = mdLink[2];
+        a.textContent = mdLink[1];
+        codeEl.replaceWith(a);
+      }
+    });
+
+    // 1. Ensure existing links to /node/, /forum/, or /taxonomy/term/ (with optional lang prefix) navigate directly in current window
     shadowRoot.querySelectorAll('a[href]:not([data-eln-link-done])').forEach((a) => {
       const href = a.getAttribute('href') || '';
-      const localMatch = href.match(/^(?:https?:\/\/[^/]+)?(\/(?:node|forum)\/\d+[^\s]*)$/i);
+      const localMatch = href.match(/^(?:https?:\/\/[^/]+)?(\/(?:(?:ja|zh-hant|en)\/)?(?:node|forum|taxonomy\/term)\/\d+[^\s]*)$/i);
       if (localMatch) {
         a.setAttribute('href', localMatch[1]);
         a.removeAttribute('target');

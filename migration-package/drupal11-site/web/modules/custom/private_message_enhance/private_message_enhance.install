@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and database schema hooks for Private Message Enhance.
+ */
+
+use Drupal\private_message_enhance\Controller\MessageApiController;
+
+/**
+ * Implements hook_schema().
+ */
+function private_message_enhance_schema(): array {
+  return [
+    'eln_waterball' => MessageApiController::waterballSchema(),
+  ];
+}

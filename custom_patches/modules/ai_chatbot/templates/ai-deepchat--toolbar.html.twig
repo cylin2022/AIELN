@@ -1,13 +1,22 @@
 {{ attach_library('ai_chatbot/toolbar-chatbot') }}
+{% set avatar_url = settings.bot_image|default('/modules/contrib/ai/modules/ai_chatbot/assets/aieln-avatar.png') %}
 
-<div class="{{ current_theme }} ai-deepchat chat-container {{ settings.placement }}" data-chat-id="bot1">
+<div class="{{ current_theme }} ai-deepchat chat-container {{ settings.placement }}" data-chat-id="bot1" style="--ai-bot-avatar: url('{{ avatar_url }}');">
   <div class="sidebar-header" title="{{ 'Drag to move window (double-click to maximize)'|t }}">
     <div class="sidebar-header--title">
-      <span class="sidebar-header--title-text">{{ settings.bot_name|default('小星'|t) }}</span>
+      <span class="sidebar-header--title-text">{{ settings.bot_name|default('Stella'|t) }}</span>
       {% if settings.active_model_label %}
         <span class="sidebar-header--model" title="{{ 'Active AI model'|t }}">{{ settings.active_model_label }}</span>
       {% endif %}
     </div>
+
+    <button type="button" title="{{ 'New chat'|t }}" class="sidebar-header--icon toolbar-button" aria-label="{{ 'New chat'|t }}" data-eln-action="new-chat">
+      <span class="ai-header-btn-glyph" aria-hidden="true">＋</span>
+    </button>
+
+    <button type="button" title="{{ 'Chat history'|t }}" class="sidebar-header--icon toolbar-button" aria-label="{{ 'Chat history'|t }}" data-eln-action="toggle-history">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    </button>
 
     <button type="button" title="{{ 'Maximize / Restore window'|t }}" class="sidebar-header--icon toolbar-button maximize-toggle" aria-label="{{ 'Maximize / Restore window'|t }}" data-action="toggle-maximize">
       <span class="ai-header-btn-glyph" aria-hidden="true">⤢</span>
@@ -29,31 +38,42 @@
   <div class="ai-eln-toolbar" role="toolbar" aria-label="{{ 'ELN Content Interaction'|t }}">
     <button type="button" class="ai-eln-chip is-active" data-eln-action="toggle-sync" title="{{ 'Automatically include current ELN page/editor content as context'|t }}">
       <span class="ai-eln-chip-dot"></span>
-      <span class="ai-eln-chip-label">{{ '連結本頁內容'|t }}</span>
+      <span class="ai-eln-chip-label">{{ 'Link this page'|t }}</span>
     </button>
     <button type="button" class="ai-eln-chip" data-eln-action="summarize-page" title="{{ 'Summarize the current ELN note or editor content'|t }}">
-      📝 {{ '摘要本頁'|t }}
+      📝 {{ 'Summarise page'|t }}
     </button>
     <button type="button" class="ai-eln-chip" data-eln-action="analyze-page" title="{{ 'Analyze current experiment and suggest improvements'|t }}">
-      🔬 {{ '分析實驗'|t }}
+      🔬 {{ 'Analyse experiment'|t }}
     </button>
     <button type="button" class="ai-eln-chip ai-eln-chip--csv" data-eln-action="toggle-csv-sandbox" title="{{ 'Upload CSV for isolated Docker Python statistical test & Plotly chart'|t }}">
-      📊 {{ 'CSV 沙盒分析'|t }}
+      📊 {{ 'CSV sandbox analysis'|t }}
     </button>
     <button type="button" class="ai-eln-chip ai-eln-chip--insert" data-eln-action="insert-last" title="{{ 'Insert the latest AI response into the ELN editor'|t }}">
-      📥 {{ '插入編輯器'|t }}
+      📥 {{ 'Insert into editor'|t }}
     </button>
+  </div>
+
+  <div class="ai-eln-history-panel hidden" data-eln-history-panel>
+    <div class="ai-eln-history-header">
+      <span class="ai-eln-history-title">🕘 {{ 'Chat history'|t }}</span>
+      <div class="ai-eln-history-actions">
+        <button type="button" class="ai-eln-history-new-btn" data-eln-history-new>＋ {{ 'New chat'|t }}</button>
+        <button type="button" class="ai-eln-history-close-btn" data-eln-history-close aria-label="{{ 'Close'|t }}">×</button>
+      </div>
+    </div>
+    <div class="ai-eln-history-list" data-eln-history-list></div>
   </div>
 
   <div class="ai-eln-csv-panel hidden" data-eln-csv-panel>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#99f6e4;font-weight:600;">
-      <span>🐳 地端隔離 Docker 科學沙盒（Pandas · SciPy · Plotly）</span>
-      <button type="button" data-eln-csv-close style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;" aria-label="Close">×</button>
+      <span>🐳 {{ 'Isolated local Docker science sandbox (Pandas · SciPy · Plotly)'|t }}</span>
+      <button type="button" data-eln-csv-close style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:15px;line-height:1;" aria-label="{{ 'Close'|t }}">×</button>
     </div>
     <input type="file" accept=".csv,.tsv,.txt" data-eln-csv-file style="font-size:12px;color:#e2e8f0;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:5px 8px;" />
     <div style="display:flex;gap:6px;align-items:center;">
-      <input type="text" data-eln-csv-prompt placeholder="輸入分析需求（例如：比較兩組 t-test 並畫盒鬚圖；留空自動分析）" style="flex:1;font-size:12.5px;color:#f8fafc;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px 10px;" />
-      <button type="button" data-eln-csv-run style="flex:0 0 auto;background:linear-gradient(135deg,#0d9488,#0284c7);color:#ffffff;border:none;border-radius:6px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;">🚀 執行</button>
+      <input type="text" data-eln-csv-prompt placeholder="{{ 'Describe the analysis (e.g. compare two groups with a t-test and draw a box plot; leave blank for automatic analysis)'|t }}" style="flex:1;font-size:12.5px;color:#f8fafc;background:#0f172a;border:1px solid #334155;border-radius:6px;padding:6px 10px;" />
+      <button type="button" data-eln-csv-run style="flex:0 0 auto;background:linear-gradient(135deg,#0d9488,#0284c7);color:#ffffff;border:none;border-radius:6px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;">🚀 {{ 'Run'|t }}</button>
     </div>
     <div data-eln-csv-status style="font-size:12px;color:#94a3b8;display:none;"></div>
   </div>
@@ -69,9 +89,9 @@
   >
     <div class="chat-header">
       <div class="chat-title">
-        {{ '嗨！我是小星'|t }} 👽✨
+        {{ 'Hi! I’m Stella'|t }} <img class="ai-welcome-avatar" src="{{ avatar_url }}" alt="" width="24" height="24" style="width:24px;height:24px;vertical-align:-5px;object-fit:contain;display:inline-block;margin:0 3px;" />✨
         <br />
-        <span>{{ '我是您的 AiELN 小外星人實驗室助手！您可以任意拖曳此視窗、選取頁面上的實驗文字向我提問，或將我的回覆直接插入編輯器。'|t }}</span>
+        <span>{{ 'I’m your AiELN little alien lab assistant! Drag this window anywhere, select experiment text on the page to ask me about it, or insert my replies straight into the editor.'|t }}</span>
       </div>
     </div>
   </deep-chat>

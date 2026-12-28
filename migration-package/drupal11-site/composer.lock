@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5dca0b82a54e587bc45e6a9690e12f45",
+    "content-hash": "edf052c1bd8a31013ae89ad9e8a5accf",
     "packages": [
         {
             "name": "allanpichardo/mysql-vector",
@@ -65,6 +65,12 @@
                 "issues": "https://github.com/allanpichardo/mysql-vector/issues",
                 "source": "https://github.com/allanpichardo/mysql-vector/tree/v2.0.4"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "allanpichardo/mysql-vector/2.0.4.0"
+                }
+            },
             "time": "2025-01-20T22:17:45+00:00"
         },
         {
@@ -108,6 +114,12 @@
             "support": {
                 "issues": "https://github.com/ankane/onnxruntime-php/issues",
                 "source": "https://github.com/ankane/onnxruntime-php"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "ankane/onnxruntime/0.2.9.0"
+                }
             },
             "time": "2026-02-20T06:14:44+00:00"
         },
@@ -228,6 +240,12 @@
                 "issues": "https://github.com/asm89/stack-cors/issues",
                 "source": "https://github.com/asm89/stack-cors/tree/v2.4.0"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "asm89/stack-cors/2.4.0.0"
+                }
+            },
             "time": "2026-01-28T13:08:04+00:00"
         },
         {
@@ -276,6 +294,12 @@
             "support": {
                 "issues": "https://github.com/bdelespierre/php-kmeans/issues",
                 "source": "https://github.com/bdelespierre/php-kmeans/tree/v2.2.0"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "bdelespierre/php-kmeans/2.2.0.0"
+                }
             },
             "time": "2021-08-31T11:54:28+00:00"
         },
@@ -622,6 +646,12 @@
                     "type": "github"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "composer/semver/3.4.4.0"
+                }
+            },
             "time": "2025-08-20T19:15:30+00:00"
         },
         {
@@ -1281,6 +1311,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "doctrine/lexer/3.0.3.0"
+                }
+            },
             "time": "2026-10-01T06:59:29+00:00"
         },
         {
@@ -1581,6 +1617,10 @@
                     "homepage": "https://www.drupal.org/user/3637917"
                 },
                 {
+                    "name": "breidert",
+                    "homepage": "https://www.drupal.org/user/135619"
+                },
+                {
                     "name": "b_sharpe",
                     "homepage": "https://www.drupal.org/user/2512258"
                 },
@@ -1642,8 +1682,18 @@
                 }
             ],
             "homepage": "https://www.drupal.org/project/ai",
+            "keywords": [
+                "Actively maintained",
+                "Automation"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/ai"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://packages.drupal.org/8",
+                    "target": "drupal/ai-ai_search/1.5.1.0"
+                }
             }
         },
         {
@@ -2419,6 +2469,114 @@
             }
         },
         {
+            "name": "drupal/automatic_updates",
+            "version": "4.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/automatic_updates.git",
+                "reference": "4.1.0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/automatic_updates-4.1.0.zip",
+                "reference": "4.1.0",
+                "shasum": "f6a84fd946cb24d151c2436e7b6a8ef5508f14ae"
+            },
+            "require": {
+                "composer-runtime-api": "^2.1",
+                "drupal/core": "^11.2",
+                "ext-json": "*",
+                "symfony/console": "^6.2 || ^7"
+            },
+            "conflict": {
+                "php-tuf/composer-integration": "<1-alpha11"
+            },
+            "require-dev": {
+                "colinodell/psr-testlogger": "^1.2",
+                "symfony/config": "^6.2 || ^7"
+            },
+            "bin": [
+                "auto-update"
+            ],
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "4.1.0",
+                    "datestamp": "1768871257",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Drupal\\automatic_updates\\Development\\": "scripts/src"
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "scripts": {
+                "phpcbf": [
+                    "scripts/phpcbf.sh"
+                ],
+                "phpcs": [
+                    "scripts/phpcs.sh"
+                ],
+                "test": [
+                    "Composer\\Config::disableProcessTimeout",
+                    "scripts/phpunit.sh"
+                ],
+                "core-convert": [
+                    "Drupal\\automatic_updates\\Development\\ConverterCommand"
+                ],
+                "core-commit": [
+                    "Drupal\\automatic_updates\\Development\\ConverterCommand::makeCommit"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "catch",
+                    "homepage": "https://www.drupal.org/user/35733"
+                },
+                {
+                    "name": "drumm",
+                    "homepage": "https://www.drupal.org/user/3064"
+                },
+                {
+                    "name": "hestenet",
+                    "homepage": "https://www.drupal.org/user/54034"
+                },
+                {
+                    "name": "mlhess",
+                    "homepage": "https://www.drupal.org/user/102818"
+                },
+                {
+                    "name": "phenaproxima",
+                    "homepage": "https://www.drupal.org/user/205645"
+                },
+                {
+                    "name": "tedbow",
+                    "homepage": "https://www.drupal.org/user/240860"
+                },
+                {
+                    "name": "xjm",
+                    "homepage": "https://www.drupal.org/user/65776"
+                }
+            ],
+            "description": "Drupal Automatic Updates",
+            "homepage": "https://www.drupal.org/project/automatic_updates",
+            "keywords": [
+                "Drupal"
+            ],
+            "support": {
+                "source": "http://cgit.drupalcode.org/automatic_updates",
+                "issues": "https://www.drupal.org/project/issues/automatic_updates"
+            }
+        },
+        {
             "name": "drupal/bootstrap5",
             "version": "4.0.8",
             "source": {
@@ -2594,16 +2752,16 @@
         },
         {
             "name": "drupal/core",
-            "version": "11.4.12",
+            "version": "11.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core.git",
-                "reference": "d383935b2ee61cef905fa7d1f84642160a89a942"
+                "reference": "ec81468a1e534a8a5a0b803060dbe782a709ef77"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/drupal/core/zipball/d383935b2ee61cef905fa7d1f84642160a89a942",
-                "reference": "d383935b2ee61cef905fa7d1f84642160a89a942",
+                "url": "https://api.github.com/repos/drupal/core/zipball/ec81468a1e534a8a5a0b803060dbe782a709ef77",
+                "reference": "ec81468a1e534a8a5a0b803060dbe782a709ef77",
                 "shasum": ""
             },
             "require": {
@@ -2776,7 +2934,7 @@
             ],
             "description": "Drupal is an open source content management platform powering millions of websites and applications.",
             "support": {
-                "source": "https://github.com/drupal/core/tree/11.4.12"
+                "source": "https://github.com/drupal/core/tree/11.4.13"
             },
             "funding": [
                 {
@@ -2784,11 +2942,17 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-06T22:05:10+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "drupal/core/11.4.13.0"
+                }
+            },
+            "time": "2026-11-18T14:44:34+00:00"
         },
         {
             "name": "drupal/core-composer-scaffold",
-            "version": "11.4.12",
+            "version": "11.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-composer-scaffold.git",
@@ -2832,13 +2996,19 @@
                 "drupal"
             ],
             "support": {
-                "source": "https://github.com/drupal/core-composer-scaffold/tree/11.4.12"
+                "source": "https://github.com/drupal/core-composer-scaffold/tree/11.4.13"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "drupal/core-composer-scaffold/11.4.13.0"
+                }
             },
             "time": "2026-07-09T23:23:24+00:00"
         },
         {
             "name": "drupal/core-project-message",
-            "version": "11.4.12",
+            "version": "11.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-project-message.git",
@@ -2878,11 +3048,17 @@
             "support": {
                 "source": "https://github.com/drupal/core-project-message/tree/11.5.0-beta1"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "drupal/core-project-message/11.4.13.0"
+                }
+            },
             "time": "2026-01-07T19:00:53+00:00"
         },
         {
             "name": "drupal/core-recipe-unpack",
-            "version": "11.4.12",
+            "version": "11.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-recipe-unpack.git",
@@ -2925,27 +3101,33 @@
             "support": {
                 "source": "https://github.com/drupal/core-recipe-unpack/tree/11.5.0-beta1"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "drupal/core-recipe-unpack/11.4.13.0"
+                }
+            },
             "time": "2026-01-07T19:00:53+00:00"
         },
         {
             "name": "drupal/core-recommended",
-            "version": "11.4.12",
+            "version": "11.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-recommended.git",
-                "reference": "30234a02ba4ae4e30b1bb54efaaca2c9834e2c1d"
+                "reference": "84c62025acb64562b191b200a33dab043c3590db"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/drupal/core-recommended/zipball/30234a02ba4ae4e30b1bb54efaaca2c9834e2c1d",
-                "reference": "30234a02ba4ae4e30b1bb54efaaca2c9834e2c1d",
+                "url": "https://api.github.com/repos/drupal/core-recommended/zipball/84c62025acb64562b191b200a33dab043c3590db",
+                "reference": "84c62025acb64562b191b200a33dab043c3590db",
                 "shasum": ""
             },
             "require": {
                 "asm89/stack-cors": "~v2.4.0",
                 "composer/semver": "~3.4.4",
                 "doctrine/lexer": "~3.0.1",
-                "drupal/core": "11.4.12",
+                "drupal/core": "11.4.13",
                 "egulias/email-validator": "~4.0.4",
                 "justinrainbow/json-schema": "~6.8.2",
                 "marc-mabe/php-enum": "~v4.7.2",
@@ -3003,9 +3185,15 @@
             ],
             "description": "Core and its dependencies with known-compatible minor versions. Require this project INSTEAD OF drupal/core.",
             "support": {
-                "source": "https://github.com/drupal/core-recommended/tree/11.4.12"
+                "source": "https://github.com/drupal/core-recommended/tree/11.4.13"
             },
-            "time": "2026-11-06T22:05:10+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "drupal/core-recommended/11.4.13.0"
+                }
+            },
+            "time": "2026-11-18T14:44:34+00:00"
         },
         {
             "name": "drupal/ctools",
@@ -4072,6 +4260,12 @@
             "support": {
                 "source": "https://git.drupalcode.org/project/forum",
                 "issues": "http://drupal.org/project/issues/forum"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://packages.drupal.org/8",
+                    "target": "drupal/forum/1.1.3.0"
+                }
             }
         },
         {
@@ -4585,6 +4779,12 @@
             "homepage": "https://www.drupal.org/project/history",
             "support": {
                 "source": "https://git.drupalcode.org/project/history"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://packages.drupal.org/8",
+                    "target": "drupal/history/1.0.0.0"
+                }
             }
         },
         {
@@ -6164,26 +6364,26 @@
         },
         {
             "name": "egulias/email-validator",
-            "version": "4.0.4",
+            "version": "4.0.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/egulias/EmailValidator.git",
-                "reference": "d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa"
+                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa",
-                "reference": "d42c8731f0624ad6bdc8d3e5e9a4524f68801cfa",
+                "url": "https://api.github.com/repos/egulias/EmailValidator/zipball/9bef884e12278a7b89b64adbfb9379c021d3c102",
+                "reference": "9bef884e12278a7b89b64adbfb9379c021d3c102",
                 "shasum": ""
             },
             "require": {
-                "doctrine/lexer": "^2.0 || ^3.0",
+                "doctrine/lexer": "^3.0.3",
                 "php": ">=8.1",
-                "symfony/polyfill-intl-idn": "^1.26"
+                "symfony/polyfill-intl-idn": "^1.43"
             },
             "require-dev": {
-                "phpunit/phpunit": "^10.2",
-                "vimeo/psalm": "^5.12"
+                "phpunit/phpunit": "^10.5.67",
+                "vimeo/psalm": "^5.26.1"
             },
             "suggest": {
                 "ext-intl": "PHP Internationalization Libraries are required to use the SpoofChecking validation"
@@ -6219,7 +6419,7 @@
             ],
             "support": {
                 "issues": "https://github.com/egulias/EmailValidator/issues",
-                "source": "https://github.com/egulias/EmailValidator/tree/4.0.4"
+                "source": "https://github.com/egulias/EmailValidator/tree/4.0.5"
             },
             "funding": [
                 {
@@ -6227,7 +6427,13 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-03-06T22:45:56+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "egulias/email-validator/4.0.5.0"
+                }
+            },
+            "time": "2026-11-22T16:52:20+00:00"
         },
         {
             "name": "ezyang/htmlpurifier",
@@ -6480,22 +6686,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.16.1",
+            "version": "7.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "81755d989b3007ca7f88a069857553cd08e7dc2e"
+                "reference": "f61ba5ea0a55032a55ddbb72cab7d307c1043654"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/81755d989b3007ca7f88a069857553cd08e7dc2e",
-                "reference": "81755d989b3007ca7f88a069857553cd08e7dc2e",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/f61ba5ea0a55032a55ddbb72cab7d307c1043654",
+                "reference": "f61ba5ea0a55032a55ddbb72cab7d307c1043654",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "guzzlehttp/promises": "^2.6",
-                "guzzlehttp/psr7": "^2.13.2",
+                "guzzlehttp/promises": "^2.6.2",
+                "guzzlehttp/psr7": "^2.13.6",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -6588,7 +6794,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.16.1"
+                "source": "https://github.com/guzzle/guzzle/tree/7.17.0"
             },
             "funding": [
                 {
@@ -6604,20 +6810,26 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-25T21:35:21+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "guzzlehttp/guzzle/7.17.0.0"
+                }
+            },
+            "time": "2026-11-22T16:49:11+00:00"
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "2.6.0",
+            "version": "2.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "3d88c829bd5f13d13847b39067dbf09a60af2154"
+                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/3d88c829bd5f13d13847b39067dbf09a60af2154",
-                "reference": "3d88c829bd5f13d13847b39067dbf09a60af2154",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
+                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
                 "shasum": ""
             },
             "require": {
@@ -6672,7 +6884,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/2.6.0"
+                "source": "https://github.com/guzzle/promises/tree/2.6.2"
             },
             "funding": [
                 {
@@ -6688,20 +6900,26 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-18T12:46:59+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "guzzlehttp/promises/2.6.2.0"
+                }
+            },
+            "time": "2026-11-21T03:45:23+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.3",
+            "version": "2.13.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "6d3cd8285a97eaa352956a4ada92fa03ecce1c4e"
+                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/6d3cd8285a97eaa352956a4ada92fa03ecce1c4e",
-                "reference": "6d3cd8285a97eaa352956a4ada92fa03ecce1c4e",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
+                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
                 "shasum": ""
             },
             "require": {
@@ -6791,7 +7009,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.3"
+                "source": "https://github.com/guzzle/psr7/tree/2.13.6"
             },
             "funding": [
                 {
@@ -6807,7 +7025,13 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-12T15:57:42+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "guzzlehttp/psr7/2.13.6.0"
+                }
+            },
+            "time": "2026-11-21T23:48:40+00:00"
         },
         {
             "name": "justinrainbow/json-schema",
@@ -6881,6 +7105,12 @@
             "support": {
                 "issues": "https://github.com/jsonrainbow/json-schema/issues",
                 "source": "https://github.com/jsonrainbow/json-schema/tree/6.8.2"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "justinrainbow/json-schema/6.8.2.0"
+                }
             },
             "time": "2026-05-05T05:39:01+00:00"
         },
@@ -7465,6 +7695,12 @@
                 "issues": "https://github.com/marc-mabe/php-enum/issues",
                 "source": "https://github.com/marc-mabe/php-enum/tree/v4.7.2"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "marc-mabe/php-enum/4.7.2.0"
+                }
+            },
             "time": "2025-09-14T11:18:39+00:00"
         },
         {
@@ -7533,6 +7769,12 @@
                 "issues": "https://github.com/Masterminds/html5-php/issues",
                 "source": "https://github.com/Masterminds/html5-php/tree/2.12.0"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "masterminds/html5/2.12.0.0"
+                }
+            },
             "time": "2026-10-25T08:57:58+00:00"
         },
         {
@@ -7581,6 +7823,12 @@
             "support": {
                 "issues": "https://github.com/mck89/peast/issues",
                 "source": "https://github.com/mck89/peast/tree/v1.17.7"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "mck89/peast/1.17.7.0"
+                }
             },
             "time": "2026-07-21T11:56:06+00:00"
         },
@@ -7932,6 +8180,148 @@
             "time": "2026-10-31T15:12:58+00:00"
         },
         {
+            "name": "paragonie/random_compat",
+            "version": "v9.99.100",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/paragonie/random_compat.git",
+                "reference": "996434e5492cb4c3edcb9168db6fbb1359ef965a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/paragonie/random_compat/zipball/996434e5492cb4c3edcb9168db6fbb1359ef965a",
+                "reference": "996434e5492cb4c3edcb9168db6fbb1359ef965a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">= 7"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "4.*|5.*",
+                "vimeo/psalm": "^1"
+            },
+            "suggest": {
+                "ext-libsodium": "Provides a modern crypto API that can be used to generate random bytes."
+            },
+            "type": "library",
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Paragon Initiative Enterprises",
+                    "email": "security@paragonie.com",
+                    "homepage": "https://paragonie.com"
+                }
+            ],
+            "description": "PHP 5.x polyfill for random_bytes() and random_int() from PHP 7",
+            "keywords": [
+                "csprng",
+                "polyfill",
+                "pseudorandom",
+                "random"
+            ],
+            "support": {
+                "email": "info@paragonie.com",
+                "issues": "https://github.com/paragonie/random_compat/issues",
+                "source": "https://github.com/paragonie/random_compat"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "paragonie/random_compat/9.99.100.0"
+                }
+            },
+            "time": "2020-10-15T08:29:30+00:00"
+        },
+        {
+            "name": "paragonie/sodium_compat",
+            "version": "v1.25.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/paragonie/sodium_compat.git",
+                "reference": "549022519d922f17f7eead2e0405db08fc0ace51"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/paragonie/sodium_compat/zipball/549022519d922f17f7eead2e0405db08fc0ace51",
+                "reference": "549022519d922f17f7eead2e0405db08fc0ace51",
+                "shasum": ""
+            },
+            "require": {
+                "paragonie/random_compat": ">=1",
+                "php": "^5.2.4|^5.3|^5.4|^5.5|^5.6|^7|^8"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^3|^4|^5|^6|^7|^8|^9"
+            },
+            "suggest": {
+                "ext-libsodium": "PHP < 7.0: Better performance, password hashing (Argon2i), secure memory management (memzero), and better security.",
+                "ext-sodium": "PHP >= 7.0: Better performance, password hashing (Argon2i), secure memory management (memzero), and better security."
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "autoload.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "ISC"
+            ],
+            "authors": [
+                {
+                    "name": "Paragon Initiative Enterprises",
+                    "email": "security@paragonie.com"
+                },
+                {
+                    "name": "Frank Denis",
+                    "email": "jedisct1@pureftpd.org"
+                }
+            ],
+            "description": "Pure PHP implementation of libsodium; uses the PHP extension if it exists",
+            "keywords": [
+                "Authentication",
+                "BLAKE2b",
+                "ChaCha20",
+                "ChaCha20-Poly1305",
+                "Chapoly",
+                "Curve25519",
+                "Ed25519",
+                "EdDSA",
+                "Edwards-curve Digital Signature Algorithm",
+                "Elliptic Curve Diffie-Hellman",
+                "Poly1305",
+                "Pure-PHP cryptography",
+                "RFC 7748",
+                "RFC 8032",
+                "Salpoly",
+                "Salsa20",
+                "X25519",
+                "XChaCha20-Poly1305",
+                "XSalsa20-Poly1305",
+                "Xchacha20",
+                "Xsalsa20",
+                "aead",
+                "cryptography",
+                "ecdh",
+                "elliptic curve",
+                "elliptic curve cryptography",
+                "encryption",
+                "libsodium",
+                "php",
+                "public-key cryptography",
+                "secret-key cryptography",
+                "side-channel resistant"
+            ],
+            "support": {
+                "issues": "https://github.com/paragonie/sodium_compat/issues",
+                "source": "https://github.com/paragonie/sodium_compat/tree/v1.25.0"
+            },
+            "time": "2026-11-20T08:01:16+00:00"
+        },
+        {
             "name": "pear/archive_tar",
             "version": "1.6.1",
             "source": {
@@ -7999,6 +8389,12 @@
                 "issues": "http://pear.php.net/bugs/search.php?cmd=display&package_name[]=Archive_Tar",
                 "source": "https://github.com/pear/Archive_Tar"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "pear/archive_tar/1.6.1.0"
+                }
+            },
             "time": "2026-08-19T17:37:49+00:00"
         },
         {
@@ -8050,6 +8446,12 @@
                 "issues": "http://pear.php.net/bugs/search.php?cmd=display&package_name[]=Console_Getopt",
                 "source": "https://github.com/pear/Console_Getopt"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "pear/console_getopt/1.4.3.0"
+                }
+            },
             "time": "2019-11-20T18:27:48+00:00"
         },
         {
@@ -8098,6 +8500,12 @@
             "support": {
                 "issues": "http://pear.php.net/bugs/search.php?cmd=display&package_name[]=PEAR",
                 "source": "https://github.com/pear/pear-core-minimal"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "pear/pear-core-minimal/1.10.18.0"
+                }
             },
             "time": "2025-12-14T20:37:07+00:00"
         },
@@ -8157,6 +8565,12 @@
             "support": {
                 "issues": "http://pear.php.net/bugs/search.php?cmd=display&package_name[]=PEAR_Exception",
                 "source": "https://github.com/pear/PEAR_Exception"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "pear/pear_exception/1.0.2.0"
+                }
             },
             "time": "2021-03-21T15:43:46+00:00"
         },
@@ -8568,6 +8982,62 @@
             "time": "2024-03-15T13:55:21+00:00"
         },
         {
+            "name": "php-tuf/composer-integration",
+            "version": "1.0.0-alpha14",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-tuf/composer-integration.git",
+                "reference": "e9a793cfcd617578962722117a6e381545f9b72d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-tuf/composer-integration/zipball/e9a793cfcd617578962722117a6e381545f9b72d",
+                "reference": "e9a793cfcd617578962722117a6e381545f9b72d",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^2.6",
+                "guzzlehttp/psr7": "^2.4",
+                "php-tuf/php-tuf": "^0.1.7"
+            },
+            "require-dev": {
+                "composer/composer": "^2.9",
+                "dms/phpunit-arraysubset-asserts": "^0.5.0",
+                "phpunit/phpunit": "^9.5",
+                "symfony/process": "^6"
+            },
+            "type": "composer-plugin",
+            "extra": {
+                "class": "Tuf\\ComposerIntegration\\Plugin",
+                "plugin-modifies-downloads": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tuf\\ComposerIntegration\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Adam Globus-Hoenich",
+                    "email": "adam@phenaproxima.net"
+                },
+                {
+                    "name": "Ted Bowman",
+                    "email": "tedbow@gmail.com"
+                }
+            ],
+            "description": "Secures Composer downloads with PHP-TUF.",
+            "support": {
+                "issues": "https://github.com/php-tuf/composer-integration/issues",
+                "source": "https://github.com/php-tuf/composer-integration/tree/1.0.0-alpha14"
+            },
+            "time": "2026-03-12T17:28:01+00:00"
+        },
+        {
             "name": "php-tuf/composer-stager",
             "version": "v2.1.1",
             "source": {
@@ -8639,7 +9109,62 @@
                 "issues": "https://github.com/php-tuf/composer-stager/issues",
                 "source": "https://github.com/php-tuf/composer-stager"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "php-tuf/composer-stager/2.1.1.0"
+                }
+            },
             "time": "2026-07-07T14:30:49+00:00"
+        },
+        {
+            "name": "php-tuf/php-tuf",
+            "version": "0.1.7",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-tuf/php-tuf.git",
+                "reference": "4a2a09d5c6b731a76661c25a26db5d8362931e96"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-tuf/php-tuf/zipball/4a2a09d5c6b731a76661c25a26db5d8362931e96",
+                "reference": "4a2a09d5c6b731a76661c25a26db5d8362931e96",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "guzzlehttp/promises": "^2",
+                "guzzlehttp/psr7": "^2.4",
+                "paragonie/sodium_compat": "^1.13",
+                "php": "^8.1",
+                "symfony/validator": "^6.1 || ^7"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^9",
+                "slevomat/coding-standard": "^8.2",
+                "squizlabs/php_codesniffer": "^3.7",
+                "symfony/filesystem": "^6.4",
+                "symfony/phpunit-bridge": "^5"
+            },
+            "suggest": {
+                "ext-sodium": "Provides faster verification of updates"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Tuf\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "PHP implementation of The Update Framework (TUF)",
+            "support": {
+                "issues": "https://github.com/php-tuf/php-tuf/issues",
+                "source": "https://github.com/php-tuf/php-tuf/tree/0.1.7"
+            },
+            "time": "2025-05-29T17:29:23+00:00"
         },
         {
             "name": "phpowermove/docblock",
@@ -8739,6 +9264,12 @@
             ],
             "support": {
                 "source": "https://github.com/php-fig/cache/tree/3.0.0"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/cache/3.0.0.0"
+                }
             },
             "time": "2021-02-03T23:26:27+00:00"
         },
@@ -8841,6 +9372,12 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/container/2.0.2.0"
+                }
+            },
             "time": "2021-11-05T16:47:00+00:00"
         },
         {
@@ -8890,6 +9427,12 @@
             "support": {
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/event-dispatcher/1.0.0.0"
+                }
             },
             "time": "2019-01-08T18:20:26+00:00"
         },
@@ -8942,6 +9485,12 @@
             ],
             "support": {
                 "source": "https://github.com/php-fig/http-client"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/http-client/1.0.3.0"
+                }
             },
             "time": "2023-09-23T14:17:50+00:00"
         },
@@ -8998,6 +9547,12 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/http-factory/1.1.0.0"
+                }
+            },
             "time": "2024-04-15T12:06:14+00:00"
         },
         {
@@ -9051,6 +9606,12 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/http-message/2.0.0.0"
+                }
+            },
             "time": "2023-04-04T09:54:51+00:00"
         },
         {
@@ -9100,6 +9661,12 @@
             ],
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "psr/log/3.0.2.0"
+                }
             },
             "time": "2024-09-11T13:17:53+00:00"
         },
@@ -9224,6 +9791,12 @@
                 "issues": "https://github.com/ralouphie/getallheaders/issues",
                 "source": "https://github.com/ralouphie/getallheaders/tree/develop"
             },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "ralouphie/getallheaders/3.0.3.0"
+                }
+            },
             "time": "2019-03-08T08:55:37+00:00"
         },
         {
@@ -9295,6 +9868,12 @@
             "support": {
                 "issues": "https://github.com/revoltphp/event-loop/issues",
                 "source": "https://github.com/revoltphp/event-loop/tree/v1.0.9"
+            },
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "revolt/event-loop/1.0.9.0"
+                }
             },
             "time": "2026-05-16T17:55:38+00:00"
         },
@@ -9570,6 +10149,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "sebastian/diff/7.0.1.0"
+                }
+            },
             "time": "2026-08-25T15:35:54+00:00"
         },
         {
@@ -9798,6 +10383,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/cache-contracts/3.8.1.0"
+                }
+            },
             "time": "2026-09-26T07:05:14+00:00"
         },
         {
@@ -9896,6 +10487,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/console/7.4.23.0"
+                }
+            },
             "time": "2026-11-03T21:47:07+00:00"
         },
         {
@@ -9980,6 +10577,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/dependency-injection/7.4.23.0"
+                }
+            },
             "time": "2026-11-01T17:38:00+00:00"
         },
         {
@@ -10051,6 +10654,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/deprecation-contracts/3.7.1.0"
+                }
+            },
             "time": "2026-06-05T06:23:12+00:00"
         },
         {
@@ -10133,6 +10742,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/error-handler/7.4.22.0"
+                }
+            },
             "time": "2026-10-25T14:40:16+00:00"
         },
         {
@@ -10218,6 +10833,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/event-dispatcher/7.4.17.0"
+                }
+            },
             "time": "2026-08-21T17:40:08+00:00"
         },
         {
@@ -10298,6 +10919,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/event-dispatcher-contracts/3.7.1.0"
+                }
+            },
             "time": "2026-06-05T06:23:12+00:00"
         },
         {
@@ -10436,6 +11063,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/filesystem/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T08:27:22+00:00"
         },
         {
@@ -10504,6 +11137,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/finder/7.4.23.0"
+                }
+            },
             "time": "2026-11-02T10:56:49+00:00"
         },
         {
@@ -10586,6 +11225,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/http-foundation/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T08:27:22+00:00"
         },
         {
@@ -10705,6 +11350,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/http-kernel/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T11:26:18+00:00"
         },
         {
@@ -10879,6 +11530,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/mailer/7.4.22.0"
+                }
+            },
             "time": "2026-10-23T16:51:52+00:00"
         },
         {
@@ -10968,6 +11625,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/mime/7.4.22.0"
+                }
+            },
             "time": "2026-10-28T17:57:58+00:00"
         },
         {
@@ -11050,6 +11713,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-intl-grapheme/1.43.3.0"
+                }
+            },
             "time": "2026-10-15T09:18:53+00:00"
         },
         {
@@ -11137,6 +11806,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-intl-idn/1.43.0.0"
+                }
+            },
             "time": "2026-09-23T14:40:04+00:00"
         },
         {
@@ -11221,6 +11896,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-php80/1.43.0.0"
+                }
+            },
             "time": "2026-09-25T15:50:05+00:00"
         },
         {
@@ -11301,6 +11982,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-php81/1.38.1.0"
+                }
+            },
             "time": "2026-05-26T12:45:58+00:00"
         },
         {
@@ -11381,6 +12068,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-php83/1.43.0.0"
+                }
+            },
             "time": "2026-09-25T15:50:05+00:00"
         },
         {
@@ -11461,6 +12154,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-php84/1.43.0.0"
+                }
+            },
             "time": "2026-09-23T22:01:09+00:00"
         },
         {
@@ -11541,6 +12240,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-php85/1.44.0.0"
+                }
+            },
             "time": "2026-10-30T15:20:09+00:00"
         },
         {
@@ -11621,6 +12326,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/polyfill-php86/1.43.0.0"
+                }
+            },
             "time": "2026-09-25T15:46:47+00:00"
         },
         {
@@ -11686,6 +12397,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/process/7.4.22.0"
+                }
+            },
             "time": "2026-10-25T14:40:16+00:00"
         },
         {
@@ -11774,6 +12491,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/psr-http-message-bridge/7.4.21.0"
+                }
+            },
             "time": "2026-10-07T08:20:48+00:00"
         },
         {
@@ -11859,6 +12582,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/routing/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T08:27:22+00:00"
         },
         {
@@ -11944,6 +12673,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/runtime/7.4.23.0"
+                }
+            },
             "time": "2026-11-01T08:32:25+00:00"
         },
         {
@@ -12048,6 +12783,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/serializer/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T08:27:22+00:00"
         },
         {
@@ -12135,6 +12876,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/service-contracts/3.7.3.0"
+                }
+            },
             "time": "2026-07-27T15:39:01+00:00"
         },
         {
@@ -12226,6 +12973,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/string/7.4.22.0"
+                }
+            },
             "time": "2026-10-23T16:51:52+00:00"
         },
         {
@@ -12308,6 +13061,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/translation-contracts/3.7.1.0"
+                }
+            },
             "time": "2026-06-05T06:23:12+00:00"
         },
         {
@@ -12412,6 +13171,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/validator/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T08:27:22+00:00"
         },
         {
@@ -12499,6 +13264,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/var-dumper/7.4.22.0"
+                }
+            },
             "time": "2026-10-25T21:04:04+00:00"
         },
         {
@@ -12580,6 +13351,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/var-exporter/7.4.22.0"
+                }
+            },
             "time": "2026-10-22T14:50:44+00:00"
         },
         {
@@ -12656,6 +13433,12 @@
                     "type": "tidelift"
                 }
             ],
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "symfony/yaml/7.4.23.0"
+                }
+            },
             "time": "2026-11-04T08:27:22+00:00"
         },
         {
@@ -12710,16 +13493,16 @@
         },
         {
             "name": "twig/html-extra",
-            "version": "v3.29.0",
+            "version": "v3.31.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/html-extra.git",
-                "reference": "7147611979df81edb78baf7d003860b72e335c3f"
+                "reference": "e25770102c1447ba769fedb76552864a7c82d900"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/7147611979df81edb78baf7d003860b72e335c3f",
-                "reference": "7147611979df81edb78baf7d003860b72e335c3f",
+                "url": "https://api.github.com/repos/twigphp/html-extra/zipball/e25770102c1447ba769fedb76552864a7c82d900",
+                "reference": "e25770102c1447ba769fedb76552864a7c82d900",
                 "shasum": ""
             },
             "require": {
@@ -12729,7 +13512,7 @@
                 "twig/twig": "^3.13|^4.0"
             },
             "require-dev": {
-                "symfony/phpunit-bridge": "^6.4|^7.0"
+                "symfony/phpunit-bridge": "^7.4|^8.0"
             },
             "type": "library",
             "autoload": {
@@ -12762,7 +13545,7 @@
                 "twig"
             ],
             "support": {
-                "source": "https://github.com/twigphp/html-extra/tree/v3.29.0"
+                "source": "https://github.com/twigphp/html-extra/tree/v3.31.1"
             },
             "funding": [
                 {
@@ -12774,20 +13557,26 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-06T20:35:36+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "twig/html-extra/3.31.1.0"
+                }
+            },
+            "time": "2026-11-24T11:48:58+00:00"
         },
         {
             "name": "twig/twig",
-            "version": "v3.30.0",
+            "version": "v3.31.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
-                "reference": "8c737079b726af72ff8ef3c595be9f6a810ea1ef"
+                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/Twig/zipball/8c737079b726af72ff8ef3c595be9f6a810ea1ef",
-                "reference": "8c737079b726af72ff8ef3c595be9f6a810ea1ef",
+                "url": "https://api.github.com/repos/twigphp/Twig/zipball/6f6ec372231b53d1d564567a78beb8844cafa132",
+                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132",
                 "shasum": ""
             },
             "require": {
@@ -12842,7 +13631,7 @@
             ],
             "support": {
                 "issues": "https://github.com/twigphp/Twig/issues",
-                "source": "https://github.com/twigphp/Twig/tree/v3.30.0"
+                "source": "https://github.com/twigphp/Twig/tree/v3.31.1"
             },
             "funding": [
                 {
@@ -12854,7 +13643,13 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T13:20:01+00:00"
+            "transport-options": {
+                "tuf": {
+                    "repository": "https://repo.packagist.org",
+                    "target": "twig/twig/3.31.1.0"
+                }
+            },
+            "time": "2026-11-24T12:48:40+00:00"
         },
         {
             "name": "yethee/tiktoken",
@@ -12925,7 +13720,8 @@
         "drupal/ai_vdb_provider_pinecone": 10,
         "drupal/calendar_plus": 10,
         "drupal/event": 5,
-        "drupal/inline_entity_form": 5
+        "drupal/inline_entity_form": 5,
+        "php-tuf/composer-integration": 15
     },
     "prefer-stable": true,
     "prefer-lowest": false,
